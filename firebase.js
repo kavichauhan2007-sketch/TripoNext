@@ -82,7 +82,7 @@ function initFirebase() {
         return firestoreInstance;
     }
 
-    const keyPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH 
+    const keyPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH
         ? path.resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH)
         : path.resolve(__dirname, 'serviceAccountKey.json');
 
@@ -354,7 +354,7 @@ async function seedInitialFirestoreData() {
                     budget: "₹0 - ₹100",
                     best_time: "5:00 PM - 7:00 PM",
                     distance: "25 min from city center",
-                    photo_url: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80",
+                    photo_url: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&h=600&q=80",
                     submitted_by: "TripoNext AI Guide",
                     uniqueness_score: 98,
                     crowd_score: 92,
@@ -372,7 +372,7 @@ async function seedInitialFirestoreData() {
                     budget: "¥800 - ¥1500",
                     best_time: "8:00 AM - 10:00 AM",
                     distance: "15 min walk from station",
-                    photo_url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80",
+                    photo_url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&h=600&q=80",
                     submitted_by: "Kyoto Local Explorer",
                     uniqueness_score: 95,
                     crowd_score: 91,
@@ -390,7 +390,7 @@ async function seedInitialFirestoreData() {
                     budget: "€0 - €10",
                     best_time: "4:00 PM - 6:30 PM",
                     distance: "10 min from Anvers Metro",
-                    photo_url: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80",
+                    photo_url: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&h=600&q=80",
                     submitted_by: "Parisian Insider",
                     uniqueness_score: 92,
                     crowd_score: 89,
@@ -408,7 +408,7 @@ async function seedInitialFirestoreData() {
                     budget: "$0 - $5",
                     best_time: "9:00 AM - 12:00 PM",
                     distance: "20 min drive from Kahului",
-                    photo_url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+                    photo_url: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=900&h=600&q=80",
                     submitted_by: "Aloha Hiker",
                     uniqueness_score: 99,
                     crowd_score: 95,

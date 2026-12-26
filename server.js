@@ -794,6 +794,21 @@ app.post('/api/posts', authenticateToken, async (req, res) => {
     }
 });
 
+// Normalize legacy/mismatched hidden-gem photo URLs to crisp 3:2 landscape images
+function normalizeExplorePhotoUrl(url) {
+    let out = (typeof url === 'string' && url.trim()) ? url.trim() : 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&h=600&q=80';
+    // Replace mismatched scuba-diver photo used on Iao Needle rainforest trail
+    if (out.includes('photo-1544551763-46a013bb70d5')) {
+        out = 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=900&h=600&q=80';
+    }
+    if (out.includes('images.unsplash.com/photo-') && !out.includes('h=')) {
+        out = out.replace(/w=\d+/, 'w=900');
+        out += (out.includes('?') ? '&' : '?') + 'h=600&fit=crop';
+        out = out.replace('&fit=crop&h=600&fit=crop', '&h=600&fit=crop');
+    }
+    return out;
+}
+
 // API: Get Hidden Gems
 app.get('/api/hidden-gems', async (req, res) => {
     const { country, category } = req.query;
@@ -802,7 +817,7 @@ app.get('/api/hidden-gems', async (req, res) => {
         if (country) conditions.push({ field: 'country', op: '==', value: country });
         if (category) conditions.push({ field: 'category', op: '==', value: category });
         const gems = await db.find('hidden_gems', conditions, { orderBy: 'gem_score', orderDir: 'desc' });
-        res.json(gems);
+        res.json(gems.map(g => ({ ...g, photo_url: normalizeExplorePhotoUrl(g.photo_url) })));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching hidden gems' });
     }

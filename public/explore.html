@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
-    <link rel="stylesheet" href="mobile-polish.css?v=4">
+    <link rel="stylesheet" href="mobile-polish.css?v=6">
     <script src="mobile-shell.js?v=2" defer></script>
 
     <link rel="manifest" href="manifest.json">
@@ -804,16 +804,33 @@
             }
         }
 
+        function fixExplorePhotoUrl(rawUrl) {
+            let url = (typeof rawUrl === 'string' && rawUrl.trim())
+                ? rawUrl.trim()
+                : 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&h=600&q=80';
+            if (url.includes('photo-1544551763-46a013bb70d5')) {
+                url = 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=900&h=600&q=80';
+            }
+            if (url.includes('photo-1542051841857-5f90071e7989')) {
+                url = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&h=600&q=80';
+            }
+            if (url.includes('images.unsplash.com/photo-')) {
+                const base = url.split('?')[0];
+                return `${base}?auto=format&fit=crop&w=900&h=600&q=80`;
+            }
+            return url;
+        }
+
         function renderGemsList(list) {
             const grid = document.getElementById('explore-grid');
             grid.innerHTML = list.map(gem => {
                 const isSaved = savedGems.includes(String(gem.id));
-                const gemImg = gem.photo_url || 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80';
+                const gemImg = fixExplorePhotoUrl(gem.photo_url);
 
                 return `
                     <div class="modern-card">
                         <div class="card-thumb-wrap">
-                            <img src="${gemImg}" alt="${gem.name}" class="card-thumb-img" loading="lazy">
+                            <img src="${gemImg}" alt="${gem.name}" class="card-thumb-img" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&h=600&q=80';">
                             
                             <!-- Wishlist Heart Button -->
                             <button class="wishlist-btn ${isSaved ? 'saved' : ''}" onclick="toggleSaveGem('${gem.id}', event)" title="${isSaved ? 'Remove from Saved' : 'Save to Favorites'}">
@@ -863,19 +880,19 @@
         function renderStandardDestinations(country) {
             const destinationsDb = {
                 "India": [
-                    { name: "Goa", type: "Beaches", desc: "Famous for its sunny beaches, vibrant nightlife, and seafood shacks.", img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80", budget: "₹8,000", rating: "4.8" },
-                    { name: "Manali", type: "Mountains", desc: "A scenic hill station surrounded by snow peaks and pine forests.", img: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80", budget: "₹12,000", rating: "4.9" },
-                    { name: "Jaipur", type: "Cities", desc: "The Pink City, world-renowned for its palaces, forts, and markets.", img: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80", budget: "₹9,500", rating: "4.7" }
+                    { name: "Goa", type: "Beaches", desc: "Famous for its sunny beaches, vibrant nightlife, and seafood shacks.", img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=900&h=600&q=80", budget: "₹8,000", rating: "4.8" },
+                    { name: "Manali", type: "Mountains", desc: "A scenic hill station surrounded by snow peaks and pine forests.", img: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&h=600&q=80", budget: "₹12,000", rating: "4.9" },
+                    { name: "Jaipur", type: "Cities", desc: "The Pink City, world-renowned for its palaces, forts, and markets.", img: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&h=600&q=80", budget: "₹9,500", rating: "4.7" }
                 ],
                 "Japan": [
-                    { name: "Okinawa Island", type: "Beaches", desc: "Tropical beaches with crystal turquoise water and coral reefs.", img: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=600&q=80", budget: "¥35,000", rating: "4.9" },
-                    { name: "Tokyo", type: "Cities", desc: "A bustling modern metropolis blending ancient shrines and future tech.", img: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=600&q=80", budget: "¥45,000", rating: "4.9" },
-                    { name: "Mount Fuji", type: "Mountains", desc: "Iconic volcanic peak and peaceful lakeside villages.", img: "https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=600&q=80", budget: "¥28,000", rating: "4.9" }
+                    { name: "Okinawa Island", type: "Beaches", desc: "Tropical beaches with crystal turquoise water and coral reefs.", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&h=600&q=80", budget: "¥35,000", rating: "4.9" },
+                    { name: "Tokyo", type: "Cities", desc: "A bustling modern metropolis blending ancient shrines and future tech.", img: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&h=600&q=80", budget: "¥45,000", rating: "4.9" },
+                    { name: "Mount Fuji", type: "Mountains", desc: "Iconic volcanic peak and peaceful lakeside villages.", img: "https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=900&h=600&q=80", budget: "¥28,000", rating: "4.9" }
                 ],
                 "France": [
-                    { name: "Nice", type: "Beaches", desc: "A jewel of the French Riviera with sunlit pebble shores.", img: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80", budget: "€320", rating: "4.7" },
-                    { name: "Paris", type: "Cities", desc: "World capital of art, fashion, cuisine, and romantic boulevards.", img: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80", budget: "€450", rating: "4.8" },
-                    { name: "Chamonix", type: "Mountains", desc: "Epic alpine scenery under the shadows of Mont Blanc.", img: "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=600&q=80", budget: "€390", rating: "4.9" }
+                    { name: "Nice", type: "Beaches", desc: "A jewel of the French Riviera with sunlit pebble shores.", img: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&h=600&q=80", budget: "€320", rating: "4.7" },
+                    { name: "Paris", type: "Cities", desc: "World capital of art, fashion, cuisine, and romantic boulevards.", img: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&h=600&q=80", budget: "€450", rating: "4.8" },
+                    { name: "Chamonix", type: "Mountains", desc: "Epic alpine scenery under the shadows of Mont Blanc.", img: "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=900&h=600&q=80", budget: "€390", rating: "4.9" }
                 ]
             };
 
@@ -898,7 +915,7 @@
             grid.innerHTML = data.map(dest => `
                 <div class="modern-card">
                     <div class="card-thumb-wrap">
-                        <img src="${dest.img}" alt="${dest.name}" class="card-thumb-img" loading="lazy">
+                        <img src="${fixExplorePhotoUrl(dest.img)}" alt="${dest.name}" class="card-thumb-img" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&h=600&q=80';">
                         <div class="card-rating-badge">
                             <i class="fa-solid fa-star"></i> ${dest.rating || '4.8'}
                         </div>

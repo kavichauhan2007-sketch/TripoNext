@@ -21,7 +21,7 @@
     }
 
     body:not(.login-bg) {
-        background: linear-gradient(180deg, #9EC3F3 0%, #D9E4FA 22%, #F3F2FC 48%, #F9E5DB 100%) !important;
+        background: linear-gradient(180deg, #8DB9F0 0%, #A9CBF4 36%, #CCE0F9 68%, #F2D3C4 100%) !important;
         background-attachment: scroll !important;
         padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
         color: #1C1B3A !important;
@@ -39,7 +39,7 @@
         min-height: 52px !important;
         height: auto !important;
         padding: calc(0.45rem + env(safe-area-inset-top, 0px)) 0.95rem 0.45rem !important;
-        background: rgba(243, 242, 252, 0.86) !important;
+        background: rgba(182, 212, 248, 0.90) !important;
         backdrop-filter: blur(22px) saturate(1.2) !important;
         -webkit-backdrop-filter: blur(22px) saturate(1.2) !important;
         border-bottom: 1px solid rgba(28, 27, 58, 0.06) !important;
@@ -82,7 +82,7 @@
         min-height: 34px !important;
         padding: 0 !important;
         border-radius: 50% !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         color: #1C1B3A !important;
         box-shadow: 0 4px 12px rgba(28, 27, 58, 0.07) !important;
@@ -99,7 +99,7 @@
         font-size: 0.56rem !important;
         background: #1C1B3A !important;
         color: #FBD0BC !important;
-        border: 1.5px solid #FFFFFF !important;
+        border:  solid rgba(232, 242, 253, 0.92) !important;
         top: -3px !important;
         right: -3px !important;
         padding: 0 3px !important;
@@ -113,7 +113,7 @@
         padding: 0 0.55rem !important;
         font-size: 0.68rem !important;
         font-weight: 700 !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         color: #1C1B3A !important;
         border-radius: 999px !important;
@@ -142,7 +142,7 @@
         min-height: 58px !important;
         padding: 0 6px !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.92) !important;
+        background: rgba(196, 221, 251, 0.93) !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         box-shadow: 0 12px 32px rgba(28, 27, 58, 0.16), 0 4px 16px rgba(245, 182, 158, 0.28) !important;
         backdrop-filter: blur(24px) saturate(1.3) !important;
@@ -227,7 +227,7 @@
         font-size: 0.84rem !important;
         background: #1C1B3A !important;
         color: #FBD0BC !important;
-        border: 2px solid #FFFFFF !important;
+        border:  solid rgba(232, 242, 253, 0.92) !important;
         box-shadow: 0 8px 22px rgba(28, 27, 58, 0.24) !important;
         z-index: 940 !important;
     }
@@ -303,7 +303,7 @@
         border-radius: 22px !important;
         overflow: hidden !important;
         background: #DCE7F8 !important;
-        border: 2px solid rgba(255, 255, 255, 0.92) !important;
+        border: 2px solid rgba(232, 242, 253, 0.92) !important;
         box-shadow: 0 16px 36px rgba(42, 62, 114, 0.18), 0 4px 16px rgba(245, 182, 158, 0.25) !important;
     }
 
@@ -346,7 +346,7 @@
     }
 
     body.home-page .hero-mode-pill:not(.active) {
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         color: #1C1B3A !important;
         box-shadow: 0 6px 16px rgba(28, 27, 58, 0.06) !important;
@@ -372,7 +372,7 @@
         gap: 0.45rem !important;
         padding: 0.8rem !important;
         border-radius: 22px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         border-bottom: 2px solid #F5B69E !important;
         box-shadow: 0 14px 34px rgba(28, 27, 58, 0.09) !important;
@@ -381,7 +381,7 @@
     }
 
     body.home-page .search-bar .input-group {
-        background: #F4F3FB !important;
+        background: #E6F0FC !important;
         border: 1px solid rgba(28, 27, 58, 0.06) !important;
         border-radius: 13px !important;
         min-height: 40px !important;
@@ -452,7 +452,7 @@
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         color: #1C1B3A !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         font-size: 0.72rem !important;
@@ -506,7 +506,7 @@
         border-radius: 15px !important;
         font-size: 0.6rem !important;
         font-weight: 700 !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.06) !important;
         color: #1C1B3A !important;
         box-shadow: 0 6px 16px rgba(28, 27, 58, 0.06) !important;
@@ -593,7 +593,7 @@
         flex-shrink: 0 !important;
         font-size: 0.58rem !important;
         padding: 0.36rem 0.68rem !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         white-space: nowrap !important;
     }
@@ -618,7 +618,7 @@
         height: auto !important;
         flex: none !important;
         border-radius: 18px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.06) !important;
         box-shadow: 0 8px 24px rgba(28, 27, 58, 0.08) !important;
         overflow: hidden !important;
@@ -638,7 +638,7 @@
     .ed-dest-info {
         position: static !important;
         padding: 0.65rem 0.72rem 0.75rem !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         text-align: left !important;
     }
 
@@ -675,7 +675,7 @@
         align-items: center !important;
         padding: 0.85rem 0.95rem !important;
         border-radius: 18px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.06) !important;
         box-shadow: 0 6px 20px rgba(28, 27, 58, 0.06) !important;
     }
@@ -727,7 +727,7 @@
     body.explore-bg .explore-sidebar-panel {
         padding: 0.85rem !important;
         border-radius: 20px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         border-bottom: 2px solid #F5B69E !important;
         box-shadow: 0 10px 28px rgba(28, 27, 58, 0.08) !important;
@@ -771,7 +771,7 @@
         height: 36px !important;
         padding: 0 0.62rem !important;
         border-radius: 12px !important;
-        background: #F4F3FB !important;
+        background: #E6F0FC !important;
         border: 1px solid rgba(28, 27, 58, 0.06) !important;
         margin: 0 !important;
     }
@@ -818,7 +818,7 @@
         padding: 0 0.44rem !important;
         font-size: 0.61rem !important;
         border-radius: 999px !important;
-        background: #F4F3FB !important;
+        background: #E6F0FC !important;
         color: #1C1B3A !important;
         white-space: nowrap !important;
         display: inline-flex !important;
@@ -885,7 +885,7 @@
         min-height: 28px !important;
         padding: 0.24rem 0.7rem !important;
         font-size: 0.66rem !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         color: #1C1B3A !important;
     }
@@ -896,33 +896,52 @@
         border-color: transparent !important;
     }
 
+    body.explore-bg .explore-modern-dashboard,
+    body.explore-bg .explore-content-area {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
     body.explore-bg .modern-grid-web {
-        grid-template-columns: 1fr !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 0.9rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
     }
 
     body.explore-bg .modern-card,
     body.explore-bg .dest-card {
         width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         box-sizing: border-box !important;
         border-radius: 20px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         box-shadow: 0 10px 26px rgba(28, 27, 58, 0.08) !important;
         overflow: hidden !important;
     }
 
-    /* 100% UNCROPPED EXPLORE PHOTOS */
+    /* 100% UNCROPPED EXPLORE PHOTOS (clamped strictly to card width) */
     body.explore-bg .card-thumb-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         height: auto !important;
         max-height: none !important;
         aspect-ratio: auto !important;
         overflow: hidden !important;
-        background: #E9E8F8 !important;
+        background: #C5DDF9 !important;
+        position: relative !important;
     }
 
     body.explore-bg .card-thumb-img {
         width: 100% !important;
+        max-width: 100% !important;
         height: auto !important;
         max-height: none !important;
         display: block !important;
@@ -1006,7 +1025,7 @@
         gap: 0.25rem !important;
         padding: 0.24rem !important;
         border-radius: 999px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.08) !important;
         margin-bottom: 0.58rem !important;
         box-shadow: 0 6px 16px rgba(28, 27, 58, 0.06) !important;
@@ -1036,7 +1055,7 @@
         padding: 0 0.2rem !important;
         justify-content: center !important;
         border-radius: 999px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         color: #1C1B3A !important;
         white-space: nowrap !important;
@@ -1055,7 +1074,7 @@
     body.mytrips-bg .booking-card {
         padding: 0.98rem 1.02rem !important;
         border-radius: 20px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         border-left: 4px solid #F5B69E !important;
         box-shadow: 0 10px 26px rgba(28, 27, 58, 0.08) !important;
@@ -1075,7 +1094,7 @@
     body.buddies-bg .explore-hero-card {
         padding: 0.9rem !important;
         border-radius: 20px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         box-shadow: 0 10px 26px rgba(28, 27, 58, 0.07) !important;
         margin-bottom: 0.85rem !important;
@@ -1124,7 +1143,7 @@
 
     body.buddies-bg #buddy-search-input,
     body.buddies-bg #buddy-month-select {
-        background: #F4F3FB !important;
+        background: #E6F0FC !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         border-radius: 999px !important;
         min-height: 34px !important;
@@ -1156,14 +1175,14 @@
     body.buddies-bg .buddy-card {
         padding: 1rem !important;
         border-radius: 20px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         box-shadow: 0 10px 26px rgba(28, 27, 58, 0.07) !important;
         gap: 0.6rem !important;
     }
 
     body.buddies-bg .trip-meta {
-        background: #F5F4FC !important;
+        background: #E6F0FC !important;
         border-radius: 13px !important;
         padding: 0.56rem 0.72rem !important;
     }
@@ -1194,7 +1213,7 @@
         align-items: center !important;
         justify-content: space-between !important;
         gap: 0.5rem !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         border-radius: 18px !important;
         padding: 0.65rem 0.85rem !important;
@@ -1231,7 +1250,7 @@
 
     body.community-bg .photo-moment-card {
         border-radius: 22px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         box-shadow: 0 12px 30px rgba(28, 27, 58, 0.09) !important;
         overflow: hidden !important;
@@ -1243,7 +1262,7 @@
         max-height: none !important;
         aspect-ratio: auto !important;
         overflow: hidden !important;
-        background: #E9E8F8 !important;
+        background: #C5DDF9 !important;
     }
 
     body.community-bg .photo-moment-img,
@@ -1256,7 +1275,7 @@
     }
 
     body.community-bg .photo-moment-body {
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         padding: 0.78rem 0.9rem 0.85rem !important;
     }
 
@@ -1300,7 +1319,7 @@
         border-radius: 22px !important;
         overflow: hidden !important;
         position: relative !important;
-        border: 2px solid #FFFFFF !important;
+        border:  solid rgba(232, 242, 253, 0.92) !important;
         box-shadow: 0 14px 32px rgba(28, 27, 58, 0.14) !important;
         flex-shrink: 0 !important;
     }
@@ -1318,7 +1337,7 @@
         bottom: 0.72rem !important;
         padding: 0.28rem 0.68rem !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.9) !important;
+        background: rgba(207, 226, 250, 0.92) !important;
         color: #1C1B3A !important;
         font-size: 0.66rem !important;
         font-weight: 700 !important;
@@ -1332,7 +1351,7 @@
         max-width: 100% !important;
         margin: 0 !important;
         border-radius: 24px !important;
-        background: #FFFFFF !important;
+        background: #CFE2FA !important;
         border: 1px solid rgba(28, 27, 58, 0.06) !important;
         border-bottom: 3px solid #F5B69E !important;
         padding: 1.45rem 1.25rem !important;
@@ -1359,7 +1378,7 @@
     }
 
     body.login-bg .input-group {
-        background: #F4F3FB !important;
+        background: #E6F0FC !important;
         border: 1px solid rgba(28, 27, 58, 0.07) !important;
         border-radius: 13px !important;
         margin-bottom: 0.65rem !important;
