@@ -283,9 +283,9 @@ function startMfaTimer(secondsTotal) {
         if (timerEl) {
             timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             if (secondsLeft <= 60) {
-                timerEl.style.color = '#f87171'; // red warning
+                timerEl.style.color = '#cc6a24'; // red warning
             } else {
-                timerEl.style.color = '#facc15'; // yellow standard
+                timerEl.style.color = '#e5cfa4'; // yellow standard
             }
         }
 
@@ -361,7 +361,7 @@ async function requestMfaEmailOtp() {
 
             codeWrapper.style.display = 'block';
             recoveryWrapper.style.display = 'none';
-            if (codeLabel) codeLabel.innerHTML = '<i class="fa-regular fa-envelope" style="margin-right: 5px; color: #38bdf8;"></i> Email OTP 6-Digit Code';
+            if (codeLabel) codeLabel.innerHTML = '<i class="fa-regular fa-envelope" style="margin-right: 5px; color: #d7be8e;"></i> Email OTP 6-Digit Code';
 
             showMfaStatus(data.message || 'Verification code sent to your email!', 'success');
             const codeInput = document.getElementById('mfa-code');
@@ -436,13 +436,13 @@ function showMfaStatus(message, type = 'error') {
     banner.style.display = 'block';
 
     if (type === 'success') {
-        banner.style.background = 'rgba(16, 185, 129, 0.2)';
-        banner.style.border = '1px solid rgba(16, 185, 129, 0.4)';
-        banner.style.color = '#34d399';
+        banner.style.background = 'rgba(168, 78, 22, 0.2)';
+        banner.style.border = '1px solid rgba(168, 78, 22, 0.4)';
+        banner.style.color = '#e5cfa4';
     } else {
-        banner.style.background = 'rgba(239, 68, 68, 0.2)';
-        banner.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-        banner.style.color = '#f87171';
+        banner.style.background = 'rgba(204, 106, 36, 0.2)';
+        banner.style.border = '1px solid rgba(204, 106, 36, 0.4)';
+        banner.style.color = '#cc6a24';
     }
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'triponext-cache-v32';
+const CACHE_NAME = 'triponext-cache-v52';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,7 +7,9 @@ const STATIC_ASSETS = [
   '/community.html',
   '/buddies.html',
   '/login.html',
+  '/api-config.js',
   '/style.css',
+  '/luxury-theme.css',
   '/script.js',
   '/auth.js',
   '/manifest.json',
@@ -96,7 +98,7 @@ self.addEventListener('push', event => {
   if (event.data) {
     try {
       data = event.data.json();
-    } catch(e) {
+    } catch (e) {
       data.body = event.data.text();
     }
   }

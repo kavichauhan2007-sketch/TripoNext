@@ -5,13 +5,18 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test_mfa.js"
+    "test": "node test_mfa.js",
+    "cap:sync": "npx cap sync android",
+    "apk:build": "cd android && gradlew assembleDebug"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "@google/genai": "^2.27.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",

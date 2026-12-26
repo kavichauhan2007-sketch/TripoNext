@@ -1,0 +1,20 @@
+{
+  "appId": "com.triponext.app",
+  "appName": "TripoNext",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "triponext-backend.onrender.com",
+      "*.onrender.com",
+      "*.openstreetmap.org",
+      "*.open-meteo.com",
+      "*.wikipedia.org",
+      "*.unsplash.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#261912"
+  }
+}

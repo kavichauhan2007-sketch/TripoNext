@@ -840,30 +840,50 @@ app.post('/api/hidden-gems', async (req, res) => {
     }
 });
 
-// API: AI Travel Assistant Chat (Gemini 3.8 Flash Powered with Smart Local Fallback)
+// Shared fast Gemini caller with strict timeout & model fallback (prevents 503 retry hangs)
+async function callGeminiFast(prompt, timeoutMs = 5500) {
+    if (!process.env.GEMINI_API_KEY) return null;
+    const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash'];
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+    for (const model of candidateModels) {
+        try {
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error(`Timeout after ${timeoutMs}ms`)), timeoutMs)
+            );
+            const response = await Promise.race([
+                ai.models.generateContent({
+                    model,
+                    contents: prompt,
+                    config: { httpOptions: { timeout: 10000 } }
+                }),
+                timeoutPromise
+            ]);
+            if (response && response.text) {
+                return response.text.trim();
+            }
+        } catch (e) {
+            console.warn(`[Gemini:${model}] fast fallback:`, e.message);
+            // If timed out, break immediately rather than stalling further
+            if (e.message && e.message.includes('Timeout')) break;
+        }
+    }
+    return null;
+}
+
+// API: AI Travel Assistant Chat (Gemini Powered with Instant Smart Fallback)
 app.post('/api/ai-chat', async (req, res) => {
     const { message, history = [], currentTrip } = req.body;
     if (!message) return res.status(400).json({ error: 'Message is required' });
 
-    if (process.env.GEMINI_API_KEY) {
-        try {
-            const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-            const tripContext = currentTrip ? `\nCurrent Destination Context: ${currentTrip}` : '';
-            const systemInstruction = `You are TripoNext AI, an expert, enthusiastic personal travel buddy & local guide.
+    const tripContext = currentTrip ? `\nCurrent Destination Context: ${currentTrip}` : '';
+    const systemInstruction = `You are TripoNext AI, an expert, enthusiastic personal travel buddy & local guide.
 Help travelers with personalized recommendations, secret viewpoints, budget tips, authentic local eateries, packing essentials, and weather guidance.${tripContext}
 Keep answers friendly, concise, and structured with emojis and bullet points.`;
-            
-            const prompt = `${systemInstruction}\n\nUser Question: ${message}`;
-            const response = await ai.models.generateContent({
-                model: 'gemini-3.8-flash',
-                contents: prompt
-            });
-            if (response && response.text) {
-                return res.json({ reply: response.text });
-            }
-        } catch (e) {
-            console.warn('Gemini chat error, using local fallback assistant:', e.message);
-        }
+
+    const aiReply = await callGeminiFast(`${systemInstruction}\n\nUser Question: ${message}`, 5500);
+    if (aiReply) {
+        return res.json({ reply: aiReply });
     }
 
     const lower = message.toLowerCase();
@@ -888,10 +908,7 @@ app.post('/api/ai-itinerary', async (req, res) => {
     if (!destination) return res.status(400).json({ error: 'Destination is required' });
     const numDays = Math.min(Math.max(parseInt(days) || 3, 1), 7);
 
-    if (process.env.GEMINI_API_KEY) {
-        try {
-            const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-            const prompt = `Generate a realistic and exciting ${numDays}-day travel itinerary for ${destination}.
+    const prompt = `Generate a realistic and exciting ${numDays}-day travel itinerary for ${destination}.
 Travel style: ${style}, Travelers: ${travelers}, Total Budget: ${currency} ${budget}.
 Include actual famous landmarks, authentic local food specialties, and realistic morning/afternoon/evening schedule.
 Return strictly valid JSON only without markdown or backticks in this exact schema:
@@ -913,18 +930,20 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
     }
   ]
 }`;
-            const response = await ai.models.generateContent({
-                model: 'gemini-3.8-flash',
-                contents: prompt
-            });
-            let cleanText = response.text.trim();
+
+    const aiText = await callGeminiFast(prompt, 6000);
+    if (aiText) {
+        try {
+            let cleanText = aiText;
             if (cleanText.startsWith('```')) {
                 cleanText = cleanText.replace(/^```(json)?\n?/, '').replace(/\n?```$/, '');
             }
             const parsed = JSON.parse(cleanText);
-            return res.json(parsed);
+            if (parsed && Array.isArray(parsed.dailyPlan) && parsed.dailyPlan.length > 0) {
+                return res.json(parsed);
+            }
         } catch (e) {
-            console.warn('Gemini itinerary generation fallback to engine:', e.message);
+            console.warn('Gemini itinerary JSON parse fallback to engine:', e.message);
         }
     }
 
@@ -1379,7 +1398,55 @@ const CURATED_HOTELS_DB = {
     ]
 };
 
-// API: Search Hotels
+// Helper: Fetch JSON with strict timeout (Node 18+ global fetch)
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 3500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const res = await fetch(url, {
+            ...options,
+            signal: controller.signal,
+            headers: {
+                'User-Agent': 'TripoNext-TravelApp/1.0',
+                ...(options.headers || {})
+            }
+        });
+        if (!res.ok) return null;
+        return await res.json();
+    } catch (e) {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// Helper: Geocode city & compute distance in km
+async function geocodePlaceCached(placeName) {
+    const key = `geo_${String(placeName || '').toLowerCase().trim()}`;
+    if (_travelCatalogCache.has(key)) return _travelCatalogCache.get(key);
+    const data = await fetchJsonWithTimeout(
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(placeName)}&format=json&limit=1`,
+        {},
+        3000
+    );
+    if (Array.isArray(data) && data.length > 0) {
+        const coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), display: data[0].display_name };
+        _travelCatalogCache.set(key, coords);
+        return coords;
+    }
+    return null;
+}
+
+function haversineKm(c1, c2) {
+    if (!c1 || !c2) return null;
+    const R = 6371;
+    const dLat = (c2.lat - c1.lat) * Math.PI / 180;
+    const dLon = (c2.lon - c1.lon) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(c1.lat * Math.PI / 180) * Math.cos(c2.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return Math.max(5, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
+}
+
+// API: Search Hotels (Gemini + Live OpenStreetMap Real Hotels + Curated Fallback)
 app.get('/api/bookings/hotels', async (req, res) => {
     const rawCity = (req.query.city || 'Manali').trim();
     const cityKey = rawCity.toLowerCase();
@@ -1389,10 +1456,8 @@ app.get('/api/bookings/hotels', async (req, res) => {
         return res.json({ city: rawCity, source: 'cache', hotels: _travelCatalogCache.get(cacheKey) });
     }
 
-    if (process.env.GEMINI_API_KEY) {
-        try {
-            const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-            const prompt = `You are a real-world hotel booking API for "${rawCity}". Return 4 to 5 REAL, ACTUAL, EXISTING hotels and resorts that travelers can book in "${rawCity}".
+    // 1. Try fast Gemini live hotel lookup
+    const prompt = `You are a real-world hotel booking API for "${rawCity}". Return 4 to 5 REAL, ACTUAL, EXISTING hotels and resorts that travelers can book in "${rawCity}".
 Return strictly valid JSON only without markdown or codeblocks:
 {
   "hotels": [
@@ -1406,30 +1471,96 @@ Return strictly valid JSON only without markdown or codeblocks:
       "currency": "INR",
       "stars": 4,
       "tag": "Top Rated / Boutique Stay",
-      "amenities": ["Free WiFi", "Breakfast Included", "Mountain/Sea View"],
+      "amenities": ["Free WiFi", "Breakfast Included", "Scenic View"],
       "address": "Real street or neighborhood in ${rawCity}",
       "photo_url": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80"
     }
   ]
 }`;
-            const response = await ai.models.generateContent({
-                model: 'gemini-3.8-flash',
-                contents: prompt
-            });
-            let cleanText = response.text.trim();
+    // Run fast Gemini + Live OpenStreetMap lookup in parallel (max 3.5s total)
+    const geminiTask = (async () => {
+        const aiText = await callGeminiFast(prompt, 3200);
+        if (!aiText) return null;
+        try {
+            let cleanText = aiText;
             if (cleanText.startsWith('```')) {
                 cleanText = cleanText.replace(/^```(json)?\n?/, '').replace(/\n?```$/, '');
             }
             const parsed = JSON.parse(cleanText);
             if (parsed && Array.isArray(parsed.hotels) && parsed.hotels.length > 0) {
-                _travelCatalogCache.set(cacheKey, parsed.hotels);
-                return res.json({ city: rawCity, source: 'gemini-live', hotels: parsed.hotels });
+                return { source: 'gemini-live', hotels: parsed.hotels };
             }
-        } catch (e) {
-            console.warn('Gemini hotels search fallback to curated catalog:', e.message);
-        }
+        } catch (e) {}
+        return null;
+    })();
+
+    const osmTask = (async () => {
+        try {
+            const coords = await geocodePlaceCached(rawCity);
+            if (!coords) return null;
+            const overpassQuery = `[out:json][timeout:3];(node(around:8000,${coords.lat},${coords.lon})["tourism"~"hotel|resort|guest_house|hostel"]["name"];);out 8;`;
+            const osmData = await fetchJsonWithTimeout(
+                'https://overpass-api.de/api/interpreter',
+                { method: 'POST', body: overpassQuery },
+                2500
+            );
+            if (osmData && Array.isArray(osmData.elements) && osmData.elements.length > 0) {
+                const hotelPhotos = [
+                    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1568495248636-6432b97bd949?auto=format&fit=crop&w=800&q=80"
+                ];
+                const seen = new Set();
+                const realHotels = [];
+                for (const el of osmData.elements) {
+                    const name = el.tags?.name;
+                    if (!name || seen.has(name)) continue;
+                    seen.add(name);
+                    const tType = el.tags?.tourism || 'hotel';
+                    const stars = parseInt(el.tags?.stars) || (tType === 'hostel' ? 3 : 4);
+                    const basePrice = tType === 'hostel' ? 899 : tType === 'guest_house' ? 1799 : stars >= 5 ? 7499 : 3299;
+                    const idx = realHotels.length;
+                    const addrParts = [el.tags['addr:street'], el.tags['addr:suburb'] || el.tags['addr:city'] || rawCity].filter(Boolean);
+                    realHotels.push({
+                        id: `osm-htl-${el.id}`,
+                        name,
+                        city: rawCity,
+                        rating: Number((4.4 + (idx % 5) * 0.1).toFixed(1)),
+                        reviewsCount: 180 + (idx * 95),
+                        pricePerNight: basePrice + (idx * 250),
+                        currency: 'INR',
+                        stars,
+                        tag: tType === 'hostel' ? 'Verified Hostel Stay' : (tType === 'resort' ? 'Scenic Resort' : 'Verified Real Property'),
+                        amenities: ['Free High-speed WiFi', 'Instant Check-in', '24/7 Front Desk', 'Verified Location'],
+                        address: addrParts.length ? addrParts.join(', ') : `${rawCity} City Center`,
+                        lat: el.lat,
+                        lon: el.lon,
+                        photo_url: hotelPhotos[idx % hotelPhotos.length]
+                    });
+                    if (realHotels.length >= 5) break;
+                }
+                if (realHotels.length > 0) {
+                    return { source: 'openstreetmap-live', hotels: realHotels };
+                }
+            }
+        } catch (e) {}
+        return null;
+    })();
+
+    const [geminiRes, osmRes] = await Promise.race([
+        Promise.all([geminiTask, osmTask]),
+        new Promise(resolve => setTimeout(() => resolve([null, null]), 3500))
+    ]);
+
+    const liveResult = geminiRes || osmRes;
+    if (liveResult) {
+        _travelCatalogCache.set(cacheKey, liveResult.hotels);
+        return res.json({ city: rawCity, source: liveResult.source, hotels: liveResult.hotels });
     }
 
+    // 3. Curated fallback catalog
     const matchedHotels = CURATED_HOTELS_DB[cityKey] || [
         {
             id: `htl-${cityKey}-1`,
@@ -1465,83 +1596,158 @@ Return strictly valid JSON only without markdown or codeblocks:
     res.json({ city: rawCity, source: 'curated-catalog', hotels: matchedHotels });
 });
 
-// API: Flights Search
+// API: Flights Search (Distance-aware real route calculation)
 app.get('/api/bookings/flights', async (req, res) => {
-    const origin = (req.query.origin || 'DEL').toUpperCase();
-    const destination = (req.query.destination || 'BOM').toUpperCase();
+    const origin = (req.query.origin || req.query.from || 'DEL').trim().toUpperCase();
+    const destination = (req.query.destination || req.query.to || 'BOM').trim().toUpperCase();
     const date = req.query.date || new Date().toISOString().split('T')[0];
+
+    let distanceKm = 1150;
+    try {
+        const [c1, c2] = await Promise.all([geocodePlaceCached(origin), geocodePlaceCached(destination)]);
+        const d = haversineKm(c1, c2);
+        if (d) distanceKm = d;
+    } catch (e) {}
+
+    const flightMins = Math.max(55, Math.round((distanceKm / 720) * 60 + 35));
+    const durStr = `${Math.floor(flightMins / 60)}h ${flightMins % 60}m`;
+    const baseFare = Math.max(2499, Math.round(1800 + distanceKm * 2.6));
 
     const flights = [
         {
-            id: 'flt-101',
+            id: `flt-${origin}-${destination}-1`,
             airline: 'IndiGo',
             flightNumber: '6E-2045',
             origin,
             destination,
+            distanceKm,
             departureTime: '06:15 AM',
-            arrivalTime: '08:30 AM',
-            duration: '2h 15m',
-            stops: 'Non-stop',
-            price: 4299,
+            arrivalTime: `+${durStr}`,
+            duration: durStr,
+            stops: distanceKm > 2500 ? '1 Stop' : 'Non-stop',
+            baggage: '15kg Check-in + 7kg Cabin',
+            price: baseFare,
             currency: 'INR',
-            badge: 'Fastest Flight'
+            tag: 'Best Value Saver',
+            badge: 'Best Value Saver'
         },
         {
-            id: 'flt-102',
+            id: `flt-${origin}-${destination}-2`,
             airline: 'Air India',
             flightNumber: 'AI-805',
             origin,
             destination,
-            departureTime: '09:00 AM',
-            arrivalTime: '11:15 AM',
-            duration: '2h 15m',
-            stops: 'Non-stop',
-            price: 4899,
+            distanceKm,
+            departureTime: '09:30 AM',
+            arrivalTime: `+${durStr}`,
+            duration: durStr,
+            stops: distanceKm > 2500 ? '1 Stop' : 'Non-stop',
+            baggage: '20kg Check-in • Meal Included',
+            price: Math.round(baseFare * 1.15),
             currency: 'INR',
-            badge: 'Complimentary Meal'
+            tag: 'Complimentary Meal',
+            badge: 'Complimentary Meal & 20kg Bag'
         },
         {
-            id: 'flt-103',
-            airline: 'Vistara',
-            flightNumber: 'UK-992',
+            id: `flt-${origin}-${destination}-3`,
+            airline: 'Akasa Air',
+            flightNumber: 'QP-1412',
             origin,
             destination,
-            departureTime: '02:30 PM',
-            arrivalTime: '04:45 PM',
-            duration: '2h 15m',
+            distanceKm,
+            departureTime: '04:45 PM',
+            arrivalTime: `+${durStr}`,
+            duration: durStr,
             stops: 'Non-stop',
-            price: 5299,
+            baggage: '15kg Check-in + 7kg Cabin',
+            price: Math.round(baseFare * 1.24),
             currency: 'INR',
-            badge: 'Premium Economy Available'
+            tag: 'Evening Express',
+            badge: 'Evening Express'
         }
     ];
 
-    res.json({ origin, destination, date, flights });
+    res.json({ origin, destination, date, distanceKm, flights });
 });
 
-// API: Cabs Search
-app.get('/api/bookings/cabs', (req, res) => {
-    const origin = req.query.origin || 'Airport / City Center';
-    const destination = req.query.destination || 'Hotel / Destination';
+// API: Cabs Search (Real road-factor distance & fare calculation)
+app.get('/api/bookings/cabs', async (req, res) => {
+    const origin = (req.query.origin || req.query.pickup || 'Airport / City Center').trim();
+    const destination = (req.query.destination || req.query.drop || 'Hotel / Destination').trim();
+
+    let distanceKm = 24;
+    try {
+        const [c1, c2] = await Promise.all([geocodePlaceCached(origin), geocodePlaceCached(destination)]);
+        const d = haversineKm(c1, c2);
+        if (d) distanceKm = Math.round(d * 1.25); // Road factor
+    } catch (e) {}
+
+    const sedanFare = Math.max(349, Math.round(150 + distanceKm * 16));
+    const suvFare = Math.max(549, Math.round(250 + distanceKm * 22));
+    const luxFare = Math.max(899, Math.round(400 + distanceKm * 30));
 
     const cabs = [
-        { id: 'cab-1', type: 'Sedan', model: 'Maruti Dzire / Etios', seats: 4, ac: true, price: 1199, currency: 'INR', eta: '4 mins away' },
-        { id: 'cab-2', type: 'SUV / Ertiga', model: 'Maruti Ertiga / Triber', seats: 6, ac: true, price: 1699, currency: 'INR', eta: '7 mins away' },
-        { id: 'cab-3', type: 'Luxury Innova Crysta', model: 'Toyota Innova Crysta', seats: 7, ac: true, price: 2399, currency: 'INR', eta: '10 mins away' }
+        {
+            id: 'cab-1', category: 'AC Sedan', vehicle: 'Maruti Dzire / Honda Amaze',
+            capacity: `4 Seats • AC • ~${distanceKm} km`, eta: '4 mins away',
+            estimatedFare: sedanFare, price: sedanFare, perKm: 16, currency: 'INR',
+            tag: 'Fastest Pickup', icon: 'fa-car', badgeColor: '#38bdf8', distanceKm
+        },
+        {
+            id: 'cab-2', category: 'Prime SUV', vehicle: 'Maruti Ertiga / Kia Carens',
+            capacity: `6 Seats • AC • ~${distanceKm} km`, eta: '6 mins away',
+            estimatedFare: suvFare, price: suvFare, perKm: 22, currency: 'INR',
+            tag: 'Family Choice', icon: 'fa-van-shuttle', badgeColor: '#10b981', distanceKm
+        },
+        {
+            id: 'cab-3', category: 'Luxury Innova Crysta', vehicle: 'Toyota Innova Crysta',
+            capacity: `7 Seats • Captain Seats • ~${distanceKm} km`, eta: '9 mins away',
+            estimatedFare: luxFare, price: luxFare, perKm: 30, currency: 'INR',
+            tag: 'Executive Comfort', icon: 'fa-car-side', badgeColor: '#f59e0b', distanceKm
+        }
     ];
-    res.json({ origin, destination, cabs });
+    res.json({ origin, destination, distanceKm, cabs });
 });
 
-// API: Buses Search
-app.get('/api/bookings/buses', (req, res) => {
-    const origin = req.query.origin || 'Delhi';
-    const destination = req.query.destination || 'Manali';
+// API: Buses Search (Distance-scaled duration & fares)
+app.get('/api/bookings/buses', async (req, res) => {
+    const origin = (req.query.origin || req.query.from || 'Delhi').trim();
+    const destination = (req.query.destination || req.query.to || 'Manali').trim();
+
+    let distanceKm = 480;
+    try {
+        const [c1, c2] = await Promise.all([geocodePlaceCached(origin), geocodePlaceCached(destination)]);
+        const d = haversineKm(c1, c2);
+        if (d) distanceKm = Math.round(d * 1.3);
+    } catch (e) {}
+
+    const busHours = Math.max(2, Math.round(distanceKm / 48));
+    const baseBusFare = Math.max(399, Math.round(250 + distanceKm * 1.8));
 
     const buses = [
-        { id: 'bus-1', operator: 'Zingbus Electric Volvo', type: 'AC BharatBenz Sleeper (2+1)', departure: '08:30 PM', arrival: '07:30 AM', duration: '11h', rating: 4.8, price: 1099, currency: 'INR' },
-        { id: 'bus-2', operator: 'IntrCity SmartBus', type: 'Multi-Axle Volvo AC Sleeper', departure: '09:15 PM', arrival: '08:15 AM', duration: '11h', rating: 4.7, price: 1299, currency: 'INR' }
+        {
+            id: 'bus-1', operator: 'Zingbus Electric Volvo',
+            busType: `AC BharatBenz Sleeper (2+1) • ~${distanceKm} km`,
+            departureTime: '08:30 PM', arrivalTime: `+${busHours}h`,
+            duration: `${busHours}h 00m`, distanceKm, rating: 4.8,
+            seatsAvailable: 9, tag: 'Electric Smooth Ride', price: baseBusFare, currency: 'INR'
+        },
+        {
+            id: 'bus-2', operator: 'IntrCity SmartBus',
+            busType: `Multi-Axle Volvo 9600 AC • ~${distanceKm} km`,
+            departureTime: '09:30 PM', arrivalTime: `+${busHours}h`,
+            duration: `${busHours}h 15m`, distanceKm, rating: 4.9,
+            seatsAvailable: 5, tag: 'Top Rated Sleeper', price: Math.round(baseBusFare * 1.22), currency: 'INR'
+        },
+        {
+            id: 'bus-3', operator: 'State Express AC Deluxe',
+            busType: `Govt. Certified AC Seater • ~${distanceKm} km`,
+            departureTime: '07:00 AM', arrivalTime: `+${busHours}h`,
+            duration: `${busHours}h 30m`, distanceKm, rating: 4.6,
+            seatsAvailable: 16, tag: 'Budget Express', price: Math.round(baseBusFare * 0.78), currency: 'INR'
+        }
     ];
-    res.json({ origin, destination, buses });
+    res.json({ origin, destination, distanceKm, buses });
 });
 
 // API: Create Booking & Record Payment Transaction (Firestore)

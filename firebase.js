@@ -11,7 +11,8 @@ const crypto = require('crypto');
 let firestoreInstance = null;
 let isLiveFirestore = false;
 
-// In-memory fallback cache for when serviceAccountKey is pending
+// In-memory fallback cache with JSON disk persistence when serviceAccountKey is pending
+const LOCAL_DB_FILE = path.resolve(__dirname, 'local-db.json');
 const _localFallbackStore = {
     users: new Map(),
     trips: new Map(),
@@ -30,6 +31,40 @@ const _localFallbackStore = {
     mfa_pending_enrollments: new Map(),
     mfa_email_otps: new Map()
 };
+
+function loadLocalFallbackFromDisk() {
+    try {
+        if (!fs.existsSync(LOCAL_DB_FILE)) return;
+        const raw = JSON.parse(fs.readFileSync(LOCAL_DB_FILE, 'utf8'));
+        if (raw && typeof raw === 'object') {
+            for (const [col, entries] of Object.entries(raw)) {
+                if (!_localFallbackStore[col]) _localFallbackStore[col] = new Map();
+                if (Array.isArray(entries)) {
+                    for (const [id, val] of entries) {
+                        _localFallbackStore[col].set(String(id), val);
+                    }
+                }
+            }
+            console.log('[DB] Loaded persisted local-db.json data.');
+        }
+    } catch (e) {
+        console.warn('[DB] Could not load local-db.json:', e.message);
+    }
+}
+
+function saveLocalFallbackToDisk() {
+    try {
+        const snapshot = {};
+        for (const [col, map] of Object.entries(_localFallbackStore)) {
+            snapshot[col] = Array.from(map.entries());
+        }
+        fs.writeFileSync(LOCAL_DB_FILE, JSON.stringify(snapshot), 'utf8');
+    } catch (e) {
+        // Ignore on read-only serverless filesystems
+    }
+}
+
+loadLocalFallbackFromDisk();
 
 let _idCounter = 1000;
 
@@ -232,6 +267,7 @@ const dbService = {
             _localFallbackStore[collectionName] = new Map();
         }
         _localFallbackStore[collectionName].set(id, record);
+        saveLocalFallbackToDisk();
         return { id, ...record };
     },
 
@@ -260,6 +296,7 @@ const dbService = {
             const existing = collection.get(stringId);
             const merged = { ...existing, ...updates };
             collection.set(stringId, merged);
+            saveLocalFallbackToDisk();
             return { id: stringId, ...merged };
         }
         return null;
@@ -281,7 +318,9 @@ const dbService = {
 
         const collection = _localFallbackStore[collectionName];
         if (collection) {
-            return collection.delete(stringId);
+            const deleted = collection.delete(stringId);
+            if (deleted) saveLocalFallbackToDisk();
+            return deleted;
         }
         return false;
     },

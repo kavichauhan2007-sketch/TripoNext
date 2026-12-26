@@ -1,9 +1,14 @@
 node_modules/
 database.sqlite
+local-db.json
 .env
 scratch/
 .DS_Store
 serviceAccountKey.json
 firebase-key.json
 *.serviceAccount.json
+android/app/build/
+android/.gradle/
+android/build/
+
 

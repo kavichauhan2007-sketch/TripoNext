@@ -1,0 +1,779 @@
+/* ============================================================================
+   TRIPONEXT — VIBRANT ROYAL PER-PAGE CINEMATIC LIGHTING (v51)
+   Palette: Deep Velvet Espresso-Mocha + 24k Champagne Gold + Molten Burnt Amber
+   Every page keeps its original Unsplash photo, fonts (Inter/Outfit), layout &
+   button casing — with unique, rich, saturated lighting composed for its frame.
+   ============================================================================ */
+
+:root {
+    --cg-mocha-deep: #1e130c;
+    --cg-mocha: #2e1e14;
+    --cg-mocha-taupe: #442e1f;
+    --cg-mocha-warm: #62432d;
+    --cg-champagne-sun: #fff4d6;
+    --cg-champagne: #f5cc78;
+    --cg-champagne-mid: #dfa244;
+    --cg-champagne-muted: #d8bb88;
+    --cg-amber-deep: #7a2804;
+    --cg-amber-core: #cc580c;
+    --cg-amber-lit: #ef9222;
+    --cg-amber-edge: #ffce72;
+
+    /* Bind legacy semantic tokens */
+    --bg-color: var(--cg-mocha-deep);
+    --text-main: var(--cg-champagne-sun);
+    --text-muted: var(--cg-champagne-muted);
+    --primary: var(--cg-amber-lit);
+    --primary-hover: var(--cg-amber-core);
+    --accent: var(--cg-champagne);
+    --success: var(--cg-champagne);
+    --warning: var(--cg-amber-edge);
+    --danger: var(--cg-amber-deep);
+    --glass-bg: rgba(42, 27, 18, 0.52);
+    --glass-border: rgba(248, 206, 120, 0.34);
+    --glass-shadow: 0 14px 36px rgba(16, 9, 4, 0.48);
+    --nav-bg: rgba(34, 22, 14, 0.66);
+    --card-bg: rgba(44, 28, 18, 0.62);
+}
+
+/* Preserve smooth page scrolling */
+html {
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+    height: auto !important;
+}
+
+body {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    height: auto !important;
+    position: relative;
+    color: #fff2d2;
+    background-color: #1e130c;
+}
+
+/* Base layer: rich film grade + unique per-page screen light */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+body::before {
+    z-index: 0;
+}
+
+body::after {
+    z-index: 1;
+    mix-blend-mode: screen;
+}
+
+body > nav,
+body > header,
+body > main,
+body > section,
+body > footer {
+    position: relative;
+    z-index: 2;
+}
+
+body.home-page::before,
+body.home-page::after,
+body.login-bg::before,
+body.login-bg::after {
+    content: none;
+}
+
+/* ============================================================================
+   1. HOME — "Royal Ridge Backlight"
+      Deep espresso left mountain -> lustrous 24k Champagne sun in upper-right
+      pass -> vivid molten Burnt Amber rim-light behind backpacker's shoulder.
+   ============================================================================ */
+body.home-page {
+    background-image:
+        linear-gradient(125deg, rgba(32, 20, 12, 0.66) 0%, rgba(56, 36, 22, 0.42) 56%, rgba(88, 56, 30, 0.28) 100%),
+        url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') !important;
+}
+
+.hero-overlay {
+    z-index: 1 !important;
+    pointer-events: none;
+    background:
+        linear-gradient(104deg, rgba(28, 17, 10, 0.78) 0%, rgba(46, 29, 17, 0.44) 42%, rgba(64, 40, 22, 0.14) 70%, rgba(28, 17, 10, 0.08) 100%) !important;
+    backdrop-filter: sepia(0.18) contrast(1.12) brightness(1.02) saturate(1.30) !important;
+    -webkit-backdrop-filter: sepia(0.18) contrast(1.12) brightness(1.02) saturate(1.30) !important;
+}
+
+.hero-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background:
+        /* Vivid 24k Champagne-Gold sun nestled inside the upper-right pass */
+        radial-gradient(ellipse 50% 54% at 84% 12%, rgba(255, 240, 192, 0.80) 0%, rgba(248, 194, 92, 0.44) 28%, rgba(226, 114, 18, 0.20) 56%, transparent 78%),
+        /* Sculpted molten ridge shaft sloping right-to-left */
+        linear-gradient(
+            126deg,
+            transparent 0%,
+            transparent 47%,
+            rgba(255, 228, 162, 0.22) 55%,
+            rgba(244, 148, 36, 0.30) 63%,
+            transparent 71%,
+            rgba(255, 214, 128, 0.24) 78%,
+            transparent 87%
+        ),
+        /* Rich Burnt Amber rim behind backpacker & mountain ridge */
+        radial-gradient(ellipse 38% 44% at 64% 62%, rgba(244, 114, 16, 0.46) 0%, rgba(196, 68, 6, 0.20) 48%, transparent 76%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 3 !important;
+}
+
+/* ============================================================================
+   2. EXPLORE — "Imperial Canyon Zenith"
+      Sun-drenched golden red-rock afternoon pouring from upper-right zenith,
+      keeping Maui/Jaipur/Kyoto/Paris cards jewel-bright & vibrant.
+   ============================================================================ */
+body.explore-bg {
+    background-image:
+        linear-gradient(125deg, rgba(32, 20, 12, 0.56) 0%, rgba(56, 36, 22, 0.32) 54%, rgba(86, 52, 26, 0.20) 100%),
+        url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1920&q=80') !important;
+}
+
+body.explore-bg::before {
+    background: linear-gradient(180deg, rgba(30, 18, 10, 0.38) 0%, rgba(44, 26, 14, 0.10) 48%, rgba(30, 18, 10, 0.34) 100%);
+    backdrop-filter: sepia(0.14) contrast(1.10) brightness(1.03) saturate(1.32);
+    -webkit-backdrop-filter: sepia(0.14) contrast(1.10) brightness(1.03) saturate(1.32);
+}
+
+body.explore-bg::after {
+    background:
+        radial-gradient(ellipse 76% 50% at 86% 2%, rgba(255, 240, 196, 0.62) 0%, rgba(248, 194, 88, 0.32) 36%, transparent 72%),
+        radial-gradient(ellipse 62% 38% at 44% 52%, rgba(236, 114, 18, 0.28) 0%, transparent 72%);
+}
+
+/* ============================================================================
+   3. MY TRIPS — "Royal Dawn Wing Horizon"
+      Lush golden-amber dawn band along the airplane wing tip against a deep
+      velvet espresso sky above the header.
+   ============================================================================ */
+body.mytrips-bg {
+    background-image:
+        linear-gradient(180deg, rgba(26, 16, 10, 0.72) 0%, rgba(56, 34, 18, 0.36) 44%, rgba(38, 24, 14, 0.56) 100%),
+        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') !important;
+}
+
+body.mytrips-bg::before {
+    background: linear-gradient(180deg, rgba(24, 15, 9, 0.42) 0%, rgba(58, 32, 14, 0.08) 46%, rgba(28, 17, 10, 0.40) 100%);
+    backdrop-filter: sepia(0.20) contrast(1.12) brightness(1.04) saturate(1.30);
+    -webkit-backdrop-filter: sepia(0.20) contrast(1.12) brightness(1.04) saturate(1.30);
+}
+
+body.mytrips-bg::after {
+    background:
+        linear-gradient(180deg, transparent 18%, rgba(255, 232, 172, 0.20) 38%, rgba(246, 152, 38, 0.32) 48%, rgba(226, 98, 14, 0.22) 56%, transparent 74%),
+        radial-gradient(ellipse 48% 34% at 90% 42%, rgba(255, 228, 156, 0.68) 0%, rgba(240, 118, 18, 0.34) 44%, transparent 76%);
+}
+
+/* Gleaming metallic gold-amber boarding-pass spine on trip cards */
+body.mytrips-bg .trip-card,
+body.mytrips-bg .booking-card {
+    border-left: 3px solid #f5a638 !important;
+    box-shadow: inset 1px 0 0 rgba(255, 232, 168, 0.32), inset 0 1px 0 rgba(255, 232, 168, 0.26), 0 14px 36px rgba(14, 8, 3, 0.42) !important;
+}
+
+/* ============================================================================
+   4. COMMUNITY — "Gilded Salon Daylight"
+      Rich honey-gold cafe window light from top-left over plush espresso frames
+      so Paris, Kyoto & Jaipur photos gleam like framed gallery works.
+   ============================================================================ */
+body.community-bg {
+    background-image:
+        linear-gradient(135deg, rgba(48, 30, 18, 0.46) 0%, rgba(38, 24, 15, 0.62) 56%, rgba(24, 15, 9, 0.74) 100%),
+        url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') !important;
+}
+
+body.community-bg::before {
+    background: linear-gradient(145deg, rgba(64, 40, 22, 0.16) 0%, rgba(30, 19, 11, 0.38) 100%);
+    backdrop-filter: sepia(0.18) contrast(1.08) brightness(1.03) saturate(1.20);
+    -webkit-backdrop-filter: sepia(0.18) contrast(1.08) brightness(1.03) saturate(1.20);
+}
+
+body.community-bg::after {
+    background:
+        radial-gradient(ellipse 70% 60% at 14% 8%, rgba(255, 238, 194, 0.50) 0%, rgba(246, 192, 92, 0.24) 40%, transparent 72%),
+        radial-gradient(ellipse 54% 40% at 48% 54%, rgba(238, 122, 24, 0.24) 0%, transparent 70%);
+}
+
+body.community-bg .photo-album-section {
+    background: rgba(46, 30, 19, 0.56) !important;
+    border-color: rgba(248, 206, 120, 0.34) !important;
+}
+
+/* ============================================================================
+   5. BUDDIES — "Grand Caravan Arch Halo"
+      Rich symmetrical 24k Champagne arch halo over Find Travel Buddies, framed
+      by deep velvet espresso edges and warm golden road glow.
+   ============================================================================ */
+body.buddies-bg {
+    background-image:
+        linear-gradient(180deg, rgba(30, 19, 11, 0.62) 0%, rgba(52, 32, 18, 0.34) 46%, rgba(28, 17, 10, 0.64) 100%),
+        url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1920&q=80') !important;
+    background-size: cover !important;
+    background-position: center bottom !important;
+    background-attachment: fixed !important;
+}
+
+body.buddies-bg::before {
+    background: radial-gradient(ellipse 78% 68% at 50% 44%, transparent 0%, rgba(24, 14, 8, 0.44) 100%);
+    backdrop-filter: sepia(0.18) contrast(1.12) brightness(1.03) saturate(1.30);
+    -webkit-backdrop-filter: sepia(0.18) contrast(1.12) brightness(1.03) saturate(1.30);
+}
+
+body.buddies-bg::after {
+    background:
+        radial-gradient(ellipse 64% 42% at 50% 0%, rgba(255, 238, 192, 0.66) 0%, rgba(246, 188, 84, 0.30) 40%, transparent 74%),
+        radial-gradient(ellipse 78% 38% at 50% 66%, rgba(240, 122, 20, 0.28) 0%, transparent 74%);
+}
+
+body.buddies-bg .user-avatar {
+    background: linear-gradient(135deg, #b84a0c 0%, #ef9828 52%, #ffe094 100%) !important;
+    color: #261408 !important;
+    box-shadow: 0 0 0 2px rgba(255, 224, 146, 0.56), 0 4px 16px rgba(224, 108, 18, 0.36) !important;
+}
+
+/* ============================================================================
+   6. LOGIN — "Royal Alpine Crown Sunrise"
+      Sumptuous golden sunrise inside the Dolomites valley gap + lush emerald
+      & molten amber lake reflection framing the espresso-and-gold card.
+   ============================================================================ */
+.auth-overlay {
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 66% 70% at 52% 44%, rgba(30, 18, 10, 0.06) 0%, rgba(26, 16, 9, 0.62) 74%, rgba(16, 9, 4, 0.80) 100%) !important;
+    backdrop-filter: sepia(0.22) contrast(1.12) brightness(1.04) saturate(1.34) !important;
+    -webkit-backdrop-filter: sepia(0.22) contrast(1.12) brightness(1.04) saturate(1.34) !important;
+}
+
+.auth-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background:
+        radial-gradient(ellipse 48% 46% at 62% 16%, rgba(255, 242, 198, 0.86) 0%, rgba(250, 194, 86, 0.46) 32%, rgba(232, 112, 18, 0.22) 58%, transparent 78%),
+        radial-gradient(ellipse 28% 60% at 52% 68%, rgba(248, 138, 28, 0.40) 0%, rgba(204, 78, 10, 0.18) 50%, transparent 78%);
+}
+
+/* ============================================================================
+   ROYAL CHROME: VELVET ESPRESSO GLASS + 24K CHAMPAGNE GOLD + MOLTEN AMBER
+   ============================================================================ */
+.navbar,
+.explore-modern-navbar {
+    background: linear-gradient(180deg, rgba(28, 18, 11, 0.78) 0%, rgba(28, 18, 11, 0.44) 100%) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(248, 206, 120, 0.36) !important;
+    box-shadow: 0 6px 24px rgba(14, 8, 3, 0.36) !important;
+}
+
+.logo {
+    background: linear-gradient(135deg, #fff8e2 0%, #f5cc78 48%, #e08d28 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: drop-shadow(0 2px 12px rgba(24, 14, 6, 0.62));
+}
+
+.logo i {
+    color: #f7aa3a !important;
+    -webkit-text-fill-color: #f7aa3a !important;
+    filter: drop-shadow(0 0 10px rgba(242, 148, 34, 0.62)) !important;
+}
+
+/* Headings — Lustrous 24k Champagne Gold */
+.hero h1,
+.sidebar-title,
+.mytrips-title-area h1,
+.explore-hero-card h1,
+.photo-album-header h2,
+.auth-card h2,
+.dashboard-header h2 {
+    color: #fff6dc;
+    background: linear-gradient(180deg, #fffdf0 0%, #f8d98c 54%, #dfa038 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: drop-shadow(0 3px 18px rgba(20, 11, 4, 0.74));
+}
+
+.mytrips-title-area h1 i,
+.photo-album-header h2 i {
+    color: #f7ae3c !important;
+    -webkit-text-fill-color: #f7ae3c !important;
+    filter: drop-shadow(0 0 8px rgba(238, 142, 28, 0.42)) !important;
+}
+
+.hero p,
+.sidebar-subtitle,
+.mytrips-title-area p,
+.explore-hero-card p,
+.photo-album-header p,
+.auth-card .subtitle {
+    color: #f5dfb0 !important;
+    text-shadow: 0 2px 12px rgba(22, 12, 5, 0.66);
+}
+
+/* Inner page navbar clearance */
+body.page-other .page-container:not(.explore-modern-dashboard) {
+    padding-top: 6rem !important;
+}
+.mytrips-main {
+    padding-top: 6.2rem !important;
+}
+
+/* Vibrant, jewel-clear destination & community photography */
+.dest-card img,
+.photo-moment-card img {
+    filter: saturate(1.20) contrast(1.08) brightness(1.02);
+    transition: filter 0.3s ease, transform 0.3s ease;
+}
+.dest-card:hover img,
+.photo-moment-card:hover img {
+    filter: saturate(1.28) contrast(1.10) brightness(1.06);
+}
+
+/* Plush Velvet Espresso Docks & Search Bar — Gilded Top Hairline */
+.hero-mode-dock,
+.nav-capsule-dock,
+.mytrips-tabs {
+    background: rgba(34, 22, 14, 0.64) !important;
+    border: 1px solid rgba(248, 206, 120, 0.32) !important;
+    border-top-color: rgba(255, 232, 168, 0.56) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 238, 188, 0.20), 0 12px 30px rgba(14, 8, 3, 0.40) !important;
+}
+
+.search-bar {
+    background: rgba(34, 22, 14, 0.68) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(248, 206, 120, 0.38) !important;
+    border-top-color: rgba(255, 234, 172, 0.64) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 238, 188, 0.26), inset 0 -1px 0 rgba(212, 114, 24, 0.16), 0 16px 40px rgba(14, 8, 3, 0.48) !important;
+}
+
+.input-group {
+    border-right-color: rgba(248, 206, 120, 0.20) !important;
+}
+
+.input-group i {
+    color: #f7c96e !important;
+    filter: drop-shadow(0 0 6px rgba(238, 146, 36, 0.32)) !important;
+}
+
+.hero-mode-pill,
+.nav-dock-pill,
+.mytrips-tab-btn,
+.quick-pill-btn,
+.hero-smart-pill,
+.trending-dest-chip,
+.category-chip,
+.filter-tab,
+.sidebar-input-pill,
+.nav-back-home-pill,
+.nav-lang-pill,
+#lang-selector {
+    background: rgba(44, 29, 19, 0.56) !important;
+    border-color: rgba(248, 206, 120, 0.30) !important;
+    color: #fff2d4 !important;
+    box-shadow: none !important;
+}
+
+.hero-mode-pill:hover,
+.nav-dock-pill:hover,
+.mytrips-tab-btn:hover,
+.quick-pill-btn:hover,
+.hero-smart-pill:hover,
+.trending-dest-chip:hover,
+.category-chip:hover,
+.filter-tab:hover,
+.nav-back-home-pill:hover {
+    background: rgba(226, 118, 22, 0.28) !important;
+    border-color: rgba(255, 224, 148, 0.72) !important;
+    box-shadow: 0 4px 18px rgba(218, 102, 16, 0.28) !important;
+}
+
+/* Warm Espresso-Gold Inputs & Selects */
+#buddy-month-select,
+#buddy-search-input,
+.explore-sidebar-panel select,
+.explore-sidebar-panel input {
+    background-color: rgba(40, 26, 17, 0.76) !important;
+    border-color: rgba(248, 206, 120, 0.34) !important;
+    color: #fff4d8 !important;
+    color-scheme: dark;
+}
+#buddy-month-select option,
+.explore-sidebar-panel select option {
+    background-color: #2c1d13;
+    color: #fff4d8;
+}
+
+.trending-badge {
+    color: #f8dfa4 !important;
+    text-shadow: 0 2px 10px rgba(20, 11, 4, 0.68);
+}
+.trending-badge i,
+.quick-pill-btn:not(.pill-highlight):not(.active) i {
+    color: #ffbe58 !important;
+}
+
+/* Royal Molten Burnt Amber Focal CTAs & Active States with Gilded Rim */
+.budget-calc-btn {
+    background: linear-gradient(135deg, #a83c08 0%, #e07618 56%, #ffbd5c 100%) !important;
+    border: 1px solid rgba(255, 228, 158, 0.80) !important;
+    color: #fffaf0 !important;
+    box-shadow: 0 3px 14px rgba(204, 82, 12, 0.42) !important;
+}
+.budget-calc-btn i {
+    color: #fffaf0 !important;
+}
+
+.search-btn,
+.btn-primary,
+.card-btn-plan,
+.book-now-btn,
+.auth-btn,
+.hero-mode-pill.active,
+.nav-dock-pill.active,
+.mytrips-tab-btn.active,
+.category-chip.active,
+.filter-tab.active,
+.quick-pill-btn.pill-highlight,
+.hero-smart-pill.magic-pill,
+.payment-tab-btn.active,
+.floating-toolbox-btn {
+    background: linear-gradient(128deg, #8c2e06 0%, #cf5c10 46%, #f09b2c 88%, #ffd17a 100%) !important;
+    color: #fffcf2 !important;
+    border: 1px solid rgba(255, 228, 156, 0.84) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.64), 0 6px 24px rgba(208, 86, 14, 0.46) !important;
+    text-shadow: 0 1px 5px rgba(48, 18, 4, 0.52) !important;
+}
+
+.search-btn:hover,
+.btn-primary:hover,
+.card-btn-plan:hover,
+.book-now-btn:hover,
+.auth-btn:hover {
+    background: linear-gradient(128deg, #a43808 0%, #e46c16 46%, #ffae3e 88%, #ffe098 100%) !important;
+    border-color: #fff6dc !important;
+    box-shadow: inset 0 1px 0 rgba(255, 250, 226, 0.78), 0 8px 30px rgba(232, 102, 18, 0.58) !important;
+}
+
+button[onclick="loginAsGuest()"] {
+    background: rgba(40, 26, 17, 0.50) !important;
+    border: 1px dashed rgba(248, 206, 120, 0.58) !important;
+    color: #fff2d4 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Velvet Espresso Glass Cards — Crisp 24k Gilded Hairline Frames */
+.card,
+.glassmorphism,
+.explore-sidebar-panel,
+.explore-hero-card,
+.dest-card,
+.trip-card,
+.booking-card,
+.buddy-card,
+.post-card,
+.create-post,
+.photo-album-section,
+.booking-item-card,
+.active-bookings-section > div,
+.auth-wrapper,
+.modal-content,
+.modal-card,
+.booking-hub-card,
+.payment-modal-card,
+.settings-hub-card {
+    background: rgba(38, 25, 16, 0.62) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-color: rgba(248, 206, 120, 0.28) !important;
+    border-top-color: rgba(255, 232, 168, 0.54) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 238, 188, 0.24),
+        inset 0 -1px 0 rgba(212, 114, 24, 0.14),
+        0 14px 36px rgba(14, 8, 3, 0.42) !important;
+}
+
+.dest-card:hover,
+.trip-card:hover,
+.booking-card:hover,
+.buddy-card:hover,
+.photo-moment-card:hover,
+.booking-item-card:hover {
+    border-color: rgba(255, 206, 108, 0.68) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 244, 206, 0.34),
+        0 16px 42px rgba(196, 86, 14, 0.30) !important;
+}
+
+/* Crisp Royal Contrast on Top-Right Navbar Controls */
+.notif-bell-btn,
+.top-profile-btn,
+.nav-lang-pill,
+#lang-selector {
+    background: rgba(32, 20, 13, 0.68) !important;
+    border-color: rgba(248, 206, 120, 0.48) !important;
+    color: #fff4d8 !important;
+    box-shadow: 0 3px 12px rgba(14, 8, 3, 0.34) !important;
+}
+
+.card-badge-category,
+.photo-dest-badge {
+    background: rgba(32, 20, 13, 0.78) !important;
+    border-color: rgba(248, 206, 120, 0.44) !important;
+    color: #fff2d4 !important;
+}
+
+.mobile-bottom-nav {
+    background: rgba(30, 19, 12, 0.88) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-color: rgba(248, 206, 120, 0.36) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 234, 172, 0.22), 0 -6px 26px rgba(12, 6, 2, 0.48) !important;
+}
+
+.mobile-nav-item {
+    color: rgba(242, 212, 158, 0.80) !important;
+}
+
+.mobile-nav-item.active,
+.mobile-nav-item.active i {
+    color: #fff6dc !important;
+    filter: drop-shadow(0 0 10px rgba(246, 156, 38, 0.74)) !important;
+}
+
+.mobile-nav-item.active::before {
+    background: linear-gradient(90deg, #e07c18, #ffe08e) !important;
+    box-shadow: 0 0 12px rgba(240, 138, 28, 0.70) !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar-track {
+    background: #1e130c;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #f5a638, #7a2804);
+    border-radius: 6px;
+}
+
+footer {
+    border-top-color: rgba(248, 206, 120, 0.28) !important;
+}
+
+/* Mobile portrait: keep hero headline & subtitle razor-crisp */
+@media (max-width: 640px) {
+    .hero-overlay {
+        background:
+            linear-gradient(180deg, rgba(28, 17, 10, 0.66) 0%, rgba(44, 27, 16, 0.46) 44%, rgba(28, 17, 10, 0.62) 100%) !important;
+    }
+    .hero-overlay::after {
+        background:
+            radial-gradient(ellipse 60% 42% at 96% 4%, rgba(255, 240, 192, 0.44) 0%, rgba(248, 194, 92, 0.24) 34%, transparent 72%),
+            radial-gradient(ellipse 56% 42% at 72% 62%, rgba(244, 114, 16, 0.34) 0%, transparent 72%);
+    }
+    .hero h1 {
+        filter: drop-shadow(0 3px 18px rgba(18, 9, 4, 0.88));
+    }
+    .hero p {
+        text-shadow: 0 2px 12px rgba(18, 9, 4, 0.90);
+    }
+}
+
+/* ============================================================================
+   v52 — BESPOKE MICRO-FINISH & EXECUTIVE POLISH
+   ============================================================================ */
+
+/* Living golden sunlight breath (GPU-only opacity, respects reduced motion) */
+@keyframes royalSunBreath {
+    0%, 100% { opacity: 0.90; }
+    50% { opacity: 1; }
+}
+.hero-overlay::after,
+.auth-overlay::after,
+body.explore-bg::after,
+body.mytrips-bg::after,
+body.community-bg::after,
+body.buddies-bg::after {
+    animation: royalSunBreath 9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-overlay::after,
+    .auth-overlay::after,
+    body::after {
+        animation: none !important;
+    }
+}
+
+/* Sleek smoked-amber glass finish on secondary pills */
+.quick-pill-btn:not(.pill-highlight):not(.active),
+.hero-smart-pill:not(.magic-pill):not(.active),
+.trending-dest-chip,
+.category-chip:not(.active),
+.filter-tab:not(.active) {
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 198, 0.20) !important;
+    color: #fff5dc !important;
+}
+
+/* Tighten language selector padding for sleek symmetry */
+#lang-selector {
+    padding-left: 0.7rem !important;
+    padding-right: 0.55rem !important;
+    width: auto !important;
+    min-width: 78px !important;
+}
+
+/* EXPLORE: upgrade Plan Trip sidebar CTA & gilded World wordmark + photo bezel */
+.sidebar-plan-btn,
+.create-trip-btn,
+.trip-filter-pill.active {
+    background: linear-gradient(128deg, #8c2e06 0%, #cf5c10 46%, #f09b2c 88%, #ffd17a 100%) !important;
+    color: #fffcf2 !important;
+    border: 1px solid rgba(255, 228, 156, 0.84) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.64), 0 6px 24px rgba(208, 86, 14, 0.46) !important;
+    text-shadow: 0 1px 5px rgba(48, 18, 4, 0.52) !important;
+}
+.sidebar-title .gradient-text {
+    background: linear-gradient(125deg, #ffe59c 0%, #f5a638 60%, #e07618 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+.dest-card img {
+    border: 1px solid rgba(248, 206, 120, 0.26);
+    border-radius: 12px;
+}
+
+/* MY TRIPS: executive dark espresso gear icon & crisp filter pills */
+button[onclick="openGlobalSettings()"] {
+    background: rgba(32, 20, 13, 0.74) !important;
+    border: 1px solid rgba(248, 206, 120, 0.48) !important;
+    color: #f8d98c !important;
+    border-radius: 50% !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 3px 12px rgba(14, 8, 3, 0.36) !important;
+}
+button[onclick="openGlobalSettings()"]:hover {
+    border-color: #ffe098 !important;
+    color: #fff6dc !important;
+}
+.trip-filter-pill:not(.active) {
+    background: rgba(38, 25, 16, 0.78) !important;
+    border: 1px solid rgba(248, 206, 120, 0.32) !important;
+    color: #fff2d4 !important;
+}
+
+/* COMMUNITY: jewel-bright heart like pills & tactile feedback inputs */
+.photo-like-btn {
+    background: rgba(196, 82, 12, 0.28) !important;
+    border: 1px solid rgba(248, 198, 108, 0.48) !important;
+    color: #ffd684 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 198, 0.22) !important;
+}
+.photo-like-btn:hover {
+    background: rgba(226, 114, 22, 0.44) !important;
+    border-color: #ffe29e !important;
+    color: #fff6dc !important;
+}
+#feedback-type,
+#feedback-input {
+    background-color: rgba(26, 16, 10, 0.62) !important;
+    border: 1px solid rgba(248, 206, 120, 0.28) !important;
+    color: #fff4d8 !important;
+    border-radius: 10px !important;
+    color-scheme: dark;
+}
+#feedback-type:focus,
+#feedback-input:focus {
+    border-color: #f5cc78 !important;
+    box-shadow: 0 0 0 2px rgba(245, 204, 120, 0.24) !important;
+}
+
+/* BUDDIES: recessed espresso info tray & gilded seats pill */
+body.buddies-bg .trip-meta {
+    background: rgba(20, 12, 7, 0.46) !important;
+    border: 1px solid rgba(248, 206, 120, 0.18) !important;
+    box-shadow: inset 0 2px 8px rgba(10, 5, 2, 0.28) !important;
+}
+body.buddies-bg .seats-badge {
+    background: rgba(212, 112, 24, 0.26) !important;
+    border: 1px solid rgba(248, 206, 120, 0.46) !important;
+    color: #ffe29e !important;
+}
+
+/* LOGIN: tactile recessed espresso inputs & dual-rim gilded card crest */
+.auth-wrapper {
+    box-shadow:
+        inset 0 2px 0 rgba(255, 236, 176, 0.40),
+        inset 0 -1px 0 rgba(212, 114, 24, 0.20),
+        0 24px 60px rgba(10, 5, 2, 0.56) !important;
+}
+.auth-wrapper .input-group {
+    background: rgba(22, 13, 8, 0.56) !important;
+    border-color: rgba(248, 206, 120, 0.26) !important;
+}
+.auth-wrapper .input-group:focus-within {
+    background: rgba(34, 21, 13, 0.72) !important;
+    border-color: #f5cc78 !important;
+    box-shadow: 0 0 0 2px rgba(245, 204, 120, 0.22) !important;
+}
+
+/* Smooth tactile hover lifts on primary royal buttons */
+.search-btn,
+.btn-primary,
+.card-btn-plan,
+.book-now-btn,
+.auth-btn,
+.sidebar-plan-btn,
+.create-trip-btn {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease !important;
+}
+.search-btn:hover,
+.btn-primary:hover,
+.card-btn-plan:hover,
+.book-now-btn:hover,
+.auth-btn:hover,
+.sidebar-plan-btn:hover,
+.create-trip-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(128deg, #a43808 0%, #e46c16 46%, #ffae3e 88%, #ffe098 100%) !important;
+    border-color: #fff6dc !important;
+    box-shadow: inset 0 1px 0 rgba(255, 250, 226, 0.78), 0 10px 30px rgba(232, 102, 18, 0.56) !important;
+}
+
+/* Crisp Champagne Gold keyboard focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid #f5cc78 !important;
+    outline-offset: 2px;
+}

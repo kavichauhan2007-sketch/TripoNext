@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Login - TripoNext</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="api-config.js?v=1"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=41">
+    <link rel="stylesheet" href="luxury-theme.css?v=52">
     <style>
         .auth-container {
             min-height: 100vh;
@@ -19,25 +25,31 @@
             background-position: center;
             position: relative;
         }
+
         .auth-overlay {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 100%);
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(28, 18, 12, 0.8) 0%, rgba(28, 18, 12, 0.3) 100%);
         }
+
         .auth-wrapper {
             position: relative;
             z-index: 10;
             width: 100%;
             max-width: 450px;
             margin: auto;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(243, 231, 206, 0.05);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255,255,255,0.2);
+            border: 1px solid rgba(243, 231, 206, 0.2);
             border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            box-shadow: 0 25px 50px rgba(28, 18, 12, 0.5);
             padding: 3rem;
         }
+
         @media (max-width: 480px) {
             .auth-wrapper {
                 padding: 1.8rem 1.2rem;
@@ -45,25 +57,30 @@
                 width: calc(100% - 2rem);
             }
         }
+
         .auth-form-container {
             width: 100%;
         }
+
         .auth-card {
             width: 100%;
             animation: fadeIn 0.5s ease-out;
         }
+
         .auth-card h2 {
             font-size: 2.2rem;
             margin-bottom: 0.5rem;
             font-family: 'Outfit', sans-serif;
         }
+
         .auth-card p.subtitle {
             color: var(--text-muted);
             margin-bottom: 2.5rem;
         }
+
         .input-group {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(243, 231, 206, 0.05);
+            border: 1px solid rgba(243, 231, 206, 0.1);
             border-radius: 12px;
             margin-bottom: 1.2rem;
             display: flex;
@@ -71,14 +88,17 @@
             padding: 0 1rem;
             transition: border-color 0.3s;
         }
+
         .input-group:focus-within {
             border-color: var(--primary);
-            background: rgba(255,255,255,0.1);
+            background: rgba(243, 231, 206, 0.1);
         }
+
         .input-group i {
             color: var(--primary);
             width: 24px;
         }
+
         .input-group input {
             flex: 1;
             padding: 1.2rem 0.5rem;
@@ -88,6 +108,7 @@
             font-size: 1rem;
             outline: none;
         }
+
         .auth-btn {
             width: 100%;
             padding: 1.2rem;
@@ -101,15 +122,18 @@
             margin-top: 1rem;
             transition: transform 0.3s, box-shadow 0.3s;
         }
+
         .auth-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
+            box-shadow: 0 8px 25px rgba(204, 106, 36, 0.4);
         }
+
         .toggle-auth {
             text-align: center;
             margin-top: 2rem;
             color: var(--text-muted);
         }
+
         .toggle-auth a {
             color: var(--primary);
             text-decoration: none;
@@ -117,25 +141,32 @@
             margin-left: 0.5rem;
             transition: color 0.3s;
         }
+
         .toggle-auth a:hover {
             color: var(--accent);
         }
+
         @media (max-width: 500px) {
-            .auth-wrapper { padding: 2rem; margin: 1rem; border-radius: 15px; }
+            .auth-wrapper {
+                padding: 2rem;
+                margin: 1rem;
+                border-radius: 15px;
+            }
         }
     </style>
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#f97316">
+    <meta name="theme-color" content="#261912">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="/favicon.png">
 </head>
-<body>
+
+<body class="login-bg">
     <div class="auth-container">
         <div class="auth-overlay"></div>
         <div class="auth-wrapper">
             <div class="auth-form-container">
-                
+
                 <!-- Login Box -->
                 <div class="auth-card" id="login-box">
                     <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">
@@ -154,8 +185,9 @@
                         </div>
                         <button type="submit" class="auth-btn">Login to Dashboard</button>
                     </form>
-                    <button type="button" onclick="loginAsGuest()" class="auth-btn" style="background: rgba(255,255,255,0.08); border: 1px dashed rgba(255,255,255,0.3); color: #e2e8f0; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <i class="fa-solid fa-bolt" style="color: #facc15;"></i> Instant Guest / Demo Mode
+                    <button type="button" onclick="loginAsGuest()" class="auth-btn"
+                        style="background: rgba(243, 231, 206, 0.08); border: 1px dashed rgba(243, 231, 206, 0.3); color: #e5cfa4; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i class="fa-solid fa-bolt" style="color: #e5cfa4;"></i> Instant Guest / Demo Mode
                     </button>
 
                     <div class="toggle-auth">
@@ -200,57 +232,75 @@
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                     <h2 id="mfa-heading">Two-Factor Authentication</h2>
-                    <p class="subtitle" id="mfa-subtitle">Enter the 6-digit code from your authenticator app to complete sign in.</p>
+                    <p class="subtitle" id="mfa-subtitle">Enter the 6-digit code from your authenticator app to complete
+                        sign in.</p>
 
-                    <div id="mfa-status-banner" style="display: none; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.2rem; font-size: 0.88rem; line-height: 1.4;"></div>
+                    <div id="mfa-status-banner"
+                        style="display: none; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.2rem; font-size: 0.88rem; line-height: 1.4;">
+                    </div>
 
                     <form id="mfa-form">
                         <!-- Standard TOTP / OTP Code Input -->
                         <div id="mfa-code-input-wrapper">
-                            <label for="mfa-code" id="mfa-code-label" style="display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.5rem; font-weight: 500;">
-                                <i class="fa-solid fa-key" style="margin-right: 5px; color: var(--primary);"></i> Authenticator 6-Digit Code
+                            <label for="mfa-code" id="mfa-code-label"
+                                style="display: block; font-size: 0.82rem; color: #d7be8e; margin-bottom: 0.5rem; font-weight: 500;">
+                                <i class="fa-solid fa-key" style="margin-right: 5px; color: var(--primary);"></i>
+                                Authenticator 6-Digit Code
                             </label>
                             <div class="input-group" style="padding: 0 0.8rem;">
                                 <i class="fa-solid fa-lock" id="mfa-input-icon"></i>
-                                <input type="text" id="mfa-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="• • • • • •" autocomplete="one-time-code" style="letter-spacing: 6px; font-size: 1.3rem; font-weight: 700; text-align: center;">
+                                <input type="text" id="mfa-code" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                                    placeholder="• • • • • •" autocomplete="one-time-code"
+                                    style="letter-spacing: 6px; font-size: 1.3rem; font-weight: 700; text-align: center;">
                             </div>
                         </div>
 
                         <!-- Backup Recovery Code Input -->
                         <div id="mfa-recovery-input-wrapper" style="display: none;">
-                            <label for="mfa-recovery-code" style="display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.5rem; font-weight: 500;">
-                                <i class="fa-solid fa-ticket" style="margin-right: 5px; color: var(--primary);"></i> Single-Use Recovery Code
+                            <label for="mfa-recovery-code"
+                                style="display: block; font-size: 0.82rem; color: #d7be8e; margin-bottom: 0.5rem; font-weight: 500;">
+                                <i class="fa-solid fa-ticket" style="margin-right: 5px; color: var(--primary);"></i>
+                                Single-Use Recovery Code
                             </label>
                             <div class="input-group" style="padding: 0 0.8rem;">
                                 <i class="fa-solid fa-ticket"></i>
-                                <input type="text" id="mfa-recovery-code" placeholder="XXXX-XXXX" maxlength="12" style="text-transform: uppercase; font-size: 1.1rem; letter-spacing: 2px; text-align: center; font-weight: 600;">
+                                <input type="text" id="mfa-recovery-code" placeholder="XXXX-XXXX" maxlength="12"
+                                    style="text-transform: uppercase; font-size: 1.1rem; letter-spacing: 2px; text-align: center; font-weight: 600;">
                             </div>
                         </div>
 
                         <!-- Timer & Attempts -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0 1rem; font-size: 0.82rem; color: var(--text-muted);">
-                            <span><i class="fa-regular fa-clock"></i> Expires in: <strong id="mfa-timer" style="color: #facc15;">05:00</strong></span>
-                            <span id="mfa-attempts-display">Attempts left: <strong id="mfa-attempts-count" style="color: white;">5</strong></span>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0 1rem; font-size: 0.82rem; color: var(--text-muted);">
+                            <span><i class="fa-regular fa-clock"></i> Expires in: <strong id="mfa-timer"
+                                    style="color: #e5cfa4;">05:00</strong></span>
+                            <span id="mfa-attempts-display">Attempts left: <strong id="mfa-attempts-count"
+                                    style="color: #f3e7ce;">5</strong></span>
                         </div>
 
                         <button type="submit" id="mfa-verify-btn" class="auth-btn">
-                            <span id="mfa-verify-btn-text"><i class="fa-solid fa-shield-check" style="margin-right: 6px;"></i> Verify & Continue</span>
+                            <span id="mfa-verify-btn-text"><i class="fa-solid fa-shield-check"
+                                    style="margin-right: 6px;"></i> Verify & Continue</span>
                         </button>
                     </form>
 
                     <!-- Alternative Verification Methods -->
                     <div style="margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                        <button type="button" id="mfa-toggle-recovery-btn" onclick="toggleMfaRecoveryMethod()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <i class="fa-solid fa-life-ring" style="color: var(--primary);"></i> <span id="mfa-toggle-text">Use a backup recovery code</span>
+                        <button type="button" id="mfa-toggle-recovery-btn" onclick="toggleMfaRecoveryMethod()"
+                            style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-life-ring" style="color: var(--primary);"></i> <span
+                                id="mfa-toggle-text">Use a backup recovery code</span>
                         </button>
 
-                        <button type="button" id="mfa-send-email-btn" onclick="requestMfaEmailOtp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <i class="fa-regular fa-envelope" style="color: #38bdf8;"></i> Send code to email
+                        <button type="button" id="mfa-send-email-btn" onclick="requestMfaEmailOtp()"
+                            style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-regular fa-envelope" style="color: #d7be8e;"></i> Send code to email
                         </button>
                     </div>
 
                     <div class="toggle-auth" style="margin-top: 1.4rem;">
-                        <a href="javascript:void(0)" onclick="cancelMfaVerification()" style="color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem;">
+                        <a href="javascript:void(0)" onclick="cancelMfaVerification()"
+                            style="color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem;">
                             <i class="fa-solid fa-arrow-left"></i> Cancel & return to Login
                         </a>
                     </div>
@@ -259,8 +309,8 @@
             </div>
         </div>
     </div>
-    
-    <script src="auth.js?v=32"></script>
+
+    <script src="auth.js?v=39"></script>
 
     <script>
         if ('serviceWorker' in navigator) {
@@ -272,5 +322,5 @@
         }
     </script>
 </body>
-</html>
 
+</html>

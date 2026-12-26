@@ -111,24 +111,24 @@ document.addEventListener('DOMContentLoaded', () => {
             altFormat: "M j, Y",
             minDate: "today",
             theme: "dark",
-            onChange: function(selectedDates, dateStr, instance) {
+            onChange: function (selectedDates, dateStr, instance) {
                 if (selectedDates.length === 2) {
                     const diffTime = Math.abs(selectedDates[1] - selectedDates[0]);
                     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
                     // Store globally for AI planner
                     window._selectedNumDays = diffDays;
-                    if(document.getElementById('calc-days')) {
+                    if (document.getElementById('calc-days')) {
                         document.getElementById('calc-days').value = diffDays;
                     }
                     // Update visible label
                     const el = document.getElementById('dates-input');
-                    if(el) el.setAttribute('data-days', diffDays + ' days');
+                    if (el) el.setAttribute('data-days', diffDays + ' days');
                     // Show days badge near input
                     let badge = document.getElementById('days-badge');
                     if (!badge) {
                         badge = document.createElement('span');
                         badge.id = 'days-badge';
-                        badge.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);color:white;padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:700;pointer-events:none;z-index:5;';
+                        badge.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);color:#f3e7ce;padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:700;pointer-events:none;z-index:5;';
                         const parent = el.closest('.input-group') || el.parentElement;
                         parent.style.position = 'relative';
                         parent.appendChild(badge);
@@ -144,16 +144,16 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const rawUser = localStorage.getItem('user');
         if (rawUser) user = JSON.parse(rawUser);
-    } catch(e) {}
+    } catch (e) { }
     const logo = document.querySelector('.logo');
-    if(logo) {
+    if (logo) {
         logo.innerHTML = `<i class="fa-solid fa-plane-departure" style="color:var(--primary)"></i> TripoNext`;
         logo.style.cursor = 'pointer';
         logo.onclick = () => window.location.href = 'index.html';
     }
 
     const profile = document.querySelector('.user-profile');
-    if(profile) {
+    if (profile) {
         profile.innerHTML = `
             <div class="notif-wrapper" style="margin-right: 8px;">
                 <button class="notif-bell-btn" onclick="toggleNotifications(event)" title="Notifications">
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="notif-list" id="notif-list"></div>
                 </div>
             </div>
-            <button class="top-profile-btn" onclick="openGlobalSettings()" title="Profile & Settings" style="background:linear-gradient(135deg, rgba(249,115,22,0.2), rgba(234,179,8,0.2)); border:1px solid rgba(249,115,22,0.4); color:white; border-radius:50%; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.15rem;">
+            <button class="top-profile-btn" onclick="openGlobalSettings()" title="Profile & Settings" style="background:linear-gradient(135deg, rgba(168, 78, 22, 0.2), rgba(229, 207, 164, 0.2)); border:1px solid rgba(168, 78, 22, 0.4); color:#f3e7ce; border-radius:50%; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.15rem;">
                 <i class="fa-solid fa-user"></i>
             </button>
         `;
@@ -199,10 +199,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.querySelector('.navbar');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
-            navbar.style.background = 'rgba(15, 23, 42, 0.95)';
-            navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.5)';
+            navbar.style.background = 'rgba(38, 25, 18, 0.95)';
+            navbar.style.boxShadow = '0 4px 20px rgba(28, 18, 12, 0.5)';
         } else {
-            navbar.style.background = 'rgba(15, 23, 42, 0.8)';
+            navbar.style.background = 'rgba(38, 25, 18, 0.8)';
             navbar.style.boxShadow = 'none';
         }
     });
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (prefillDest && document.getElementById('destination-input')) {
         document.getElementById('destination-input').value = prefillDest;
-        
+
         if (prefillOrigin && document.getElementById('calc-origin')) {
             document.getElementById('calc-origin').value = prefillOrigin;
         }
@@ -269,7 +269,7 @@ function logout() {
 function changeLanguage() {
     const langSelect = document.getElementById('lang-selector');
     const lang = langSelect ? langSelect.value : 'en';
-    try { localStorage.setItem('triponext_lang', lang); } catch(e) {}
+    try { localStorage.setItem('triponext_lang', lang); } catch (e) { }
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (translations[lang] && translations[lang][key]) {
@@ -284,16 +284,16 @@ function updateCurrency() {
         const currencySelect = document.getElementById('budget-currency');
         const selectedCurrency = currencySelect ? currencySelect.value : 'INR';
         const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: selectedCurrency });
-        
+
         // The budget entered is assumed to be in the SELECTED currency.
         // We do not need to multiply it by exchange rates for the main display!
         const dispTotal = document.getElementById('total-budget-disp');
         const dispSpent = document.getElementById('spent-budget-disp');
-        
+
         if (dispTotal) dispTotal.innerText = formatter.format(currentBudget);
         if (dispSpent) dispSpent.innerText = formatter.format(currentBudget * 0.6); // mock spent
-        
-        if(document.getElementById('currency-input')) {
+
+        if (document.getElementById('currency-input')) {
             // Update the live converter input to match the current budget
             // If the selected currency is not INR, we should convert it to INR to act as the base for the live converter?
             // Actually, the live converter assumes the input is INR.
@@ -316,7 +316,7 @@ async function planTrip() {
     const travelers = parseInt(document.getElementById('people-input').value) || 1;
     const currencySelect = document.getElementById('budget-currency');
     const selectedCurrency = currencySelect ? currencySelect.value : 'INR';
-    
+
     // Auto-calculate budget if 0 or empty, based on the selected currency!
     if (!budgetRaw || parseFloat(budgetRaw) === 0) {
         let baseRandom = Math.floor(Math.random() * 20) + 10; // 10 to 30
@@ -331,23 +331,29 @@ async function planTrip() {
             document.getElementById('budget-input').value = budgetRaw;
         }
     }
-    
+
     currentBudget = (parseFloat(budgetRaw) || 0) * travelers;
-    
-    if(!dest) {
+
+    if (!dest) {
         alert("Please enter a destination to start planning!");
         return;
     }
+
+    // Ensure any open Booking Hub modal is closed when planning a trip
+    if (typeof closeBookingsHub === 'function') closeBookingsHub();
+    document.querySelectorAll('.hero-mode-pill').forEach(p => p.classList.remove('active'));
+    const plannerTab = document.getElementById('tab-mode-planner');
+    if (plannerTab) plannerTab.classList.add('active');
 
     const btn = document.querySelector('.search-btn');
     const originalBtnHTML = btn.innerHTML;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Planning...';
     btn.style.opacity = '0.8';
-    
+
     // Show Dashboard
     const dashboard = document.getElementById('dashboard');
     dashboard.style.display = 'block';
-    
+
     // Update Title
     const explicitOrigin = (document.getElementById('calc-origin')?.value || '').trim();
     if (explicitOrigin) {
@@ -356,19 +362,26 @@ async function planTrip() {
         document.getElementById('trip-title').innerText = `Trip to ${dest.charAt(0).toUpperCase() + dest.slice(1)}`;
     }
     updateCurrency();
-    
-    // Smooth scroll
-    window.scrollTo({ top: window.innerHeight - 80, behavior: 'smooth' });
+
+    // Smooth scroll directly to the Trip Planner Dashboard (not bookings)
+    setTimeout(() => {
+        dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+
+    // Auto-build the AI Day-by-Day inline itinerary as well
+    if (typeof window.generateAIItinerary === 'function') {
+        window.generateAIItinerary().catch(() => { });
+    }
 
     try {
         // 1. Geocode Destination using Nominatim (OpenStreetMap)
         const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(dest)}&format=json&limit=1`);
         const geoData = await geoRes.json();
-        
+
         let lat = 48.8566; // default Paris
         let lon = 2.3522;
-        
-        if(geoData.length > 0) {
+
+        if (geoData.length > 0) {
             lat = parseFloat(geoData[0].lat);
             lon = parseFloat(geoData[0].lon);
         }
@@ -384,7 +397,7 @@ async function planTrip() {
         }
         L.marker([lat, lon]).addTo(map)
             .bindPopup(`<b>${dest}</b><br>Destination Center.`).openPopup();
-            
+
         // Calculate Distance and Route (from explicit origin or user location)
         let routeDrawn = false;
         if (explicitOrigin) {
@@ -395,19 +408,19 @@ async function planTrip() {
                     const oLat = parseFloat(origData[0].lat);
                     const oLon = parseFloat(origData[0].lon);
                     const R = 6371;
-                    const dLat = (lat - oLat) * (Math.PI/180);
-                    const dLon = (lon - oLon) * (Math.PI/180);
-                    const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(oLat * (Math.PI/180)) * Math.cos(lat * (Math.PI/180)) * Math.sin(dLon/2) * Math.sin(dLon/2);
-                    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                    const dLat = (lat - oLat) * (Math.PI / 180);
+                    const dLon = (lon - oLon) * (Math.PI / 180);
+                    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(oLat * (Math.PI / 180)) * Math.cos(lat * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
                     const distance = Math.round(R * c);
 
                     document.getElementById('distance-badge').style.display = 'inline-block';
                     document.getElementById('trip-distance').innerText = `${distance} km from ${explicitOrigin}`;
 
                     const latlngs = [[oLat, oLon], [lat, lon]];
-                    L.polyline(latlngs, {color: 'var(--accent)', weight: 3, dashArray: '5, 10'}).addTo(map);
-                    L.circleMarker([oLat, oLon], {color: 'var(--accent)', radius: 6}).addTo(map).bindPopup(`<b>Start:</b> ${explicitOrigin}`);
-                    map.fitBounds(L.polyline(latlngs).getBounds(), {padding: [50, 50]});
+                    L.polyline(latlngs, { color: 'var(--accent)', weight: 3, dashArray: '5, 10' }).addTo(map);
+                    L.circleMarker([oLat, oLon], { color: 'var(--accent)', radius: 6 }).addTo(map).bindPopup(`<b>Start:</b> ${explicitOrigin}`);
+                    map.fitBounds(L.polyline(latlngs).getBounds(), { padding: [50, 50] });
                     routeDrawn = true;
                 }
             } catch (err) {
@@ -419,34 +432,34 @@ async function planTrip() {
             navigator.geolocation.getCurrentPosition((position) => {
                 const userLat = position.coords.latitude;
                 const userLon = position.coords.longitude;
-                
+
                 // Haversine formula
                 const R = 6371; // Radius of the earth in km
-                const dLat = (lat - userLat) * (Math.PI/180);
-                const dLon = (lon - userLon) * (Math.PI/180);
-                const a = 
-                    Math.sin(dLat/2) * Math.sin(dLat/2) +
-                    Math.cos(userLat * (Math.PI/180)) * Math.cos(lat * (Math.PI/180)) * 
-                    Math.sin(dLon/2) * Math.sin(dLon/2); 
-                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+                const dLat = (lat - userLat) * (Math.PI / 180);
+                const dLon = (lon - userLon) * (Math.PI / 180);
+                const a =
+                    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(userLat * (Math.PI / 180)) * Math.cos(lat * (Math.PI / 180)) *
+                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
                 const distance = Math.round(R * c);
-                
+
                 document.getElementById('distance-badge').style.display = 'inline-block';
                 document.getElementById('trip-distance').innerText = `${distance} km away`;
-                
+
                 // Draw line from user to dest
                 const latlngs = [
                     [userLat, userLon],
                     [lat, lon]
                 ];
-                L.polyline(latlngs, {color: 'var(--accent)', weight: 3, dashArray: '5, 10'}).addTo(map);
-                L.circleMarker([userLat, userLon], {color: 'var(--accent)', radius: 6}).addTo(map).bindPopup('Your Location');
-                map.fitBounds(L.polyline(latlngs).getBounds(), {padding: [50, 50]});
+                L.polyline(latlngs, { color: 'var(--accent)', weight: 3, dashArray: '5, 10' }).addTo(map);
+                L.circleMarker([userLat, userLon], { color: 'var(--accent)', radius: 6 }).addTo(map).bindPopup('Your Location');
+                map.fitBounds(L.polyline(latlngs).getBounds(), { padding: [50, 50] });
             }, (err) => {
                 console.log("Geolocation error:", err);
             });
         }
-            
+
         // Fix Leaflet map sizing issue
         setTimeout(() => map.invalidateSize(), 300);
 
@@ -455,7 +468,7 @@ async function planTrip() {
             const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`);
             const weatherData = await weatherRes.json();
             const curr = weatherData.current || weatherData.current_weather;
-            
+
             if (curr) {
                 const tempVal = Math.round(curr.temperature_2m !== undefined ? curr.temperature_2m : curr.temperature);
                 const feelsVal = Math.round(curr.apparent_temperature !== undefined ? curr.apparent_temperature : tempVal);
@@ -519,14 +532,14 @@ async function planTrip() {
                         if (abbrEl) {
                             abbrEl.innerText = window._destTzAbbr ? `(${window._destTzAbbr})` : `(${window._destTimezone.split('/').pop().replace(/_/g, ' ')})`;
                         }
-                    } catch(e) {
+                    } catch (e) {
                         timeEl.innerText = new Date().toLocaleTimeString();
                     }
                 };
                 updateClock();
                 window._destClockInterval = setInterval(updateClock, 1000);
             }
-        } catch(wErr) {
+        } catch (wErr) {
             console.warn("Real weather fetch failed:", wErr);
         }
 
@@ -547,11 +560,11 @@ async function planTrip() {
 
                 // Fetch high-quality image from Wikipedia instead of deprecated Unsplash
                 const wikiThumbRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(dest)}`);
-                if(wikiThumbRes.ok) {
+                if (wikiThumbRes.ok) {
                     const wikiData = await wikiThumbRes.json();
-                    if(wikiData.originalimage && wikiData.originalimage.source) {
+                    if (wikiData.originalimage && wikiData.originalimage.source) {
                         imgEl.src = wikiData.originalimage.source;
-                    } else if(wikiData.thumbnail && wikiData.thumbnail.source) {
+                    } else if (wikiData.thumbnail && wikiData.thumbnail.source) {
                         imgEl.src = wikiData.thumbnail.source;
                     } else {
                         imgEl.src = 'https://picsum.photos/seed/' + encodeURIComponent(dest) + '/800/400';
@@ -567,7 +580,7 @@ async function planTrip() {
                     lblEl.setAttribute('data-dest', dest);
                 }
             }
-        } catch(e) {
+        } catch (e) {
             const imgEl = document.getElementById('real-dest-img');
             if (imgEl) imgEl.src = 'https://picsum.photos/seed/' + encodeURIComponent(dest) + '/800/400';
         }
@@ -592,12 +605,12 @@ async function planTrip() {
                     }));
                 }
             }
-        } catch(e) {}
-        
+        } catch (e) { }
+
         const placesContainer = document.getElementById('real-places-container');
         placesContainer.innerHTML = ''; // clear spinner
-        
-        if(!placeElements || placeElements.length === 0) {
+
+        if (!placeElements || placeElements.length === 0) {
             // Fallback authentic data if external search is empty
             placeElements = [
                 { tags: { name: `${dest} Heritage Dining`, cuisine: "Authentic Regional" } },
@@ -610,7 +623,7 @@ async function planTrip() {
         for (let el of placeElements) {
             const name = el.tags.name || "Local Restaurant";
             const cuisine = el.tags.cuisine || "Local Cuisine";
-            
+
             let img = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"; // Premium default if no real image
             try {
                 // Use robust wiki search
@@ -623,10 +636,10 @@ async function planTrip() {
                         img = pages[firstPageId].thumbnail.source;
                     }
                 }
-            } catch(e) {}
-            
+            } catch (e) { }
+
             const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(name + ' ' + dest)}`;
-            
+
             html += `
                 <div class="rec-item" onclick="window.open('${googleSearchUrl}', '_blank')" title="Search on Google">
                     <img src="${img}" alt="${name}">
@@ -645,14 +658,14 @@ async function planTrip() {
         try {
             const res = await fetch('/api/trips', {
                 method: 'POST',
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({ destination: dest, dates: dates, budget: currentBudget })
             });
-            if(!res.ok) throw new Error("API failed");
-        } catch(e) {
+            if (!res.ok) throw new Error("API failed");
+        } catch (e) {
             console.warn("Backend unavailable, saving to local storage fallback", e);
             let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
             localTrips.push({
@@ -664,7 +677,7 @@ async function planTrip() {
             localStorage.setItem('localTrips', JSON.stringify(localTrips));
         }
 
-    } catch(e) {
+    } catch (e) {
         console.error("Error fetching live data", e);
     }
 
@@ -672,7 +685,7 @@ async function planTrip() {
     btn.innerHTML = '<i class="fa-solid fa-check"></i> Planned!';
     btn.style.background = 'var(--success)';
     btn.style.opacity = '1';
-    
+
     setTimeout(() => {
         btn.innerHTML = originalBtnHTML;
         btn.style.background = 'linear-gradient(135deg, var(--primary), var(--accent))';
@@ -683,7 +696,7 @@ async function planTrip() {
 
 function openBudgetCalculator() {
     const mainDest = document.getElementById('destination-input')?.value;
-    if(mainDest && document.getElementById('calc-dest')) document.getElementById('calc-dest').value = mainDest;
+    if (mainDest && document.getElementById('calc-dest')) document.getElementById('calc-dest').value = mainDest;
     const modal = document.getElementById('budget-modal');
     if (modal) modal.style.display = 'flex';
     document.body.classList.add('has-active-modal');
@@ -713,11 +726,11 @@ function closeBudgetCalculator() {
     }
 }
 
-window.setHeroMode = function(mode) {
+window.setHeroMode = function (mode) {
     document.querySelectorAll('.hero-mode-pill').forEach(p => p.classList.remove('active'));
     const pill = document.getElementById(`tab-mode-${mode}`);
     if (pill) pill.classList.add('active');
-    
+
     if (mode === 'hotels' || mode === 'flights' || mode === 'cabs') {
         openBookingsHub(mode);
     } else if (mode === 'planner') {
@@ -726,7 +739,7 @@ window.setHeroMode = function(mode) {
     }
 };
 
-window.quickFillDest = function(destName) {
+window.quickFillDest = function (destName) {
     const input = document.getElementById('destination-input');
     if (input) {
         input.value = destName;
@@ -741,11 +754,11 @@ window.quickFillDest = function(destName) {
 // ========================================================
 // GLOBAL AI TRAVEL ASSISTANT (Powered via Travel Toolbox)
 // ========================================================
-window.openToolboxWithTab = function(tabName = 'ai') {
+window.openToolboxWithTab = function (tabName = 'ai') {
     if (typeof injectFloatingToolbox === 'function') injectFloatingToolbox();
     const modal = document.getElementById('toolbox-modal');
     if (!modal) return;
-    
+
     modal.classList.add('show');
     const targetBtn = document.getElementById(`tb-tab-${tabName}`) || document.querySelector(`.toolbox-tab-btn[onclick*="${tabName}"]`);
     if (typeof switchToolboxTab === 'function') switchToolboxTab(tabName, targetBtn);
@@ -758,13 +771,13 @@ window.openToolboxWithTab = function(tabName = 'ai') {
     }
 };
 
-window.toggleGlobalAiChatbot = function() {
+window.toggleGlobalAiChatbot = function () {
     window.openToolboxWithTab('ai');
 };
 
 window.toggleChatbot = window.toggleGlobalAiChatbot;
 
-window.sendQuickAiPrompt = function(promptText) {
+window.sendQuickAiPrompt = function (promptText) {
     const input = document.getElementById('tb-ai-input');
     if (input) {
         input.value = promptText;
@@ -779,12 +792,12 @@ function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
     const R = 6371; // Radius of the earth in km
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = 
-        Math.sin(dLat/2) * Math.sin(dLat/2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-        Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
-    return R * c; 
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
 }
 
 async function fetchUserLocation() {
@@ -792,18 +805,18 @@ async function fetchUserLocation() {
         const btn = document.querySelector('button[onclick="fetchUserLocation()"]');
         const origText = btn.innerHTML;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Locating...';
-        
+
         navigator.geolocation.getCurrentPosition(async (position) => {
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
             try {
                 const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
                 const data = await res.json();
-                if(data && data.address) {
+                if (data && data.address) {
                     const city = data.address.city || data.address.town || data.address.village || data.address.state || "My Location";
                     document.getElementById('calc-origin').value = city;
                 }
-            } catch(e) {
+            } catch (e) {
                 document.getElementById('calc-origin').value = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
             }
             btn.innerHTML = origText;
@@ -824,7 +837,7 @@ async function calculateAndSetBudget() {
     const hotel = parseFloat(document.getElementById('calc-hotel').value) || 0;
     const food = parseFloat(document.getElementById('calc-food').value) || 0;
 
-    if(!origin || !dest) {
+    if (!origin || !dest) {
         alert("Please enter both Origin and Destination to calculate travel costs!");
         return;
     }
@@ -838,26 +851,26 @@ async function calculateAndSetBudget() {
         // 1. Get Origin Coordinates
         const res1 = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(origin)}&format=json&limit=1`);
         const data1 = await res1.json();
-        
+
         // 2. Get Destination Coordinates
         const res2 = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(dest)}&format=json&limit=1`);
         const data2 = await res2.json();
 
         let transportCost = 0;
 
-        if(data1.length > 0 && data2.length > 0) {
+        if (data1.length > 0 && data2.length > 0) {
             const lat1 = parseFloat(data1[0].lat);
             const lon1 = parseFloat(data1[0].lon);
             const lat2 = parseFloat(data2[0].lat);
             const lon2 = parseFloat(data2[0].lon);
-            
+
             const distanceKm = getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2);
             document.getElementById('dist-display').innerText = `Actual Distance: ${distanceKm.toFixed(1)} km`;
 
             // Cost calculation logic based on distance (Values in INR)
-            if(transportMode === 'flight') transportCost = 4000 + (distanceKm * 10); // Base ₹4000 + ₹10/km
-            else if(transportMode === 'train') transportCost = 1000 + (distanceKm * 4); // Base ₹1000 + ₹4/km
-            else if(transportMode === 'bus') transportCost = 500 + (distanceKm * 2); // Base ₹500 + ₹2/km
+            if (transportMode === 'flight') transportCost = 4000 + (distanceKm * 10); // Base ₹4000 + ₹10/km
+            else if (transportMode === 'train') transportCost = 1000 + (distanceKm * 4); // Base ₹1000 + ₹4/km
+            else if (transportMode === 'bus') transportCost = 500 + (distanceKm * 2); // Base ₹500 + ₹2/km
         } else {
             alert("Could not find one of the locations on the map. Using a default travel cost.");
             transportCost = 5000; // fallback in INR
@@ -869,7 +882,7 @@ async function calculateAndSetBudget() {
         // Set the value back to the main search bar
         document.getElementById('budget-input').value = estimatedTotalPerPerson;
         document.getElementById('destination-input').value = dest; // auto fill dest too
-        
+
         closeBudgetCalculator();
 
     } catch (e) {
@@ -898,9 +911,9 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (window.openGlobalSettings) window.openGlobalSettings();
         };
         navLinks.insertBefore(settingsBtn, navLinks.lastElementChild);
-        
+
         // Restore theme
-        if(localStorage.getItem('theme') === 'light') {
+        if (localStorage.getItem('theme') === 'light') {
             document.body.classList.add('light-theme');
         }
     }
@@ -934,35 +947,35 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const raw = localStorage.getItem('triponext_packing');
             if (raw) return JSON.parse(raw);
-        } catch (e) {}
+        } catch (e) { }
         return DEFAULT_PACKING_ITEMS;
     }
 
     function savePackingItems(items) {
         try {
             localStorage.setItem('triponext_packing', JSON.stringify(items));
-        } catch (e) {}
+        } catch (e) { }
     }
 
-    window.renderPackingList = function() {
+    window.renderPackingList = function () {
         const list = document.getElementById('packing-list');
         if (!list) return;
         const items = getPackingItems();
         list.innerHTML = '';
         if (items.length === 0) {
-            list.innerHTML = `<li style="color:#94a3b8; font-size:0.85rem; text-align:center; padding:1rem 0;">No items in packing list. Add one below!</li>`;
+            list.innerHTML = `<li style="color:#c4aa82; font-size:0.85rem; text-align:center; padding:1rem 0;">No items in packing list. Add one below!</li>`;
             return;
         }
         items.forEach(item => {
             const li = document.createElement('li');
             li.className = 'packing-item';
-            li.style.cssText = 'margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); transition: all 0.2s;';
+            li.style.cssText = 'margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: rgba(243, 231, 206, 0.03); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(243, 231, 206, 0.06); transition: all 0.2s;';
             li.innerHTML = `
                 <div style="display:flex; align-items:center; gap:0.6rem; flex:1; overflow:hidden;">
                     <input type="checkbox" id="${item.id}" ${item.checked ? 'checked' : ''} onchange="togglePackingCheck('${item.id}')" style="accent-color: var(--primary); transform: scale(1.15); cursor:pointer;">
-                    <label for="${item.id}" style="cursor: pointer; font-size: 0.85rem; color: ${item.checked ? '#94a3b8' : '#f8fafc'}; text-decoration: ${item.checked ? 'line-through' : 'none'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.text}</label>
+                    <label for="${item.id}" style="cursor: pointer; font-size: 0.85rem; color: ${item.checked ? '#cc6a24' : '#f3e7ce'}; text-decoration: ${item.checked ? 'line-through' : 'none'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.text}</label>
                 </div>
-                <button onclick="deletePackingItem('${item.id}')" title="Delete item" style="background:none; border:none; color:#94a3b8; cursor:pointer; padding:2px 6px; font-size:0.8rem; border-radius:4px;" onmouseenter="this.style.color='#f87171'" onmouseleave="this.style.color='#94a3b8'">
+                <button onclick="deletePackingItem('${item.id}')" title="Delete item" style="background:none; border:none; color:#c4aa82; cursor:pointer; padding:2px 6px; font-size:0.8rem; border-radius:4px;" onmouseenter="this.style.color='#cc6a24'" onmouseleave="this.style.color='#c4aa82'">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             `;
@@ -970,7 +983,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    window.addPackingItem = function() {
+    window.addPackingItem = function () {
         const input = document.getElementById('new-pack-item');
         if (!input) return;
         const val = input.value.trim();
@@ -986,7 +999,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.renderPackingList();
     };
 
-    window.togglePackingCheck = function(id) {
+    window.togglePackingCheck = function (id) {
         const items = getPackingItems();
         const target = items.find(i => String(i.id) === String(id));
         if (target) {
@@ -996,14 +1009,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.deletePackingItem = function(id) {
+    window.deletePackingItem = function (id) {
         let items = getPackingItems();
         items = items.filter(i => String(i.id) !== String(id));
         savePackingItems(items);
         window.renderPackingList();
     };
 
-    window.toggleAllPackingItems = function() {
+    window.toggleAllPackingItems = function () {
         const items = getPackingItems();
         const allChecked = items.every(i => i.checked);
         items.forEach(i => i.checked = !allChecked);
@@ -1011,7 +1024,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.renderPackingList();
     };
 
-    window.resetPackingList = function() {
+    window.resetPackingList = function () {
         if (confirm("Reset packing checklist to standard essentials?")) {
             savePackingItems(DEFAULT_PACKING_ITEMS);
             window.renderPackingList();
@@ -1031,152 +1044,170 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             window.exchangeRates = data.rates;
             window.updateCurrency();
-        } catch(e) {
+        } catch (e) {
             console.error("Failed to fetch exchange rates", e);
         }
     }
-    
-    window.updateCurrencyValues = function() {
-        if(!window.exchangeRates) return;
+
+    window.updateCurrencyValues = function () {
+        if (!window.exchangeRates) return;
         const inputEl = document.getElementById('currency-input');
-        if(!inputEl) return;
+        if (!inputEl) return;
         const val = parseFloat(inputEl.value) || 0;
-        
+
         const usd = (val * window.exchangeRates.USD).toFixed(2);
         const eur = (val * window.exchangeRates.EUR).toFixed(2);
         const gbp = (val * window.exchangeRates.GBP).toFixed(2);
         const aed = (val * window.exchangeRates.AED).toFixed(2);
-        
-        if(document.getElementById('conv-usd')) document.getElementById('conv-usd').innerText = usd;
-        if(document.getElementById('conv-eur')) document.getElementById('conv-eur').innerText = eur;
-        if(document.getElementById('conv-gbp')) document.getElementById('conv-gbp').innerText = gbp;
-        if(document.getElementById('conv-aed')) document.getElementById('conv-aed').innerText = aed;
+
+        if (document.getElementById('conv-usd')) document.getElementById('conv-usd').innerText = usd;
+        if (document.getElementById('conv-eur')) document.getElementById('conv-eur').innerText = eur;
+        if (document.getElementById('conv-gbp')) document.getElementById('conv-gbp').innerText = gbp;
+        if (document.getElementById('conv-aed')) document.getElementById('conv-aed').innerText = aed;
     };
-    
+
     // Initialize on load
     initCurrencyConverter();
 
     // AI Itinerary Generator Logic
-    window.generateAIItinerary = async function() {
-    const destInput = document.getElementById('destination-input');
-    const destination = (destInput && destInput.value.trim() !== "") ? destInput.value : "Your Destination";
-    
-    let budgetRaw = document.getElementById('budget-input') ? document.getElementById('budget-input').value : 0;
-    const travelers = document.getElementById('people-input') ? (parseInt(document.getElementById('people-input').value) || 1) : 1;
-    const currencySelect = document.getElementById('budget-currency');
-    const selectedCurrency = currencySelect ? currencySelect.value : 'INR';
-    
-    if (!budgetRaw || parseFloat(budgetRaw) === 0) {
-        let baseRandom = Math.floor(Math.random() * 20) + 10;
-        if (selectedCurrency === 'INR') budgetRaw = baseRandom * 1000;
-        else if (['USD', 'EUR', 'GBP'].includes(selectedCurrency)) budgetRaw = baseRandom * 100;
-        else budgetRaw = baseRandom * 1000;
-    }
-    currentBudget = (parseFloat(budgetRaw) || 0) * travelers;
-    
-    const btn = document.getElementById('generate-ai-btn');
-    const loading = document.getElementById('ai-loading');
-    const result = document.getElementById('ai-result');
-    const progress = document.getElementById('ai-progress-bar');
-    const status = document.getElementById('ai-status-text');
-    
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Planning...';
-    result.style.display = 'none';
-    loading.style.display = 'block';
-    
-    let weatherData = null;
-    let wikiSummary = "Enjoy exploring this wonderful place and all its culture!";
-    
-    let defaultImages = [
-        'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1504150558240-1bdf2a0ce11b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-    ];
-    
-    const themeImages = [
-        'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1504150558240-1bdf2a0ce11b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1514933651103-005eec06c04b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-    ];
+    window.generateAIItinerary = async function () {
+        const destInput = document.getElementById('destination-input');
+        const destination = (destInput && destInput.value.trim() !== "") ? destInput.value : "Your Destination";
 
-    let famousAttractions = [
-        { name: `${destination} Downtown Walk`, img: themeImages[0] },
-        { name: `${destination} Historical Museum`, img: themeImages[1] },
-        { name: `${destination} City Square`, img: themeImages[2] },
-        { name: `${destination} Viewpoint`, img: themeImages[3] },
-        { name: `${destination} Cultural Center`, img: themeImages[4] },
-        { name: `${destination} Art Gallery`, img: themeImages[5] },
-        { name: `${destination} Central Park`, img: themeImages[6] },
-        { name: `${destination} Heritage Site`, img: themeImages[7] },
-        { name: `${destination} Waterfront`, img: themeImages[8] },
-        { name: `${destination} Botanical Garden`, img: themeImages[9] }
-    ];
-    let famousRestaurants = [
-        { name: `Authentic ${destination} Dining`, img: themeImages[5] },
-        { name: `Famous Local Cafe`, img: themeImages[6] },
-        { name: `${destination} Street Food Hub`, img: themeImages[7] },
-        { name: `Classic Bistro`, img: themeImages[8] },
-        { name: `Sunset View Restaurant`, img: themeImages[9] },
-        { name: `Gourmet Kitchen`, img: themeImages[0] },
-        { name: `${destination} Seafood Bar`, img: themeImages[1] },
-        { name: `Hidden Gem Eatery`, img: themeImages[2] },
-        { name: `Rooftop Lounge`, img: themeImages[3] },
-        { name: `Traditional Feast`, img: themeImages[4] }
-    ];
-    
-    progress.style.width = '30%';
-    status.innerText = "Analyzing destination geography...";
-    
-    try {
-        if (destination !== "Your Destination") {
-            const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(destination)}&format=json&limit=1`);
-            const geoData = await geoRes.json();
-            
-            if (geoData && geoData.length > 0) {
-                const lat = geoData[0].lat;
-                const lon = geoData[0].lon;
-                
-                const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`);
-                const wxData = await wxRes.json();
-                const wxCurr = wxData.current || wxData.current_weather;
-                if(wxCurr) {
-                    weatherData = {
-                        temperature: Math.round(wxCurr.temperature_2m !== undefined ? wxCurr.temperature_2m : wxCurr.temperature),
-                        feelsLike: Math.round(wxCurr.apparent_temperature !== undefined ? wxCurr.apparent_temperature : (wxCurr.temperature_2m || 20)),
-                        humidity: wxCurr.relative_humidity_2m !== undefined ? wxCurr.relative_humidity_2m : 60,
-                        windspeed: Math.round(wxCurr.wind_speed_10m !== undefined ? wxCurr.wind_speed_10m : (wxCurr.windspeed || 8)),
-                        timezone: wxData.timezone || 'UTC',
-                        tzAbbr: wxData.timezone_abbreviation || '',
-                        isDay: wxCurr.is_day !== undefined ? wxCurr.is_day : 1,
-                        weatherCode: wxCurr.weather_code !== undefined ? wxCurr.weather_code : (wxCurr.weathercode || 0)
-                    };
-                }
-                
-                progress.style.width = '50%';
-                status.innerText = "Finding famous locations and restaurants...";
-                
-                // Fetch wikipedia summary
-                const wikiRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&exchars=200&titles=${encodeURIComponent(destination)}&format=json&origin=*`);
-                const wikiData = await wikiRes.json();
-                const pages = wikiData.query.pages;
-                const pageId = Object.keys(pages)[0];
-                if (pageId != -1 && pages[pageId].extract) {
-                    wikiSummary = pages[pageId].extract;
-                    if(wikiSummary.length > 150) wikiSummary = wikiSummary.substring(0, 150) + "...";
-                }
+        let budgetRaw = document.getElementById('budget-input') ? document.getElementById('budget-input').value : 0;
+        const travelers = document.getElementById('people-input') ? (parseInt(document.getElementById('people-input').value) || 1) : 1;
+        const currencySelect = document.getElementById('budget-currency');
+        const selectedCurrency = currencySelect ? currencySelect.value : 'INR';
 
-                // Fetch real places via Overpass
-                const overpassQuery = `
+        if (!budgetRaw || parseFloat(budgetRaw) === 0) {
+            let baseRandom = Math.floor(Math.random() * 20) + 10;
+            if (selectedCurrency === 'INR') budgetRaw = baseRandom * 1000;
+            else if (['USD', 'EUR', 'GBP'].includes(selectedCurrency)) budgetRaw = baseRandom * 100;
+            else budgetRaw = baseRandom * 1000;
+        }
+        currentBudget = (parseFloat(budgetRaw) || 0) * travelers;
+
+        const btn = document.getElementById('generate-ai-btn');
+        const loading = document.getElementById('ai-loading');
+        const result = document.getElementById('ai-result');
+        const progress = document.getElementById('ai-progress-bar');
+        const status = document.getElementById('ai-status-text');
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Planning...';
+        result.style.display = 'none';
+        loading.style.display = 'block';
+
+        let weatherData = null;
+        let wikiSummary = "Enjoy exploring this wonderful place and all its culture!";
+
+        let defaultImages = [
+            'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1504150558240-1bdf2a0ce11b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+        ];
+
+        const themeImages = [
+            'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1504150558240-1bdf2a0ce11b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1514933651103-005eec06c04b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+        ];
+
+        let famousAttractions = [
+            { name: `${destination} Downtown Walk`, img: themeImages[0] },
+            { name: `${destination} Historical Museum`, img: themeImages[1] },
+            { name: `${destination} City Square`, img: themeImages[2] },
+            { name: `${destination} Viewpoint`, img: themeImages[3] },
+            { name: `${destination} Cultural Center`, img: themeImages[4] },
+            { name: `${destination} Art Gallery`, img: themeImages[5] },
+            { name: `${destination} Central Park`, img: themeImages[6] },
+            { name: `${destination} Heritage Site`, img: themeImages[7] },
+            { name: `${destination} Waterfront`, img: themeImages[8] },
+            { name: `${destination} Botanical Garden`, img: themeImages[9] }
+        ];
+        let famousRestaurants = [
+            { name: `Authentic ${destination} Dining`, img: themeImages[5] },
+            { name: `Famous Local Cafe`, img: themeImages[6] },
+            { name: `${destination} Street Food Hub`, img: themeImages[7] },
+            { name: `Classic Bistro`, img: themeImages[8] },
+            { name: `Sunset View Restaurant`, img: themeImages[9] },
+            { name: `Gourmet Kitchen`, img: themeImages[0] },
+            { name: `${destination} Seafood Bar`, img: themeImages[1] },
+            { name: `Hidden Gem Eatery`, img: themeImages[2] },
+            { name: `Rooftop Lounge`, img: themeImages[3] },
+            { name: `Traditional Feast`, img: themeImages[4] }
+        ];
+
+        progress.style.width = '30%';
+        status.innerText = "Analyzing destination geography...";
+
+        async function fetchWithTimeout(url, opts = {}, ms = 3500) {
+            const ctl = new AbortController();
+            const tid = setTimeout(() => ctl.abort(), ms);
+            try {
+                return await fetch(url, { ...opts, signal: ctl.signal });
+            } finally {
+                clearTimeout(tid);
+            }
+        }
+
+        try {
+            if (destination !== "Your Destination") {
+                const geoRes = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(destination)}&format=json&limit=1`, {}, 3500);
+                const geoData = geoRes.ok ? await geoRes.json() : [];
+
+                if (geoData && geoData.length > 0) {
+                    const lat = geoData[0].lat;
+                    const lon = geoData[0].lon;
+
+                    const [wxRes, wikiRes] = await Promise.all([
+                        fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`, {}, 3500).catch(() => null),
+                        fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&exchars=200&titles=${encodeURIComponent(destination)}&format=json&origin=*`, {}, 3500).catch(() => null)
+                    ]);
+
+                    if (wxRes && wxRes.ok) {
+                        const wxData = await wxRes.json();
+                        const wxCurr = wxData.current || wxData.current_weather;
+                        if (wxCurr) {
+                            weatherData = {
+                                temperature: Math.round(wxCurr.temperature_2m !== undefined ? wxCurr.temperature_2m : wxCurr.temperature),
+                                feelsLike: Math.round(wxCurr.apparent_temperature !== undefined ? wxCurr.apparent_temperature : (wxCurr.temperature_2m || 20)),
+                                humidity: wxCurr.relative_humidity_2m !== undefined ? wxCurr.relative_humidity_2m : 60,
+                                windspeed: Math.round(wxCurr.wind_speed_10m !== undefined ? wxCurr.wind_speed_10m : (wxCurr.windspeed || 8)),
+                                timezone: wxData.timezone || 'UTC',
+                                tzAbbr: wxData.timezone_abbreviation || '',
+                                isDay: wxCurr.is_day !== undefined ? wxCurr.is_day : 1,
+                                weatherCode: wxCurr.weather_code !== undefined ? wxCurr.weather_code : (wxCurr.weathercode || 0)
+                            };
+                        }
+                    }
+
+                    progress.style.width = '50%';
+                    status.innerText = "Finding famous locations and restaurants...";
+
+                    if (wikiRes && wikiRes.ok) {
+                        const wikiData = await wikiRes.json();
+                        const pages = wikiData?.query?.pages;
+                        if (pages) {
+                            const pageId = Object.keys(pages)[0];
+                            if (pageId != -1 && pages[pageId].extract) {
+                                wikiSummary = pages[pageId].extract;
+                                if (wikiSummary.length > 150) wikiSummary = wikiSummary.substring(0, 150) + "...";
+                            }
+                        }
+                    }
+
+                    // Fetch real places via Overpass
+                    const overpassQuery = `
                     [out:json];
                     (
                       node(around:15000, ${lat}, ${lon})[tourism=attraction];
@@ -1184,371 +1215,368 @@ document.addEventListener('DOMContentLoaded', () => {
                     );
                     out 20;
                 `;
-                let overpassData = null;
-                try {
-                    const ctl = new AbortController();
-                    const tid = setTimeout(() => ctl.abort(), 2000);
-                    const overpassRes = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: overpassQuery, signal: ctl.signal });
-                    clearTimeout(tid);
-                    if (overpassRes.ok) overpassData = await overpassRes.json();
-                } catch(e) {
-                    console.log('Overpass timeout/fallback, using curated travel places.');
-                }
-                
-                if (overpassData.elements && overpassData.elements.length > 0) {
-                    let attrNames = [...new Set(overpassData.elements.filter(e => e.tags.tourism === 'attraction' && e.tags.name).map(e => e.tags.name))].slice(0, 8);
-                    let restNames = [...new Set(overpassData.elements.filter(e => e.tags.amenity === 'restaurant' && e.tags.name).map(e => e.tags.name))].slice(0, 8);
-                    
-                    progress.style.width = '70%';
-                    status.innerText = "Gathering beautiful photos for the itinerary...";
-                    
-                    // Concurrent fetch for photos
-                    async function fetchPhoto(name, isRest) {
-                        try {
-                            const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(name + ' ' + destination)}&gsrlimit=1&prop=pageimages&pithumbsize=800&format=json&origin=*`);
-                            const data = await res.json();
-                            let img = defaultImages[Math.floor(Math.random() * defaultImages.length)];
-                            if (data.query && data.query.pages) {
-                                const pid = Object.keys(data.query.pages)[0];
-                                if (data.query.pages[pid].thumbnail) img = data.query.pages[pid].thumbnail.source;
-                            }
-                            return { name: name, img: img, isRest: isRest };
-                        } catch(e) {
-                            return { name: name, img: defaultImages[Math.floor(Math.random() * defaultImages.length)], isRest: isRest };
-                        }
+                    let overpassData = null;
+                    try {
+                        const overpassRes = await fetchWithTimeout('https://overpass-api.de/api/interpreter', { method: 'POST', body: overpassQuery }, 2500);
+                        if (overpassRes && overpassRes.ok) overpassData = await overpassRes.json();
+                    } catch (e) {
+                        console.log('Overpass timeout/fallback, using curated travel places.');
                     }
-                    
-                    let promises = [];
-                    attrNames.forEach(n => promises.push(fetchPhoto(n, false)));
-                    restNames.forEach(n => promises.push(fetchPhoto(n, true)));
-                    
-                    const results = await Promise.all(promises);
-                    let fetchedAttr = results.filter(r => !r.isRest);
-                    let fetchedRest = results.filter(r => r.isRest);
-                    
-                    if(fetchedAttr.length > 0) famousAttractions = fetchedAttr;
-                    if(fetchedRest.length > 0) famousRestaurants = fetchedRest;
+
+                    if (overpassData && Array.isArray(overpassData.elements) && overpassData.elements.length > 0) {
+                        let attrNames = [...new Set(overpassData.elements.filter(e => e.tags.tourism === 'attraction' && e.tags.name).map(e => e.tags.name))].slice(0, 8);
+                        let restNames = [...new Set(overpassData.elements.filter(e => e.tags.amenity === 'restaurant' && e.tags.name).map(e => e.tags.name))].slice(0, 8);
+
+                        progress.style.width = '70%';
+                        status.innerText = "Gathering beautiful photos for the itinerary...";
+
+                        // Concurrent fetch for photos
+                        async function fetchPhoto(name, isRest) {
+                            try {
+                                const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(name + ' ' + destination)}&gsrlimit=1&prop=pageimages&pithumbsize=800&format=json&origin=*`);
+                                const data = await res.json();
+                                let img = defaultImages[Math.floor(Math.random() * defaultImages.length)];
+                                if (data.query && data.query.pages) {
+                                    const pid = Object.keys(data.query.pages)[0];
+                                    if (data.query.pages[pid].thumbnail) img = data.query.pages[pid].thumbnail.source;
+                                }
+                                return { name: name, img: img, isRest: isRest };
+                            } catch (e) {
+                                return { name: name, img: defaultImages[Math.floor(Math.random() * defaultImages.length)], isRest: isRest };
+                            }
+                        }
+
+                        let promises = [];
+                        attrNames.forEach(n => promises.push(fetchPhoto(n, false)));
+                        restNames.forEach(n => promises.push(fetchPhoto(n, true)));
+
+                        const results = await Promise.all(promises);
+                        let fetchedAttr = results.filter(r => !r.isRest);
+                        let fetchedRest = results.filter(r => r.isRest);
+
+                        if (fetchedAttr.length > 0) famousAttractions = fetchedAttr;
+                        if (fetchedRest.length > 0) famousRestaurants = fetchedRest;
+                    }
                 }
             }
+        } catch (err) {
+            console.warn("Failed to fetch real data", err);
         }
-    } catch (err) {
-        console.warn("Failed to fetch real data", err);
-    }
-    
-    progress.style.width = '90%';
-    
-    let datesInput = document.getElementById('dates-input') ? document.getElementById('dates-input').value.trim() : "";
-    // Calculate numDays from flatpickr date range or calc-days
-    let numDays = 3;
-    try {
-        if (window._selectedNumDays && window._selectedNumDays >= 1) {
-            numDays = window._selectedNumDays;
-        } else {
-            const datesVal = document.getElementById('dates-input') ? document.getElementById('dates-input').value : '';
-            if (datesVal && datesVal.includes(' to ')) {
-                const parts = datesVal.split(' to ');
-                const start = new Date(parts[0].trim());
-                const end = new Date(parts[1].trim());
-                const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
-                if (!isNaN(diff) && diff >= 1) numDays = diff;
+
+        progress.style.width = '90%';
+
+        let datesInput = document.getElementById('dates-input') ? document.getElementById('dates-input').value.trim() : "";
+        // Calculate numDays from flatpickr date range or calc-days
+        let numDays = 3;
+        try {
+            if (window._selectedNumDays && window._selectedNumDays >= 1) {
+                numDays = window._selectedNumDays;
             } else {
-                const cd = parseInt(document.getElementById('calc-days') ? document.getElementById('calc-days').value : 3);
-                if (!isNaN(cd) && cd >= 1) numDays = cd;
+                const datesVal = document.getElementById('dates-input') ? document.getElementById('dates-input').value : '';
+                if (datesVal && datesVal.includes(' to ')) {
+                    const parts = datesVal.split(' to ');
+                    const start = new Date(parts[0].trim());
+                    const end = new Date(parts[1].trim());
+                    const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
+                    if (!isNaN(diff) && diff >= 1) numDays = diff;
+                } else {
+                    const cd = parseInt(document.getElementById('calc-days') ? document.getElementById('calc-days').value : 3);
+                    if (!isNaN(cd) && cd >= 1) numDays = cd;
+                }
             }
-        }
-    } catch(ex) { numDays = 3; }
-    if (numDays > 30) numDays = 30;
-    if (numDays < 1) numDays = 1;
+        } catch (ex) { numDays = 3; }
+        if (numDays > 30) numDays = 30;
+        if (numDays < 1) numDays = 1;
 
-    status.innerText = `Putting together your perfect ${numDays}-day trip!`;
-    await new Promise(r => setTimeout(r, 800)); // smooth visual transition
-    
-    progress.style.width = '100%';
-    
-    loading.style.display = 'none';
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Refresh Plan';
-    
-    let weatherHTML = "";
-    if (weatherData) {
-        let wIcon = (weatherData.isDay === 0) ? "fa-moon" : "fa-sun";
-        let iconColor = (weatherData.isDay === 0) ? "#93c5fd" : "#facc15";
-        let condText = (weatherData.isDay === 0) ? "Clear Night" : "Sunny & Clear";
-        if (weatherData.weatherCode === 1 || weatherData.weatherCode === 2) {
-            condText = (weatherData.isDay === 0) ? "Partly Cloudy Night" : "Partly Cloudy";
-            wIcon = (weatherData.isDay === 0) ? "fa-cloud-moon" : "fa-cloud-sun";
-        } else if (weatherData.weatherCode === 3) {
-            condText = "Overcast";
-            wIcon = "fa-cloud";
-            iconColor = "#cbd5e1";
-        } else if (weatherData.weatherCode >= 51 && weatherData.weatherCode <= 67) {
-            condText = "Rainy";
-            wIcon = "fa-cloud-showers-heavy";
-            iconColor = "#38bdf8";
-        } else if (weatherData.weatherCode >= 71) {
-            condText = "Snowy";
-            wIcon = "fa-snowflake";
-            iconColor = "#a7f3d0";
-        }
+        status.innerText = `Putting together your perfect ${numDays}-day trip!`;
+        await new Promise(r => setTimeout(r, 800)); // smooth visual transition
 
-        weatherHTML = `<div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 1.2rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        progress.style.width = '100%';
+
+        loading.style.display = 'none';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Refresh Plan';
+
+        let weatherHTML = "";
+        if (weatherData) {
+            let wIcon = (weatherData.isDay === 0) ? "fa-moon" : "fa-sun";
+            let iconColor = (weatherData.isDay === 0) ? "#e5cfa4" : "#e5cfa4";
+            let condText = (weatherData.isDay === 0) ? "Clear Night" : "Sunny & Clear";
+            if (weatherData.weatherCode === 1 || weatherData.weatherCode === 2) {
+                condText = (weatherData.isDay === 0) ? "Partly Cloudy Night" : "Partly Cloudy";
+                wIcon = (weatherData.isDay === 0) ? "fa-cloud-moon" : "fa-cloud-sun";
+            } else if (weatherData.weatherCode === 3) {
+                condText = "Overcast";
+                wIcon = "fa-cloud";
+                iconColor = "#e5cfa4";
+            } else if (weatherData.weatherCode >= 51 && weatherData.weatherCode <= 67) {
+                condText = "Rainy";
+                wIcon = "fa-cloud-showers-heavy";
+                iconColor = "#e5cfa4";
+            } else if (weatherData.weatherCode >= 71) {
+                condText = "Snowy";
+                wIcon = "fa-snowflake";
+                iconColor = "#e5cfa4";
+            }
+
+            weatherHTML = `<div style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.1); padding: 1.2rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 1rem;">
                 <i class="fa-solid ${wIcon} fa-2x" style="color: ${iconColor};"></i>
                 <div>
-                    <h5 style="margin: 0; color: #f8fafc; font-size: 1rem;">Current Weather in ${destination}</h5>
+                    <h5 style="margin: 0; color: #f3e7ce; font-size: 1rem;">Current Weather in ${destination}</h5>
                     <div style="margin: 3px 0 0 0; font-size: 1.25rem; font-weight: 800; color: var(--primary);">
-                        ${weatherData.temperature}°C &nbsp;<span style="font-size: 0.85rem; color: #94a3b8; font-weight: 500;">(Feels like ${weatherData.feelsLike}°C, ${condText})</span>
+                        ${weatherData.temperature}°C &nbsp;<span style="font-size: 0.85rem; color: #c4aa82; font-weight: 500;">(Feels like ${weatherData.feelsLike}°C, ${condText})</span>
                     </div>
-                    <div style="font-size: 0.8rem; color: #cbd5e1; margin-top: 4px; display: flex; gap: 14px;">
-                        <span><i class="fa-solid fa-droplet" style="color: #38bdf8;"></i> Humidity: ${weatherData.humidity}%</span>
-                        <span><i class="fa-solid fa-wind" style="color: #a78bfa;"></i> Wind: ${weatherData.windspeed} km/h</span>
+                    <div style="font-size: 0.8rem; color: #d7be8e; margin-top: 4px; display: flex; gap: 14px;">
+                        <span><i class="fa-solid fa-droplet" style="color: #d7be8e;"></i> Humidity: ${weatherData.humidity}%</span>
+                        <span><i class="fa-solid fa-wind" style="color: #d7be8e;"></i> Wind: ${weatherData.windspeed} km/h</span>
                     </div>
                 </div>
             </div>
         </div>`;
-    }
-    
-    // Transport recommendation
-    let distanceText = document.getElementById('trip-distance') ? document.getElementById('trip-distance').innerText : "";
-    let distanceNum = parseInt(distanceText);
-    let transportRec = "";
-    if (!isNaN(distanceNum)) {
-        if (distanceNum < 200) transportRec = "🚗 Recommended: Cab/Car (Short Distance)";
-        else if (distanceNum < 800) transportRec = "🚆 Recommended: Train/Bus (Medium Distance)";
-        else transportRec = "✈️ Recommended: Flight (Long Distance)";
-    }
-    
-    let recBadge = transportRec ? `<div style="background: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem; font-weight: bold;">${transportRec}</div>` : '';
-    
-    const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: selectedCurrency });
-    const displayBudget = formatter.format(currentBudget);
-    
-    const flightLink = `https://www.google.com/travel/flights?q=flights+to+${encodeURIComponent(destination)}`;
-    const hotelLink = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(destination)}`;
-    const cabLink = `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(destination)}`;
-    const busLink = `https://www.redbus.in/bus-tickets/${encodeURIComponent(destination)}`; // For buses
-    
-    let itineraryHTML = '';
-    for (let d = 1; d <= numDays; d++) {
-        let attr1 = famousAttractions[(d * 2 - 2) % famousAttractions.length];
-        let rest1 = famousRestaurants[(d - 1) % famousRestaurants.length];
-        
-        let place1Name = attr1.name;
-        let place1Img = attr1.img;
-        let place2Name = rest1.name;
-        let place2Img = rest1.img;
-        
-        const themes = [
-            "Explore & Taste", "Culture & Heritage", "Hidden Gems", 
-            "Nature & Relaxation", "Local Markets & Vibe", "Adventure & Fun",
-            "Art & Inspiration", "Iconic Landmarks", "Street Food Journey"
-        ];
-        let dayTheme = themes[(d - 2 + themes.length) % themes.length];
-        let icon = "fa-mountain";
-        let color = "var(--primary)";
-        if (d === 1) { dayTheme = "Arrival & First Glances"; icon = "fa-sun"; color = "var(--primary)"; }
-        else if (d === numDays && numDays > 1) { dayTheme = "Farewell & Souvenirs"; icon = "fa-plane-departure"; color = "var(--success)"; }
-        else if (d % 2 === 0) { icon = "fa-camera-retro"; }
-        else { icon = "fa-map-location-dot"; }
+        }
 
-        itineraryHTML += `
+        // Transport recommendation
+        let distanceText = document.getElementById('trip-distance') ? document.getElementById('trip-distance').innerText : "";
+        let distanceNum = parseInt(distanceText);
+        let transportRec = "";
+        if (!isNaN(distanceNum)) {
+            if (distanceNum < 200) transportRec = "🚗 Recommended: Cab/Car (Short Distance)";
+            else if (distanceNum < 800) transportRec = "🚆 Recommended: Train/Bus (Medium Distance)";
+            else transportRec = "✈️ Recommended: Flight (Long Distance)";
+        }
+
+        let recBadge = transportRec ? `<div style="background: var(--primary); color: #f3e7ce; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem; font-weight: bold;">${transportRec}</div>` : '';
+
+        const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: selectedCurrency });
+        const displayBudget = formatter.format(currentBudget);
+
+        const flightLink = `https://www.google.com/travel/flights?q=flights+to+${encodeURIComponent(destination)}`;
+        const hotelLink = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(destination)}`;
+        const cabLink = `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(destination)}`;
+        const busLink = `https://www.redbus.in/bus-tickets/${encodeURIComponent(destination)}`; // For buses
+
+        let itineraryHTML = '';
+        for (let d = 1; d <= numDays; d++) {
+            let attr1 = famousAttractions[(d * 2 - 2) % famousAttractions.length];
+            let rest1 = famousRestaurants[(d - 1) % famousRestaurants.length];
+
+            let place1Name = attr1.name;
+            let place1Img = attr1.img;
+            let place2Name = rest1.name;
+            let place2Img = rest1.img;
+
+            const themes = [
+                "Explore & Taste", "Culture & Heritage", "Hidden Gems",
+                "Nature & Relaxation", "Local Markets & Vibe", "Adventure & Fun",
+                "Art & Inspiration", "Iconic Landmarks", "Street Food Journey"
+            ];
+            let dayTheme = themes[(d - 2 + themes.length) % themes.length];
+            let icon = "fa-mountain";
+            let color = "var(--primary)";
+            if (d === 1) { dayTheme = "Arrival & First Glances"; icon = "fa-sun"; color = "var(--primary)"; }
+            else if (d === numDays && numDays > 1) { dayTheme = "Farewell & Souvenirs"; icon = "fa-plane-departure"; color = "var(--success)"; }
+            else if (d % 2 === 0) { icon = "fa-camera-retro"; }
+            else { icon = "fa-map-location-dot"; }
+
+            itineraryHTML += `
         <div style="border-left: 2px solid ${color}; padding-left: 1rem; margin-bottom: 2rem;">
             <h4 style="color: ${color}; margin-bottom: 0.8rem; font-size: 1.2rem;"><i class="fa-solid ${icon}"></i> Day ${d}: ${dayTheme}</h4>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
                 <!-- Attraction -->
-                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place1Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(255,255,255,0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place1Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(243, 231, 206, 0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 231, 206, 0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
                     <div style="height: 120px; background: url('${place1Img}') center/cover;"></div>
                     <div style="padding: 0.8rem;">
                         <p style="font-size: 0.8rem; color: var(--primary); margin: 0 0 0.3rem 0; font-weight: bold;">Sightseeing</p>
-                        <h5 style="margin: 0; font-size: 1rem; color: white;">${place1Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
+                        <h5 style="margin: 0; font-size: 1rem; color: #f3e7ce;">${place1Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
                     </div>
                 </a>
                 
                 <!-- Restaurant -->
-                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place2Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(255,255,255,0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place2Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(243, 231, 206, 0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 231, 206, 0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
                     <div style="height: 120px; background: url('${place2Img}') center/cover;"></div>
                     <div style="padding: 0.8rem;">
                         <p style="font-size: 0.8rem; color: var(--accent); margin: 0 0 0.3rem 0; font-weight: bold;">Food & Dining</p>
-                        <h5 style="margin: 0; font-size: 1rem; color: white;">${place2Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
+                        <h5 style="margin: 0; font-size: 1rem; color: #f3e7ce;">${place2Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
                     </div>
                 </a>
             </div>
         </div>`;
-    }
+        }
 
 
-    let packingHTML = '';
-    if (typeof weather !== 'undefined' && weather.temp !== undefined) {
-        let items = ['Power Bank & Charger', 'Travel Documents / ID', 'Basic First-Aid Kit', 'Comfortable Walking Shoes'];
-        if (weather.temp > 25) {
-            items.push('Sunscreen & Sunglasses', 'Light Breathable Clothes', 'Swimwear (just in case)');
-        } else if (weather.temp < 15) {
-            items.push('Heavy Jacket / Coat', 'Thermals & Warm Socks', 'Beanie & Gloves');
-        } else {
-            items.push('Light Jacket / Cardigan', 'Comfortable Layers');
-        }
-        if (weather.condition && weather.condition.toLowerCase().includes('rain')) {
-            items.push('Umbrella / Raincoat', 'Waterproof Bag');
-        }
-        
-        let listHTML = items.map(item => `<li><label><input type="checkbox" style="margin-right:8px; transform: scale(1.2);"> ${item}</label></li>`).join('');
-        
-        packingHTML = `
-            <div style="margin-top: 2rem; background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+        let packingHTML = '';
+        if (typeof weather !== 'undefined' && weather.temp !== undefined) {
+            let items = ['Power Bank & Charger', 'Travel Documents / ID', 'Basic First-Aid Kit', 'Comfortable Walking Shoes'];
+            if (weather.temp > 25) {
+                items.push('Sunscreen & Sunglasses', 'Light Breathable Clothes', 'Swimwear (just in case)');
+            } else if (weather.temp < 15) {
+                items.push('Heavy Jacket / Coat', 'Thermals & Warm Socks', 'Beanie & Gloves');
+            } else {
+                items.push('Light Jacket / Cardigan', 'Comfortable Layers');
+            }
+            if (weather.condition && weather.condition.toLowerCase().includes('rain')) {
+                items.push('Umbrella / Raincoat', 'Waterproof Bag');
+            }
+
+            let listHTML = items.map(item => `<li><label><input type="checkbox" style="margin-right:8px; transform: scale(1.2);"> ${item}</label></li>`).join('');
+
+            packingHTML = `
+            <div style="margin-top: 2rem; background: rgba(38, 25, 18, 0.2); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(243, 231, 206, 0.05);">
                 <h4 style="color: var(--accent); margin-bottom: 1rem;"><i class="fa-solid fa-suitcase"></i> Smart AI Packing List</h4>
-                <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.95rem; color: #cbd5e1;">
+                <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.95rem; color: #d7be8e;">
                     ${listHTML}
                 </ul>
             </div>
         `;
-    }
+        }
 
-    result.innerHTML = `
+        result.innerHTML = `
         ${weatherHTML}
-        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-            <p style="font-size: 0.9rem; font-style: italic; color: #94a3b8;">"${wikiSummary}"</p>
+        <div style="background: rgba(243, 231, 206, 0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+            <p style="font-size: 0.9rem; font-style: italic; color: #c4aa82;">"${wikiSummary}"</p>
             <div style="margin-top: 1rem; color: var(--primary); font-weight: bold; font-size: 1.1rem;">
-                <i class="fa-solid fa-wallet"></i> Total Trip Budget: ${displayBudget} <span style="font-size: 0.9rem; color: #cbd5e1; font-weight: normal;">(for ${travelers} traveler${travelers>1?'s':''})</span>
+                <i class="fa-solid fa-wallet"></i> Total Trip Budget: ${displayBudget} <span style="font-size: 0.9rem; color: #d7be8e; font-weight: normal;">(for ${travelers} traveler${travelers > 1 ? 's' : ''})</span>
             </div>
         </div>
 
         ${recBadge}
         <!-- Booking Section -->
         <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
-            <a href="${flightLink}" target="_blank" class="btn-small" style="background: rgba(255,255,255,0.1); color: white; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-plane" style="color:var(--primary);"></i> Flight</a>
-            <a href="${hotelLink}" target="_blank" class="btn-small" style="background: rgba(255,255,255,0.1); color: white; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-hotel" style="color:var(--accent);"></i> Hotel</a>
-            <a href="${cabLink}" target="_blank" class="btn-small" style="background: rgba(255,255,255,0.1); color: white; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-taxi" style="color:#facc15;"></i> Cab</a>
-            <a href="${busLink}" target="_blank" class="btn-small" style="background: rgba(255,255,255,0.1); color: white; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-bus" style="color:#ef4444;"></i> Bus</a>
+            <a href="${flightLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-plane" style="color:var(--primary);"></i> Flight</a>
+            <a href="${hotelLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-hotel" style="color:var(--accent);"></i> Hotel</a>
+            <a href="${cabLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-taxi" style="color:#e5cfa4;"></i> Cab</a>
+            <a href="${busLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-bus" style="color:#b85418;"></i> Bus</a>
         </div>
         
         ${itineraryHTML}
         ${packingHTML}
         
-        <div id="itinerary-action-btns" style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem;">
+        <div id="itinerary-action-btns" style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid rgba(243, 231, 206, 0.1); padding-top: 1.5rem;">
             <button onclick="exportItineraryPDF()" class="btn-primary" style="flex:1; border-radius:8px;"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
-            <button onclick="shareOnWhatsApp('${destination}', ${numDays})" class="btn-small" style="flex:1; background: #25D366; color: white; border: none; border-radius:8px; cursor: pointer;"><i class="fa-brands fa-whatsapp"></i> Share to WhatsApp</button>
+            <button onclick="shareOnWhatsApp('${destination}', ${numDays})" class="btn-small" style="flex:1; background: #a84e16; color: #f3e7ce; border: none; border-radius:8px; cursor: pointer;"><i class="fa-brands fa-whatsapp"></i> Share to WhatsApp</button>
         </div>
     `;
-    result.style.display = 'block';
+        result.style.display = 'block';
 
-    // Cache structured main plan for Executive PDF Export
-    try {
-        window._currentMainPlan = {
-            destination: destination,
-            days: numDays,
-            budget: displayBudget,
-            currency: selectedCurrency,
-            vibe: "Curated AI Highlights & Food Discovery",
-            summary: wikiSummary,
-            weatherData: weatherData,
-            budgetBreakdown: {
-                stay: "40%",
-                food: "25%",
-                activities: "20%",
-                transport: "15%"
-            },
-            packingList: (function() {
-                let items = ['Comfortable Walking Shoes', 'Universal Power Bank & Cables', 'Government Photo ID / Passport', 'First-Aid & Personal Medicines'];
-                if (weatherData && weatherData.temperature > 25) {
-                    items.push('Sunscreen & UV Sunglasses', 'Light Breathable Cotton Clothes');
-                } else if (weatherData && weatherData.temperature < 15) {
-                    items.push('Heavy Jacket / Woolen Layers', 'Thermal Socks & Beanie');
-                } else {
-                    items.push('Light Windbreaker / Cardigan');
-                }
-                return items;
-            })(),
-            insiderTips: [
-                `Download offline navigation maps for ${destination} before departure.`,
-                "Keep small denominations of local currency handy for local transit & street food.",
-                "Visit major attractions at 9:00 AM to beat midday tourist queues."
-            ],
-            dailyPlan: (function() {
-                let dList = [];
-                const themes = [
-                    "Arrival, Old Quarter & Local Flavors",
-                    "Iconic Heritage, Architecture & City Panoramas",
-                    "Scenic Nature, Hidden Spots & Lakeside Walk",
-                    "Artisan Bazaars, Crafts & Cultural Markets",
-                    "Culinary Crawl, Traditional Cafes & Twilight Tour",
-                    "Farewell Reflections, Souvenirs & Sunset Toast"
-                ];
-                for (let d = 1; d <= numDays; d++) {
-                    let a1 = famousAttractions[(d - 1) % famousAttractions.length];
-                    let r1 = famousRestaurants[(d - 1) % famousRestaurants.length];
-                    let a2 = famousAttractions[(d) % famousAttractions.length];
-                    let tName = (d === 1) ? "Arrival, Old Quarter & Local Flavors" : 
-                                ((d === numDays && numDays > 1) ? "Farewell Highlights, Souvenirs & Sunset" : 
+        // Cache structured main plan for Executive PDF Export
+        try {
+            window._currentMainPlan = {
+                destination: destination,
+                days: numDays,
+                budget: displayBudget,
+                currency: selectedCurrency,
+                vibe: "Curated AI Highlights & Food Discovery",
+                summary: wikiSummary,
+                weatherData: weatherData,
+                budgetBreakdown: {
+                    stay: "40%",
+                    food: "25%",
+                    activities: "20%",
+                    transport: "15%"
+                },
+                packingList: (function () {
+                    let items = ['Comfortable Walking Shoes', 'Universal Power Bank & Cables', 'Government Photo ID / Passport', 'First-Aid & Personal Medicines'];
+                    if (weatherData && weatherData.temperature > 25) {
+                        items.push('Sunscreen & UV Sunglasses', 'Light Breathable Cotton Clothes');
+                    } else if (weatherData && weatherData.temperature < 15) {
+                        items.push('Heavy Jacket / Woolen Layers', 'Thermal Socks & Beanie');
+                    } else {
+                        items.push('Light Windbreaker / Cardigan');
+                    }
+                    return items;
+                })(),
+                insiderTips: [
+                    `Download offline navigation maps for ${destination} before departure.`,
+                    "Keep small denominations of local currency handy for local transit & street food.",
+                    "Visit major attractions at 9:00 AM to beat midday tourist queues."
+                ],
+                dailyPlan: (function () {
+                    let dList = [];
+                    const themes = [
+                        "Arrival, Old Quarter & Local Flavors",
+                        "Iconic Heritage, Architecture & City Panoramas",
+                        "Scenic Nature, Hidden Spots & Lakeside Walk",
+                        "Artisan Bazaars, Crafts & Cultural Markets",
+                        "Culinary Crawl, Traditional Cafes & Twilight Tour",
+                        "Farewell Reflections, Souvenirs & Sunset Toast"
+                    ];
+                    for (let d = 1; d <= numDays; d++) {
+                        let a1 = famousAttractions[(d - 1) % famousAttractions.length];
+                        let r1 = famousRestaurants[(d - 1) % famousRestaurants.length];
+                        let a2 = famousAttractions[(d) % famousAttractions.length];
+                        let tName = (d === 1) ? "Arrival, Old Quarter & Local Flavors" :
+                            ((d === numDays && numDays > 1) ? "Farewell Highlights, Souvenirs & Sunset" :
                                 themes[(d - 1) % themes.length]);
-                    dList.push({
-                        day: d,
-                        theme: tName,
-                        morning: {
-                            time: "09:30 AM",
-                            act: a1.name,
-                            loc: destination,
-                            tip: "Arrive early for best photography and relaxed exploration."
-                        },
-                        afternoon: {
-                            time: "01:30 PM",
-                            act: r1.name,
-                            loc: destination,
-                            tip: "Savor local authentic specialties and regional snacks."
-                        },
-                        evening: {
-                            time: "06:30 PM",
-                            act: a2.name + " & Twilight Promenade",
-                            loc: destination,
-                            tip: "Dramatic sunset views and illuminated ambient scenery."
-                        }
-                    });
-                }
-                return dList;
-            })()
-        };
-    } catch(err) {
-        console.warn("Could not cache _currentMainPlan:", err);
-    }
+                        dList.push({
+                            day: d,
+                            theme: tName,
+                            morning: {
+                                time: "09:30 AM",
+                                act: a1.name,
+                                loc: destination,
+                                tip: "Arrive early for best photography and relaxed exploration."
+                            },
+                            afternoon: {
+                                time: "01:30 PM",
+                                act: r1.name,
+                                loc: destination,
+                                tip: "Savor local authentic specialties and regional snacks."
+                            },
+                            evening: {
+                                time: "06:30 PM",
+                                act: a2.name + " & Twilight Promenade",
+                                loc: destination,
+                                tip: "Dramatic sunset views and illuminated ambient scenery."
+                            }
+                        });
+                    }
+                    return dList;
+                })()
+            };
+        } catch (err) {
+            console.warn("Could not cache _currentMainPlan:", err);
+        }
 
-    // Automatically save the AI generated trip
-    const token = localStorage.getItem('token');
-    let dates = document.getElementById('dates-input') ? document.getElementById('dates-input').value : "";
-    if (!dates || dates.trim() === "") dates = `${numDays} Days (AI Suggested)`;
-    
-    try {
-        const res = await fetch('/api/trips', {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({ destination: destination, dates: dates, budget: currentBudget })
-        });
-        if(!res.ok) throw new Error("API failed");
-    } catch(e) {
-        console.warn("Backend unavailable, saving to local storage fallback", e);
-        let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
-        localTrips.push({
-            id: Date.now(),
-            destination: destination,
-            dates: dates,
-            budget: currentBudget
-        });
-        localStorage.setItem('localTrips', JSON.stringify(localTrips));
-    }
+        // Automatically save the AI generated trip
+        const token = localStorage.getItem('token');
+        let dates = document.getElementById('dates-input') ? document.getElementById('dates-input').value : "";
+        if (!dates || dates.trim() === "") dates = `${numDays} Days (AI Suggested)`;
 
-    // Dispatch real notification with audio chime
-    if (typeof dispatchRealNotification === 'function') {
-        dispatchRealNotification({
-            type: 'plan',
-            title: `🎉 Trip to ${destination} Planned!`,
-            message: `Your customized ${numDays}-day plan for ${destination} is ready with weather, map routes, and budget.`,
-            actionText: 'View Itinerary',
-            actionType: 'plan'
-        });
-    }
-};
+        try {
+            const res = await fetch('/api/trips', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ destination: destination, dates: dates, budget: currentBudget })
+            });
+            if (!res.ok) throw new Error("API failed");
+        } catch (e) {
+            console.warn("Backend unavailable, saving to local storage fallback", e);
+            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            localTrips.push({
+                id: Date.now(),
+                destination: destination,
+                dates: dates,
+                budget: currentBudget
+            });
+            localStorage.setItem('localTrips', JSON.stringify(localTrips));
+        }
+
+        // Dispatch real notification with audio chime
+        if (typeof dispatchRealNotification === 'function') {
+            dispatchRealNotification({
+                type: 'plan',
+                title: `🎉 Trip to ${destination} Planned!`,
+                message: `Your customized ${numDays}-day plan for ${destination} is ready with weather, map routes, and budget.`,
+                actionText: 'View Itinerary',
+                actionType: 'plan'
+            });
+        }
+    };
 
 
     // 7. Terminal Typing Effect for Hero Title
@@ -1575,10 +1603,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-window.triggerSurpriseTrip = function() {
+window.triggerSurpriseTrip = function () {
     const destinations = ['Bali', 'Santorini', 'Kyoto', 'Machu Picchu', 'Maldives', 'Reykjavik', 'Maui', 'Dubai'];
     const randomDest = destinations[Math.floor(Math.random() * destinations.length)];
-    
+
     const plane = document.createElement('div');
     plane.innerHTML = '<i class="fa-solid fa-plane"></i>';
     plane.style.position = 'fixed';
@@ -1589,11 +1617,11 @@ window.triggerSurpriseTrip = function() {
     plane.style.transform = 'translateY(-50%)';
     plane.style.zIndex = '999999';
     plane.style.transition = 'left 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
-    plane.style.filter = 'drop-shadow(0 10px 20px rgba(0,0,0,0.5))';
+    plane.style.filter = 'drop-shadow(0 10px 20px rgba(28, 18, 12, 0.5))';
     document.body.appendChild(plane);
-    
+
     setTimeout(() => { plane.style.left = '120vw'; }, 50);
-    
+
     if (typeof dispatchRealNotification === 'function') {
         dispatchRealNotification({
             type: 'surprise',
@@ -1612,7 +1640,7 @@ window.triggerSurpriseTrip = function() {
 // ========================================================
 // GLOBAL NOTIFICATION TOAST
 // ========================================================
-window.showAppToast = function(msg, type = 'info') {
+window.showAppToast = function (msg, type = 'info') {
     let container = document.getElementById('app-toast-container');
     if (!container) {
         container = document.createElement('div');
@@ -1621,21 +1649,21 @@ window.showAppToast = function(msg, type = 'info') {
         document.body.appendChild(container);
     }
     const toast = document.createElement('div');
-    const bg = type === 'success' ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95))' 
-             : type === 'error' ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95))'
-             : 'linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95))';
-    const border = type === 'success' ? 'rgba(52, 211, 153, 0.6)' : type === 'error' ? 'rgba(248, 113, 113, 0.6)' : 'rgba(99, 102, 241, 0.6)';
+    const bg = type === 'success' ? 'linear-gradient(135deg, rgba(168, 78, 22, 0.95), rgba(143, 66, 18, 0.95))'
+        : type === 'error' ? 'linear-gradient(135deg, rgba(204, 106, 36, 0.95), rgba(168, 78, 22, 0.95))'
+            : 'linear-gradient(135deg, rgba(52, 35, 25, 0.95), rgba(38, 25, 18, 0.95))';
+    const border = type === 'success' ? 'rgba(168, 78, 22, 0.6)' : type === 'error' ? 'rgba(204, 106, 36, 0.6)' : 'rgba(215, 190, 142, 0.6)';
     const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info';
-    
-    toast.style.cssText = `background:${bg}; border:1px solid ${border}; color:#ffffff; padding:12px 18px; border-radius:12px; box-shadow:0 12px 30px -5px rgba(0,0,0,0.5); font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); pointer-events:auto; opacity:0; transform:translateY(-15px); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);`;
-    toast.innerHTML = `<i class="fa-solid ${icon}" style="font-size:1.15rem; flex-shrink:0;"></i><span style="flex:1; line-height:1.4;">${msg}</span><button style="background:none; border:none; color:rgba(255,255,255,0.7); cursor:pointer; font-size:1rem; padding:0; display:flex; align-items:center;" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+
+    toast.style.cssText = `background:${bg}; border:1px solid ${border}; color:#f3e7ce; padding:12px 18px; border-radius:12px; box-shadow:0 12px 30px -5px rgba(38, 25, 18, 0.5); font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); pointer-events:auto; opacity:0; transform:translateY(-15px); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);`;
+    toast.innerHTML = `<i class="fa-solid ${icon}" style="font-size:1.15rem; flex-shrink:0;"></i><span style="flex:1; line-height:1.4;">${msg}</span><button style="background:none; border:none; color:rgba(243, 231, 206, 0.7); cursor:pointer; font-size:1rem; padding:0; display:flex; align-items:center;" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
     container.appendChild(toast);
-    
+
     requestAnimationFrame(() => {
         toast.style.opacity = '1';
         toast.style.transform = 'translateY(0)';
     });
-    
+
     setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-15px)';
@@ -1646,7 +1674,7 @@ window.showAppToast = function(msg, type = 'info') {
 // ========================================================
 // MOBILE-FIRST BOTTOM NAVIGATION & QUICK LAUNCHERS
 // ========================================================
-window.renderMobileBottomNav = function() {
+window.renderMobileBottomNav = function () {
     const currentPath = (window.location.pathname || '').toLowerCase();
     const isExplore = currentPath.includes('explore') || (document.body && document.body.classList.contains('explore-bg')) || !!document.querySelector('.explore-modern-dashboard');
     if (isExplore) {
@@ -1680,19 +1708,19 @@ window.renderMobileBottomNav = function() {
         </a>
         <button class="mobile-nav-item" onclick="openBookingsHub('hotels')" title="Book Hotels, Flights, Cabs">
             <div class="nav-item-icon-box">
-                <i class="fa-solid fa-ticket" style="color:#10b981;"></i>
+                <i class="fa-solid fa-ticket" style="color:#d7be8e;"></i>
             </div>
             <span>Book</span>
         </button>
         <a href="buddies.html" class="mobile-nav-item ${isBuddies ? 'active' : ''}">
             <div class="nav-item-icon-box">
-                <i class="fa-solid fa-user-group" style="color:${isBuddies ? 'var(--primary)' : '#38bdf8'};"></i>
+                <i class="fa-solid fa-user-group" style="color:${isBuddies ? 'var(--primary)' : '#e5cfa4'};"></i>
             </div>
             <span>Buddies</span>
         </a>
         <a href="community.html" class="mobile-nav-item ${isCommunity ? 'active' : ''}">
             <div class="nav-item-icon-box">
-                <i class="fa-solid fa-camera-retro" style="color:${isCommunity ? 'var(--primary)' : '#f59e0b'};"></i>
+                <i class="fa-solid fa-camera-retro" style="color:${isCommunity ? 'var(--primary)' : '#a84e16'};"></i>
             </div>
             <span>Moments</span>
         </a>
@@ -1712,7 +1740,7 @@ window.renderMobileBottomNav = function() {
     }
 };
 
-window.togglePhoneMode = function() {
+window.togglePhoneMode = function () {
     const isPhoneMode = document.body.classList.toggle('phone-mode-active');
     localStorage.setItem('triponext_phone_mode', isPhoneMode ? '1' : '0');
     const toggleBtn = document.getElementById('view-mode-toggle');
@@ -1724,7 +1752,7 @@ window.togglePhoneMode = function() {
     }
 };
 
-window.initPhoneMode = function() {
+window.initPhoneMode = function () {
     if (window.innerWidth > 868 && !document.getElementById('view-mode-toggle')) {
         const toggleBtn = document.createElement('button');
         toggleBtn.id = 'view-mode-toggle';
@@ -1744,7 +1772,7 @@ window.initPhoneMode = function() {
     }
 };
 
-window.injectQuickBookingPills = function() {
+window.injectQuickBookingPills = function () {
     if (window.innerWidth <= 868) return; // Dedicated mobile services grid used on mobile
     const heroContent = document.querySelector('.hero-content');
     if (!heroContent || document.getElementById('quick-pills-bar')) return;
@@ -1755,22 +1783,22 @@ window.injectQuickBookingPills = function() {
             <i class="fa-solid fa-wand-magic-sparkles"></i> AI Planner
         </button>
         <button class="quick-pill-btn" onclick="openBookingsHub('hotels')">
-            <i class="fa-solid fa-hotel" style="color:#eab308;"></i> Hotels
+            <i class="fa-solid fa-hotel" style="color:#d7be8e;"></i> Hotels
         </button>
         <button class="quick-pill-btn" onclick="openBookingsHub('cabs')">
-            <i class="fa-solid fa-taxi" style="color:#10b981;"></i> Cabs
+            <i class="fa-solid fa-taxi" style="color:#d7be8e;"></i> Cabs
         </button>
         <button class="quick-pill-btn" onclick="openBookingsHub('flights')">
-            <i class="fa-solid fa-plane-departure" style="color:#38bdf8;"></i> Flights
+            <i class="fa-solid fa-plane-departure" style="color:#d7be8e;"></i> Flights
         </button>
         <button class="quick-pill-btn" onclick="openBookingsHub('buses')">
-            <i class="fa-solid fa-bus" style="color:#f97316;"></i> Buses
+            <i class="fa-solid fa-bus" style="color:#cc6a24;"></i> Buses
         </button>
         <a href="buddies.html" class="quick-pill-btn">
-            <i class="fa-solid fa-user-group" style="color:#a855f7;"></i> Travel Buddies
+            <i class="fa-solid fa-user-group" style="color:#cc6a24;"></i> Travel Buddies
         </a>
         <button class="quick-pill-btn" onclick="openOffersModal()">
-            <i class="fa-solid fa-tag" style="color:#ec4899;"></i> Offers & Deals
+            <i class="fa-solid fa-tag" style="color:#d7be8e;"></i> Offers & Deals
         </button>
     </div>
     `;
@@ -1785,7 +1813,7 @@ window.injectQuickBookingPills = function() {
 // ========================================================
 let _userProfileCache = null;
 
-window.openGlobalSettings = async function() {
+window.openGlobalSettings = async function () {
     let modal = document.getElementById('settings-hub-modal');
     if (!modal) {
         modal = document.createElement('div');
@@ -1798,7 +1826,7 @@ window.openGlobalSettings = async function() {
     // Fetch user profile from API or local storage
     const token = localStorage.getItem('token');
     const storedUser = JSON.parse(localStorage.getItem('user')) || {};
-    
+
     if (!_userProfileCache) {
         try {
             const res = await fetch('/api/user/profile', {
@@ -1827,9 +1855,9 @@ window.openGlobalSettings = async function() {
     modal.innerHTML = `
     <div class="settings-hub-dialog">
         <!-- 1. TRAVEL COVER BANNER WITH CHANGEABLE SCENIC IMAGE -->
-        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.88) 100%), url('${currentCover}');">
+        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(38, 25, 18, 0.25) 0%, rgba(38, 25, 18, 0.88) 100%), url('${currentCover}');">
             <div class="profile-cover-top">
-                <span class="profile-badge-gold"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> TripoNext Explorer</span>
+                <span class="profile-badge-gold"><i class="fa-solid fa-crown" style="color:#d7be8e;"></i> TripoNext Explorer</span>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button onclick="toggleCoverPickerTray()" class="profile-change-cover-btn" title="Change Cover Photo">
                         <i class="fa-solid fa-camera"></i> Change Cover
@@ -1847,8 +1875,8 @@ window.openGlobalSettings = async function() {
         <!-- COVER IMAGE PICKER TRAY (EXPANDABLE) -->
         <div id="profile-cover-picker-tray" class="profile-cover-picker-tray" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="font-size:0.82rem; font-weight:700; color:#fff;"><i class="fa-solid fa-image" style="color:var(--primary); margin-right:5px;"></i> Choose Cover Background</span>
-                <button onclick="toggleCoverPickerTray()" style="background:none; border:none; color:#94a3b8; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                <span style="font-size:0.82rem; font-weight:700; color:#f3e7ce;"><i class="fa-solid fa-image" style="color:var(--primary); margin-right:5px;"></i> Choose Cover Background</span>
+                <button onclick="toggleCoverPickerTray()" style="background:none; border:none; color:#c4aa82; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="cover-presets-grid">
                 <div class="cover-preset-thumb ${currentCover === 'assets/mountain.jpg' ? 'active' : ''}" style="background-image:url('assets/mountain.jpg');" onclick="selectProfileCover('assets/mountain.jpg')">
@@ -1868,8 +1896,8 @@ window.openGlobalSettings = async function() {
                 </div>
             </div>
             <div style="display:flex; gap:6px; margin-top:8px;">
-                <input type="url" id="custom-cover-url-input" placeholder="Or paste image URL (https://...)" style="flex:1; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:5px 8px; font-size:0.75rem;">
-                <button onclick="applyCustomCoverUrl()" style="background:var(--primary); border:none; color:#fff; border-radius:8px; padding:5px 12px; font-size:0.75rem; font-weight:600; cursor:pointer;">Apply</button>
+                <input type="url" id="custom-cover-url-input" placeholder="Or paste image URL (https://...)" style="flex:1; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; padding:5px 8px; font-size:0.75rem;">
+                <button onclick="applyCustomCoverUrl()" style="background:var(--primary); border:none; color:#f3e7ce; border-radius:8px; padding:5px 12px; font-size:0.75rem; font-weight:600; cursor:pointer;">Apply</button>
             </div>
         </div>
 
@@ -1888,15 +1916,15 @@ window.openGlobalSettings = async function() {
 
             <div class="profile-details-block">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#fff;">${realName}</h3>
-                    <i class="fa-solid fa-circle-check" style="color:#38bdf8;" title="Verified Traveler"></i>
+                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#f3e7ce;">${realName}</h3>
+                    <i class="fa-solid fa-circle-check" style="color:#d7be8e;" title="Verified Traveler"></i>
                 </div>
                 <p class="profile-bio-text">${profile.bio || 'Living for spontaneous roadtrips and secret viewpoints.'}</p>
                 <div class="profile-meta-row">
                     <span><i class="fa-regular fa-envelope"></i> ${realEmail}</span>
-                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? realPhone : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#38bdf8; text-decoration:underline;">+ Add Phone</a>'}</span>
+                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? realPhone : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#d7be8e; text-decoration:underline;">+ Add Phone</a>'}</span>
                     <span><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${profile.home_city || 'Delhi, India'}</span>
-                    <span><i class="fa-solid fa-compass" style="color:#38bdf8"></i> ${profile.travel_style || 'Adventure'}</span>
+                    <span><i class="fa-solid fa-compass" style="color:#d7be8e"></i> ${profile.travel_style || 'Adventure'}</span>
                 </div>
             </div>
 
@@ -1908,12 +1936,12 @@ window.openGlobalSettings = async function() {
                 </div>
                 <div class="travel-stat-divider"></div>
                 <div class="travel-stat-item" onclick="window.location.href='mytrips.html?filter=completed'" title="Click to view completed trips">
-                    <span class="stat-number" id="profile-completed-trips-count" style="color:#10b981;">${completedTripsCount}</span>
+                    <span class="stat-number" id="profile-completed-trips-count" style="color:#d7be8e;">${completedTripsCount}</span>
                     <span class="stat-label"><i class="fa-solid fa-circle-check" style="font-size:0.65rem; margin-right:3px;"></i> Completed</span>
                 </div>
                 <div class="travel-stat-divider"></div>
                 <div class="travel-stat-item" onclick="openReferEarnModal()" title="View Travel Rewards">
-                    <span class="stat-number" style="color:#facc15;">₹${profile.referral_credits || 500}</span>
+                    <span class="stat-number" style="color:#e5cfa4;">₹${profile.referral_credits || 500}</span>
                     <span class="stat-label"><i class="fa-solid fa-coins" style="font-size:0.65rem; margin-right:3px;"></i> Travel Coins</span>
                 </div>
             </div>
@@ -1922,43 +1950,43 @@ window.openGlobalSettings = async function() {
         <div style="padding: 0 1.5rem;">
 
         <!-- Inline Edit Profile Form (Hidden by default) -->
-        <div id="edit-profile-form" style="display:none; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
+        <div id="edit-profile-form" style="display:none; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.1); border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
             <h4 style="margin:0 0 1rem 0; color:var(--primary); font-size:1rem;">
                 <i class="fa-solid fa-user-pen"></i> Edit Personal Profile
             </h4>
             
             <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:4px;">Select Avatar Icon</label>
+                <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Select Avatar Icon</label>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏔️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏖️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-3', '🎒')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🎒</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-4', '🏛️')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏛️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-5', '✈️')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">✈️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-6', '📸')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">📸</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏔️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏖️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-3', '🎒')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🎒</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-4', '🏛️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏛️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-5', '✈️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">✈️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-6', '📸')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">📸</button>
                 </div>
                 <input type="hidden" id="edit-avatar-val" value="${profile.avatar || 'avatar-1'}">
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
-                    <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:4px;">Full Name</label>
-                    <input type="text" id="edit-name" value="${realName}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Full Name</label>
+                    <input type="text" id="edit-name" value="${realName}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                 </div>
                 <div>
-                    <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:4px;">Phone Number</label>
-                    <input type="text" id="edit-phone" value="${realPhone}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Phone Number</label>
+                    <input type="text" id="edit-phone" value="${realPhone}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                 </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
-                    <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:4px;">Home City</label>
-                    <input type="text" id="edit-city" value="${profile.home_city || 'Delhi, India'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Home City</label>
+                    <input type="text" id="edit-city" value="${profile.home_city || 'Delhi, India'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                 </div>
                 <div>
-                    <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:4px;">Travel Style</label>
-                    <select id="edit-style" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Travel Style</label>
+                    <select id="edit-style" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                         <option value="Adventure & Trekking" ${profile.travel_style?.includes('Adventure') ? 'selected' : ''}>Adventure & Trekking</option>
                         <option value="Budget Backpacker" ${profile.travel_style?.includes('Budget') ? 'selected' : ''}>Budget Backpacker</option>
                         <option value="Luxury & Relaxation" ${profile.travel_style?.includes('Luxury') ? 'selected' : ''}>Luxury & Relaxation</option>
@@ -1969,13 +1997,13 @@ window.openGlobalSettings = async function() {
             </div>
 
             <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:4px;">Bio / Travel Motto</label>
-                <input type="text" id="edit-bio" value="${profile.bio || 'Living for spontaneous trips and secret sunset spots.'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+                <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Bio / Travel Motto</label>
+                <input type="text" id="edit-bio" value="${profile.bio || 'Living for spontaneous trips and secret sunset spots.'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:8px;">
-                <button onclick="toggleEditProfileView()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-                <button onclick="saveProfileChanges()" style="background:var(--primary); border:none; color:white; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">Save Changes</button>
+                <button onclick="toggleEditProfileView()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+                <button onclick="saveProfileChanges()" style="background:var(--primary); border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">Save Changes</button>
             </div>
         </div>
 
@@ -1984,7 +2012,7 @@ window.openGlobalSettings = async function() {
             <!-- My Trips -->
             <div class="settings-item-row" onclick="window.location.href='mytrips.html'">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(59,130,246,0.15); color:#38bdf8;">
+                    <div class="settings-item-icon" style="background:rgba(143, 66, 18, 0.15); color:#d7be8e;">
                         <i class="fa-solid fa-suitcase-rolling"></i>
                     </div>
                     <div>
@@ -1993,7 +2021,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(59,130,246,0.2); color:#60a5fa; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">View</span>
+                    <span style="background:rgba(143, 66, 18, 0.2); color:#d7be8e; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">View</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2001,7 +2029,7 @@ window.openGlobalSettings = async function() {
             <!-- Refer and Earn -->
             <div class="settings-item-row" onclick="openReferEarnModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(168,85,247,0.15); color:#c084fc;">
+                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#e5cfa4;">
                         <i class="fa-solid fa-gift"></i>
                     </div>
                     <div>
@@ -2010,7 +2038,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(168,85,247,0.2); color:#c084fc; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">₹500 Bonus</span>
+                    <span style="background:rgba(229, 207, 164, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">₹500 Bonus</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2018,7 +2046,7 @@ window.openGlobalSettings = async function() {
             <!-- Offers and Discount -->
             <div class="settings-item-row" onclick="openOffersModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(236,72,153,0.15); color:#f472b6;">
+                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#e5cfa4;">
                         <i class="fa-solid fa-percent"></i>
                     </div>
                     <div>
@@ -2027,7 +2055,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(236,72,153,0.2); color:#f472b6; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">5 Active</span>
+                    <span style="background:rgba(229, 207, 164, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">5 Active</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2035,7 +2063,7 @@ window.openGlobalSettings = async function() {
             <!-- Feedback and Rating -->
             <div class="settings-item-row" onclick="openFeedbackModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(234,179,8,0.15); color:#facc15;">
+                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#e5cfa4;">
                         <i class="fa-solid fa-star"></i>
                     </div>
                     <div>
@@ -2044,7 +2072,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="color:#facc15; font-size:0.85rem;">★★★★★</span>
+                    <span style="color:#e5cfa4; font-size:0.85rem;">★★★★★</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2052,7 +2080,7 @@ window.openGlobalSettings = async function() {
             <!-- Help and Support -->
             <div class="settings-item-row" onclick="openHelpSupportModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(16,185,129,0.15); color:#34d399;">
+                    <div class="settings-item-icon" style="background:rgba(143, 66, 18, 0.15); color:#e5cfa4;">
                         <i class="fa-solid fa-headset"></i>
                     </div>
                     <div>
@@ -2061,7 +2089,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(16,185,129,0.2); color:#34d399; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">24/7 Live</span>
+                    <span style="background:rgba(143, 66, 18, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">24/7 Live</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2069,7 +2097,7 @@ window.openGlobalSettings = async function() {
             <!-- Two-Factor Authentication (MFA) -->
             <div class="settings-item-row" onclick="openMfaSettingsModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(16,185,129,0.15); color:#34d399;">
+                    <div class="settings-item-icon" style="background:rgba(143, 66, 18, 0.15); color:#e5cfa4;">
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                     <div>
@@ -2078,7 +2106,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span id="mfa-settings-status-badge" style="background:rgba(255,255,255,0.08); color:#cbd5e1; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Security</span>
+                    <span id="mfa-settings-status-badge" style="background:rgba(243, 231, 206, 0.08); color:#d7be8e; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Security</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2086,7 +2114,7 @@ window.openGlobalSettings = async function() {
             <!-- Offline Data Manager -->
             <div class="settings-item-row" onclick="openOfflineManager()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(249,115,22,0.15); color:var(--primary);">
+                    <div class="settings-item-icon" style="background:rgba(168, 78, 22, 0.15); color:var(--primary);">
                         <i class="fa-solid fa-wifi"></i>
                     </div>
                     <div>
@@ -2095,7 +2123,7 @@ window.openGlobalSettings = async function() {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:${isOnline ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}; color:${isOnline ? '#34d399' : '#f87171'}; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">
+                    <span style="background:${isOnline ? 'rgba(143, 66, 18, 0.2)' : 'rgba(168, 78, 22, 0.2)'}; color:${isOnline ? '#e5cfa4' : '#cc6a24'}; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">
                         ${isOnline ? 'Online' : 'Offline'}
                     </span>
                     <i class="fa-solid fa-chevron-right"></i>
@@ -2104,20 +2132,20 @@ window.openGlobalSettings = async function() {
         </div>
 
         <!-- 3. APP THEME & PREFERENCES -->
-        <div style="margin-top:1.2rem; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:1rem;">
-            <div style="font-size:0.85rem; color:#cbd5e1; font-weight:600; margin-bottom:0.75rem;">
+        <div style="margin-top:1.2rem; background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:16px; padding:1rem;">
+            <div style="font-size:0.85rem; color:#d7be8e; font-weight:600; margin-bottom:0.75rem;">
                 <i class="fa-solid fa-sliders"></i> App Preferences
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                <span style="font-size:0.85rem; color:#94a3b8;">Theme Color Scheme</span>
-                <select id="settings-theme" onchange="toggleAppTheme(this.value)" style="background:#1e293b; border:1px solid rgba(255,255,255,0.2); color:white; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
+                <span style="font-size:0.85rem; color:#c4aa82;">Theme Color Scheme</span>
+                <select id="settings-theme" onchange="toggleAppTheme(this.value)" style="background:#342319; border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
                     <option value="dark" ${localStorage.getItem('theme') !== 'light' ? 'selected' : ''}>🌙 Dark Mode</option>
                     <option value="light" ${localStorage.getItem('theme') === 'light' ? 'selected' : ''}>☀️ Light Mode</option>
                 </select>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.85rem; color:#94a3b8;">Pop-up Alert Toasts</span>
-                <select id="settings-toasts" onchange="localStorage.setItem('toasts', this.value)" style="background:#1e293b; border:1px solid rgba(255,255,255,0.2); color:white; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
+                <span style="font-size:0.85rem; color:#c4aa82;">Pop-up Alert Toasts</span>
+                <select id="settings-toasts" onchange="localStorage.setItem('toasts', this.value)" style="background:#342319; border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
                     <option value="on" ${localStorage.getItem('toasts') !== 'off' ? 'selected' : ''}>Enabled</option>
                     <option value="off" ${localStorage.getItem('toasts') === 'off' ? 'selected' : ''}>Disabled</option>
                 </select>
@@ -2125,9 +2153,9 @@ window.openGlobalSettings = async function() {
         </div>
 
         <!-- 4. LOGOUT & FOOTER -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(255,255,255,0.08);">
-            <span style="font-size:0.75rem; color:#64748b;">TripoNext v2.5 • Premium Travel Companion</span>
-            <button onclick="logout()" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; border-radius:8px; padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(243, 231, 206, 0.08);">
+            <span style="font-size:0.75rem; color:#a88e66;">TripoNext v2.5 • Premium Travel Companion</span>
+            <button onclick="logout()" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; border-radius:8px; padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer;">
                 <i class="fa-solid fa-right-from-bracket"></i> Log Out
             </button>
         </div>
@@ -2139,26 +2167,26 @@ window.openGlobalSettings = async function() {
     if (typeof refreshMfaBadge === 'function') refreshMfaBadge();
 };
 
-window.closeGlobalSettings = function() {
+window.closeGlobalSettings = function () {
     const modal = document.getElementById('settings-hub-modal');
     if (modal) modal.style.display = 'none';
 };
 
-window.toggleEditProfileView = function() {
+window.toggleEditProfileView = function () {
     const form = document.getElementById('edit-profile-form');
     if (form) {
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 };
 
-window.selectAvatar = function(avatarId, emoji) {
+window.selectAvatar = function (avatarId, emoji) {
     document.getElementById('edit-avatar-val').value = avatarId;
     const avatarDisplay = document.getElementById('profile-avatar-display');
     if (avatarDisplay) avatarDisplay.textContent = emoji;
     showAppToast(`Avatar updated to ${emoji}!`, 'success');
 };
 
-window.saveProfileChanges = async function() {
+window.saveProfileChanges = async function () {
     const name = document.getElementById('edit-name').value.trim();
     const phone = document.getElementById('edit-phone').value.trim();
     const home_city = document.getElementById('edit-city').value.trim();
@@ -2212,19 +2240,19 @@ window.saveProfileChanges = async function() {
     }
 };
 
-window.toggleCoverPickerTray = function() {
+window.toggleCoverPickerTray = function () {
     const tray = document.getElementById('profile-cover-picker-tray');
     if (tray) {
         tray.style.display = tray.style.display === 'none' ? 'block' : 'none';
     }
 };
 
-window.selectProfileCover = async function(imageUrl) {
+window.selectProfileCover = async function (imageUrl) {
     if (!imageUrl) return;
     localStorage.setItem('user_profile_cover', imageUrl);
     const banner = document.getElementById('profile-cover-banner');
     if (banner) {
-        banner.style.backgroundImage = `linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.88) 100%), url('${imageUrl}')`;
+        banner.style.backgroundImage = `linear-gradient(180deg, rgba(38, 25, 18, 0.25) 0%, rgba(38, 25, 18, 0.88) 100%), url('${imageUrl}')`;
     }
     if (_userProfileCache) {
         _userProfileCache.cover_image = imageUrl;
@@ -2259,7 +2287,7 @@ window.selectProfileCover = async function(imageUrl) {
     toggleCoverPickerTray();
 };
 
-window.applyCustomCoverUrl = function() {
+window.applyCustomCoverUrl = function () {
     const input = document.getElementById('custom-cover-url-input');
     if (input && input.value.trim()) {
         selectProfileCover(input.value.trim());
@@ -2270,7 +2298,7 @@ window.applyCustomCoverUrl = function() {
 // TWO-FACTOR AUTHENTICATION (MFA) SETTINGS & CONTROLLER
 // ========================================================
 
-window.refreshMfaBadge = async function() {
+window.refreshMfaBadge = async function () {
     const badge = document.getElementById('mfa-settings-status-badge');
     const subtitle = document.getElementById('mfa-settings-status-sub');
     const token = localStorage.getItem('token');
@@ -2284,13 +2312,13 @@ window.refreshMfaBadge = async function() {
             const data = await res.json();
             if (data.mfa_enabled) {
                 badge.textContent = 'Active';
-                badge.style.background = 'rgba(16, 185, 129, 0.2)';
-                badge.style.color = '#34d399';
+                badge.style.background = 'rgba(168, 78, 22, 0.2)';
+                badge.style.color = '#e5cfa4';
                 if (subtitle) subtitle.textContent = `Active • ${data.remaining_recovery_codes} backup code(s) left`;
             } else {
                 badge.textContent = 'Not Enabled';
-                badge.style.background = 'rgba(239, 68, 68, 0.15)';
-                badge.style.color = '#f87171';
+                badge.style.background = 'rgba(204, 106, 36, 0.15)';
+                badge.style.color = '#cc6a24';
                 if (subtitle) subtitle.textContent = 'Protect account with TOTP authenticator';
             }
         }
@@ -2299,7 +2327,7 @@ window.refreshMfaBadge = async function() {
     }
 };
 
-window.openMfaSettingsModal = async function() {
+window.openMfaSettingsModal = async function () {
     let modal = document.getElementById('mfa-settings-modal');
     if (!modal) {
         modal = document.createElement('div');
@@ -2321,13 +2349,13 @@ window.openMfaSettingsModal = async function() {
             <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-shield-halved" style="color:var(--primary)"></i> Two-Factor Authentication
             </h3>
-            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         <div style="text-align:center; padding: 3rem 1rem;">
             <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:var(--primary); margin-bottom:1rem;"></i>
-            <p style="color:#94a3b8; margin:0;">Loading security profile...</p>
+            <p style="color:#c4aa82; margin:0;">Loading security profile...</p>
         </div>
     </div>
     `;
@@ -2344,23 +2372,23 @@ window.openMfaSettingsModal = async function() {
         modal.innerHTML = `
         <div class="settings-hub-dialog" style="max-width: 520px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                <h3 style="margin:0; color:#f87171;"><i class="fa-solid fa-circle-exclamation"></i> Error</h3>
-                <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">&times;</button>
+                <h3 style="margin:0; color:#d97a30;"><i class="fa-solid fa-circle-exclamation"></i> Error</h3>
+                <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">&times;</button>
             </div>
-            <p style="color:#cbd5e1;">Unable to load MFA settings at this time. Please make sure you are logged in and try again.</p>
-            <button onclick="closeMfaSettingsModal()" style="background:var(--primary); border:none; color:white; padding:0.6rem 1.2rem; border-radius:8px; cursor:pointer;">Close</button>
+            <p style="color:#d7be8e;">Unable to load MFA settings at this time. Please make sure you are logged in and try again.</p>
+            <button onclick="closeMfaSettingsModal()" style="background:var(--primary); border:none; color:#f3e7ce; padding:0.6rem 1.2rem; border-radius:8px; cursor:pointer;">Close</button>
         </div>
         `;
     }
 };
 
-window.closeMfaSettingsModal = function() {
+window.closeMfaSettingsModal = function () {
     const modal = document.getElementById('mfa-settings-modal');
     if (modal) modal.style.display = 'none';
     if (typeof refreshMfaBadge === 'function') refreshMfaBadge();
 };
 
-window.renderMfaSettingsContent = function(statusData) {
+window.renderMfaSettingsContent = function (statusData) {
     const modal = document.getElementById('mfa-settings-modal');
     if (!modal) return;
 
@@ -2372,9 +2400,9 @@ window.renderMfaSettingsContent = function(statusData) {
         <!-- Header -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
             <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-shield-halved" style="color:${isEnabled ? '#34d399' : 'var(--primary)'}"></i> Two-Factor Authentication
+                <i class="fa-solid fa-shield-halved" style="color:${isEnabled ? '#e5cfa4' : 'var(--primary)'}"></i> Two-Factor Authentication
             </h3>
-            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -2382,25 +2410,25 @@ window.renderMfaSettingsContent = function(statusData) {
         <div id="mfa-modal-alert" style="display:none; padding:0.75rem 1rem; border-radius:10px; margin-bottom:1rem; font-size:0.85rem;"></div>
 
         <!-- Status Card -->
-        <div style="background:rgba(255,255,255,0.04); border:1px solid ${isEnabled ? 'rgba(16,185,129,0.3)' : 'rgba(255,255,255,0.1)'}; border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
+        <div style="background:rgba(243, 231, 206, 0.04); border:1px solid ${isEnabled ? 'rgba(143, 66, 18, 0.3)' : 'rgba(243, 231, 206, 0.1)'}; border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-                <div style="font-weight:600; font-size:0.95rem; color:#f1f5f9;">
+                <div style="font-weight:600; font-size:0.95rem; color:#f3e7ce;">
                     Protection Status
                 </div>
-                <span style="background:${isEnabled ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.15)'}; color:${isEnabled ? '#34d399' : '#f87171'}; padding:3px 12px; border-radius:12px; font-size:0.78rem; font-weight:700;">
+                <span style="background:${isEnabled ? 'rgba(143, 66, 18, 0.2)' : 'rgba(168, 78, 22, 0.15)'}; color:${isEnabled ? '#e5cfa4' : '#cc6a24'}; padding:3px 12px; border-radius:12px; font-size:0.78rem; font-weight:700;">
                     ${isEnabled ? '● Active' : '○ Not Enabled'}
                 </span>
             </div>
-            <p style="font-size:0.85rem; color:#94a3b8; margin:0 0 0.8rem 0; line-height:1.5;">
+            <p style="font-size:0.85rem; color:#c4aa82; margin:0 0 0.8rem 0; line-height:1.5;">
                 ${isEnabled
-                    ? `Your TripoNext account is protected with a time-based one-time password (TOTP) authenticator app. Enrolled on ${enrolledDate}.`
-                    : 'Secure your TripoNext account with two-factor authentication. When enabled, signing in requires both your password and a 6-digit verification code from your authenticator app.'
-                }
+            ? `Your TripoNext account is protected with a time-based one-time password (TOTP) authenticator app. Enrolled on ${enrolledDate}.`
+            : 'Secure your TripoNext account with two-factor authentication. When enabled, signing in requires both your password and a 6-digit verification code from your authenticator app.'
+        }
             </p>
             ${isEnabled ? `
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; background:rgba(0,0,0,0.2); padding:0.6rem 0.8rem; border-radius:8px;">
-                    <span style="color:#cbd5e1;"><i class="fa-solid fa-ticket" style="color:var(--primary); margin-right:6px;"></i> Active Recovery Codes:</span>
-                    <strong style="color:${statusData.remaining_recovery_codes <= 2 ? '#f87171' : '#34d399'};">${statusData.remaining_recovery_codes} of 8 remaining</strong>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; background:rgba(38, 25, 18, 0.2); padding:0.6rem 0.8rem; border-radius:8px;">
+                    <span style="color:#d7be8e;"><i class="fa-solid fa-ticket" style="color:var(--primary); margin-right:6px;"></i> Active Recovery Codes:</span>
+                    <strong style="color:${statusData.remaining_recovery_codes <= 2 ? '#cc6a24' : '#e5cfa4'};">${statusData.remaining_recovery_codes} of 8 remaining</strong>
                 </div>
             ` : ''}
         </div>
@@ -2409,19 +2437,19 @@ window.renderMfaSettingsContent = function(statusData) {
         <div id="mfa-action-container">
             ${!isEnabled ? `
                 <!-- Enrollment Trigger Button -->
-                <button onclick="startEnrollmentFlow()" style="width:100%; padding:0.9rem; background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:white; font-size:1rem; font-weight:600; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <button onclick="startEnrollmentFlow()" style="width:100%; padding:0.9rem; background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:#f3e7ce; font-size:1rem; font-weight:600; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                     <i class="fa-solid fa-lock"></i> Set Up Two-Factor Authentication
                 </button>
             ` : `
                 <!-- Enabled Options -->
                 <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                    <button onclick="startRegenerateCodesFlow()" style="width:100%; padding:0.8rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#e2e8f0; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
-                        <i class="fa-solid fa-rotate" style="color:#38bdf8;"></i> Regenerate Backup Recovery Codes
+                    <button onclick="startRegenerateCodesFlow()" style="width:100%; padding:0.8rem; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.15); color:#e5cfa4; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <i class="fa-solid fa-rotate" style="color:#d7be8e;"></i> Regenerate Backup Recovery Codes
                     </button>
-                    <button onclick="startDisableMfaFlow()" style="width:100%; padding:0.8rem; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#f87171; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <button onclick="startDisableMfaFlow()" style="width:100%; padding:0.8rem; background:rgba(168, 78, 22, 0.12); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                         <i class="fa-solid fa-shield-slash"></i> Turn Off Two-Factor Authentication
                     </button>
-                    <button onclick="loadMfaAuditLogs()" style="width:100%; padding:0.7rem; background:transparent; border:none; color:#94a3b8; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <button onclick="loadMfaAuditLogs()" style="width:100%; padding:0.7rem; background:transparent; border:none; color:#c4aa82; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                         <i class="fa-solid fa-clock-rotate-left"></i> View Security Audit History
                     </button>
                 </div>
@@ -2429,30 +2457,30 @@ window.renderMfaSettingsContent = function(statusData) {
         </div>
 
         <!-- Audit Log Container -->
-        <div id="mfa-audit-container" style="display:none; margin-top:1.2rem; max-height:180px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:10px; padding:0.8rem;"></div>
+        <div id="mfa-audit-container" style="display:none; margin-top:1.2rem; max-height:180px; overflow-y:auto; background:rgba(38, 25, 18, 0.3); border-radius:10px; padding:0.8rem;"></div>
     </div>
     `;
 };
 
 // 1. Enrollment Flow
-window.startEnrollmentFlow = function() {
+window.startEnrollmentFlow = function () {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:1.2rem;">
+    <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.1); border-radius:14px; padding:1.2rem;">
         <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-key"></i> Step 1: Re-authenticate
         </h4>
-        <p style="font-size:0.82rem; color:#94a3b8; margin:0 0 1rem 0;">
+        <p style="font-size:0.82rem; color:#c4aa82; margin:0 0 1rem 0;">
             Please enter your current account password to begin setting up Two-Factor Authentication.
         </p>
         <div style="margin-bottom:1rem;">
-            <input type="password" id="mfa-enroll-pass" placeholder="Enter Current Password" style="width:100%; padding:0.75rem 1rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none; font-size:0.95rem;">
+            <input type="password" id="mfa-enroll-pass" placeholder="Enter Current Password" style="width:100%; padding:0.75rem 1rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none; font-size:0.95rem;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitEnrollPassword()" id="mfa-enroll-pass-btn" style="background:var(--primary); border:none; color:white; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitEnrollPassword()" id="mfa-enroll-pass-btn" style="background:var(--primary); border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 Continue <i class="fa-solid fa-arrow-right" style="margin-left:4px;"></i>
             </button>
         </div>
@@ -2460,7 +2488,7 @@ window.startEnrollmentFlow = function() {
     `;
 };
 
-window.submitEnrollPassword = async function() {
+window.submitEnrollPassword = async function () {
     const passInput = document.getElementById('mfa-enroll-pass');
     const pass = passInput ? passInput.value : '';
     if (!pass) {
@@ -2499,30 +2527,30 @@ window.submitEnrollPassword = async function() {
     }
 };
 
-window.renderEnrollmentQrStep = function(enrollData) {
+window.renderEnrollmentQrStep = function (enrollData) {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:1.2rem;">
+    <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.1); border-radius:14px; padding:1.2rem;">
         <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-qrcode"></i> Step 2: Scan QR Code & Confirm
         </h4>
-        <p style="font-size:0.82rem; color:#94a3b8; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#c4aa82; margin:0 0 1rem 0; line-height:1.4;">
             Scan this QR code using Google Authenticator, Microsoft Authenticator, Authy, or 1Password.
         </p>
 
         <!-- QR Code -->
-        <div style="text-align:center; margin-bottom:1rem; background:white; padding:10px; border-radius:12px; display:inline-block; margin-left:auto; margin-right:auto; box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+        <div style="text-align:center; margin-bottom:1rem; background:#f3e7ce; padding:10px; border-radius:12px; display:inline-block; margin-left:auto; margin-right:auto; box-shadow:0 8px 24px rgba(38, 25, 18, 0.5);">
             <img src="${enrollData.qr_code}" alt="MFA QR Code" style="width:180px; height:180px; display:block;">
         </div>
 
         <!-- Manual Key -->
         <div style="margin-bottom:1rem;">
-            <label style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:4px;">Manual Setup Key (if camera unavailable):</label>
+            <label style="display:block; font-size:0.75rem; color:#d7be8e; margin-bottom:4px;">Manual Setup Key (if camera unavailable):</label>
             <div style="display:flex; gap:6px;">
-                <input type="text" readonly value="${enrollData.secret}" style="flex:1; padding:0.5rem 0.8rem; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:8px; color:#facc15; font-family:monospace; font-size:0.85rem; letter-spacing:1px;">
-                <button type="button" onclick="copyMfaText('${enrollData.secret}', 'Setup key copied to clipboard!')" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; padding:0 0.8rem; cursor:pointer;">
+                <input type="text" readonly value="${enrollData.secret}" style="flex:1; padding:0.5rem 0.8rem; background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.15); border-radius:8px; color:#e5cfa4; font-family:monospace; font-size:0.85rem; letter-spacing:1px;">
+                <button type="button" onclick="copyMfaText('${enrollData.secret}', 'Setup key copied to clipboard!')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; padding:0 0.8rem; cursor:pointer;">
                     <i class="fa-regular fa-copy"></i>
                 </button>
             </div>
@@ -2530,13 +2558,13 @@ window.renderEnrollmentQrStep = function(enrollData) {
 
         <!-- Confirm 6-digit Code -->
         <div style="margin-bottom:1rem;">
-            <label style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:4px;">Enter the 6-digit code shown in your app:</label>
-            <input type="text" id="mfa-confirm-code" inputmode="numeric" maxlength="6" placeholder="000000" style="width:100%; padding:0.75rem; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white; text-align:center; font-size:1.3rem; letter-spacing:6px; font-weight:700; outline:none;">
+            <label style="display:block; font-size:0.75rem; color:#d7be8e; margin-bottom:4px;">Enter the 6-digit code shown in your app:</label>
+            <input type="text" id="mfa-confirm-code" inputmode="numeric" maxlength="6" placeholder="000000" style="width:100%; padding:0.75rem; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); border-radius:8px; color:#f3e7ce; text-align:center; font-size:1.3rem; letter-spacing:6px; font-weight:700; outline:none;">
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitEnrollmentConfirmation()" id="mfa-confirm-btn" style="background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:white; padding:0.6rem 1.4rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitEnrollmentConfirmation()" id="mfa-confirm-btn" style="background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:#f3e7ce; padding:0.6rem 1.4rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 <i class="fa-solid fa-check"></i> Activate MFA
             </button>
         </div>
@@ -2549,7 +2577,7 @@ window.renderEnrollmentQrStep = function(enrollData) {
     }, 100);
 };
 
-window.submitEnrollmentConfirmation = async function() {
+window.submitEnrollmentConfirmation = async function () {
     const codeInput = document.getElementById('mfa-confirm-code');
     const code = codeInput ? codeInput.value.trim() : '';
     if (!code || code.length < 6) {
@@ -2590,18 +2618,18 @@ window.submitEnrollmentConfirmation = async function() {
     }
 };
 
-window.renderRecoveryCodesDisplay = function(codes, isInitial = false) {
+window.renderRecoveryCodesDisplay = function (codes, isInitial = false) {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
 
-    const codesFormatted = (codes || []).map(c => `<div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); padding:0.5rem; border-radius:6px; font-family:monospace; font-size:0.95rem; font-weight:700; color:#38bdf8; text-align:center; letter-spacing:1px;">${c}</div>`).join('');
+    const codesFormatted = (codes || []).map(c => `<div style="background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.1); padding:0.5rem; border-radius:6px; font-family:monospace; font-size:0.95rem; font-weight:700; color:#d7be8e; text-align:center; letter-spacing:1px;">${c}</div>`).join('');
 
     container.innerHTML = `
-    <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.5rem 0; font-size:1rem; color:#34d399; display:flex; align-items:center; gap:6px;">
+    <div style="background:rgba(143, 66, 18, 0.08); border:1px solid rgba(143, 66, 18, 0.3); border-radius:14px; padding:1.2rem;">
+        <h4 style="margin:0 0 0.5rem 0; font-size:1rem; color:#e5cfa4; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-shield-check"></i> ${isInitial ? 'Setup Complete: Save Recovery Codes' : 'New Recovery Codes Generated'}
         </h4>
-        <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#d7be8e; margin:0 0 1rem 0; line-height:1.4;">
             <strong>Important:</strong> If you lose access to your authenticator app, each of these one-time codes can be used once to access your account. Store them securely.
         </p>
 
@@ -2612,15 +2640,15 @@ window.renderRecoveryCodesDisplay = function(codes, isInitial = false) {
 
         <!-- Copy & Download actions -->
         <div style="display:flex; gap:8px; margin-bottom:1rem;">
-            <button type="button" onclick="copyMfaText('${(codes || []).join('\\n')}', 'All 8 recovery codes copied!')" style="flex:1; padding:0.6rem; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <button type="button" onclick="copyMfaText('${(codes || []).join('\\n')}', 'All 8 recovery codes copied!')" style="flex:1; padding:0.6rem; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                 <i class="fa-regular fa-copy"></i> Copy Codes
             </button>
-            <button type="button" onclick="downloadRecoveryCodes(${JSON.stringify(codes).replace(/"/g, '&quot;')})" style="flex:1; padding:0.6rem; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <button type="button" onclick="downloadRecoveryCodes(${JSON.stringify(codes).replace(/"/g, '&quot;')})" style="flex:1; padding:0.6rem; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                 <i class="fa-solid fa-download"></i> Download .txt
             </button>
         </div>
 
-        <button onclick="openMfaSettingsModal()" style="width:100%; padding:0.75rem; background:linear-gradient(135deg, #10b981, #059669); border:none; color:white; border-radius:8px; font-weight:600; cursor:pointer;">
+        <button onclick="openMfaSettingsModal()" style="width:100%; padding:0.75rem; background:linear-gradient(135deg, #d7be8e, #a84e16); border:none; color:#f3e7ce; border-radius:8px; font-weight:600; cursor:pointer;">
             <i class="fa-solid fa-circle-check"></i> I have saved my codes
         </button>
     </div>
@@ -2628,29 +2656,29 @@ window.renderRecoveryCodesDisplay = function(codes, isInitial = false) {
 };
 
 // 2. Disable Flow
-window.startDisableMfaFlow = function() {
+window.startDisableMfaFlow = function () {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#f87171; display:flex; align-items:center; gap:6px;">
+    <div style="background:rgba(168, 78, 22, 0.08); border:1px solid rgba(168, 78, 22, 0.25); border-radius:14px; padding:1.2rem;">
+        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#d97a30; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-triangle-exclamation"></i> Turn Off Two-Factor Authentication
         </h4>
-        <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#d7be8e; margin:0 0 1rem 0; line-height:1.4;">
             This will remove the extra security protection from your account. To confirm, enter your current password and a 6-digit authenticator code (or backup code).
         </p>
         <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.75rem; color:#94a3b8; display:block; margin-bottom:4px;">Current Password</label>
-            <input type="password" id="mfa-disable-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Current Password</label>
+            <input type="password" id="mfa-disable-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
         </div>
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.75rem; color:#94a3b8; display:block; margin-bottom:4px;">Authenticator Code or Backup Code</label>
-            <input type="text" id="mfa-disable-code" placeholder="6-digit code or XXXX-XXXX" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Authenticator Code or Backup Code</label>
+            <input type="text" id="mfa-disable-code" placeholder="6-digit code or XXXX-XXXX" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitDisableMfa()" id="mfa-disable-btn" style="background:#ef4444; border:none; color:white; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitDisableMfa()" id="mfa-disable-btn" style="background:#b85418; border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 Disable Protection
             </button>
         </div>
@@ -2658,7 +2686,7 @@ window.startDisableMfaFlow = function() {
     `;
 };
 
-window.submitDisableMfa = async function() {
+window.submitDisableMfa = async function () {
     const current_password = document.getElementById('mfa-disable-pass')?.value || '';
     const code = document.getElementById('mfa-disable-code')?.value || '';
 
@@ -2700,29 +2728,29 @@ window.submitDisableMfa = async function() {
 };
 
 // 3. Regenerate Recovery Codes Flow
-window.startRegenerateCodesFlow = function() {
+window.startRegenerateCodesFlow = function () {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#38bdf8; display:flex; align-items:center; gap:6px;">
+    <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.1); border-radius:14px; padding:1.2rem;">
+        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#d7be8e; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-rotate"></i> Regenerate Backup Recovery Codes
         </h4>
-        <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#d7be8e; margin:0 0 1rem 0; line-height:1.4;">
             Generating new recovery codes will instantly invalidate all previous codes. Enter your password to continue.
         </p>
         <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.75rem; color:#94a3b8; display:block; margin-bottom:4px;">Current Password</label>
-            <input type="password" id="mfa-regen-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Current Password</label>
+            <input type="password" id="mfa-regen-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
         </div>
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.75rem; color:#94a3b8; display:block; margin-bottom:4px;">Authenticator 6-Digit Code (Optional verification)</label>
-            <input type="text" id="mfa-regen-code" placeholder="000000" maxlength="6" inputmode="numeric" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Authenticator 6-Digit Code (Optional verification)</label>
+            <input type="text" id="mfa-regen-code" placeholder="000000" maxlength="6" inputmode="numeric" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitRegenerateCodes()" id="mfa-regen-btn" style="background:#0284c7; border:none; color:white; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitRegenerateCodes()" id="mfa-regen-btn" style="background:#a84e16; border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 Generate New Codes
             </button>
         </div>
@@ -2730,7 +2758,7 @@ window.startRegenerateCodesFlow = function() {
     `;
 };
 
-window.submitRegenerateCodes = async function() {
+window.submitRegenerateCodes = async function () {
     const current_password = document.getElementById('mfa-regen-pass')?.value || '';
     const code = document.getElementById('mfa-regen-code')?.value || '';
 
@@ -2773,7 +2801,7 @@ window.submitRegenerateCodes = async function() {
 };
 
 // 4. View Security Audit Logs
-window.loadMfaAuditLogs = async function() {
+window.loadMfaAuditLogs = async function () {
     const container = document.getElementById('mfa-audit-container');
     if (!container) return;
 
@@ -2783,7 +2811,7 @@ window.loadMfaAuditLogs = async function() {
     }
 
     container.style.display = 'block';
-    container.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching audit logs...</div>';
+    container.innerHTML = '<div style="text-align:center; color:#c4aa82; font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching audit logs...</div>';
 
     const token = localStorage.getItem('token');
     try {
@@ -2794,7 +2822,7 @@ window.loadMfaAuditLogs = async function() {
         const logs = data.audit_logs || [];
 
         if (logs.length === 0) {
-            container.innerHTML = '<div style="color:#94a3b8; font-size:0.8rem; text-align:center;">No recent security events recorded.</div>';
+            container.innerHTML = '<div style="color:#c4aa82; font-size:0.8rem; text-align:center;">No recent security events recorded.</div>';
             return;
         }
 
@@ -2802,27 +2830,27 @@ window.loadMfaAuditLogs = async function() {
             const dateStr = new Date(l.created_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
             const isSuccess = l.status === 'SUCCESS';
             return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.78rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(243, 231, 206, 0.06); font-size:0.78rem;">
                 <div>
-                    <span style="color:${isSuccess ? '#34d399' : '#f87171'}; font-weight:600;">${l.event.replace(/_/g, ' ')}</span>
-                    <span style="color:#64748b; margin-left:6px;">(${l.ip_address || 'local'})</span>
+                    <span style="color:${isSuccess ? '#e5cfa4' : '#cc6a24'}; font-weight:600;">${l.event.replace(/_/g, ' ')}</span>
+                    <span style="color:#a88e66; margin-left:6px;">(${l.ip_address || 'local'})</span>
                 </div>
-                <span style="color:#94a3b8;">${dateStr}</span>
+                <span style="color:#c4aa82;">${dateStr}</span>
             </div>
             `;
         }).join('');
 
         container.innerHTML = `
-        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:6px; font-weight:600;">Recent Security Activity</div>
+        <div style="font-size:0.75rem; color:#c4aa82; margin-bottom:6px; font-weight:600;">Recent Security Activity</div>
         ${logRows}
         `;
     } catch (e) {
-        container.innerHTML = '<div style="color:#f87171; font-size:0.8rem;">Failed to load audit logs.</div>';
+        container.innerHTML = '<div style="color:#d97a30; font-size:0.8rem;">Failed to load audit logs.</div>';
     }
 };
 
 // Clipboard and download helpers
-window.copyMfaText = function(text, successMsg) {
+window.copyMfaText = function (text, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
             showAppToast(successMsg || 'Copied to clipboard!', 'success');
@@ -2848,7 +2876,7 @@ function fallbackCopyText(text, successMsg) {
     document.body.removeChild(el);
 }
 
-window.downloadRecoveryCodes = function(codes) {
+window.downloadRecoveryCodes = function (codes) {
     const content = `TripoNext - Multi-Factor Authentication Backup Recovery Codes
 Account: ${JSON.parse(localStorage.getItem('user') || '{}').email || 'Your Account'}
 Generated: ${new Date().toISOString()}
@@ -2876,7 +2904,7 @@ ${(codes || []).map((c, i) => `[${i + 1}] ${c}`).join('\n')}
     showAppToast('Backup codes downloaded as .txt', 'success');
 };
 
-window.toggleAppTheme = function(theme) {
+window.toggleAppTheme = function (theme) {
     localStorage.setItem('theme', theme);
     if (theme === 'light') {
         document.body.classList.add('light-theme');
@@ -2891,7 +2919,7 @@ window.toggleAppTheme = function(theme) {
 // Ensures sub-modals (Refer, Offers, Feedback, Help, Cache)
 // smoothly replace Settings Hub and return cleanly on back/close
 // ========================================================
-window.showSubFeatureModal = function(innerHTML) {
+window.showSubFeatureModal = function (innerHTML) {
     const settingsModal = document.getElementById('settings-hub-modal');
     if (settingsModal) settingsModal.style.display = 'none';
     let subModal = document.getElementById('sub-feature-modal');
@@ -2905,7 +2933,7 @@ window.showSubFeatureModal = function(innerHTML) {
     subModal.style.display = 'flex';
 };
 
-window.closeSubFeatureModal = function() {
+window.closeSubFeatureModal = function () {
     const subModal = document.getElementById('sub-feature-modal');
     if (subModal) subModal.style.display = 'none';
     const settingsModal = document.getElementById('settings-hub-modal');
@@ -2915,7 +2943,7 @@ window.closeSubFeatureModal = function() {
 // ========================================================
 // REFER & EARN MODAL
 // ========================================================
-window.openReferEarnModal = async function() {
+window.openReferEarnModal = async function () {
     let data = { referral_code: "TRIP-7492", referral_credits: 500, per_invite_bonus: 250 };
     try {
         const token = localStorage.getItem('token');
@@ -2923,26 +2951,26 @@ window.openReferEarnModal = async function() {
             headers: token ? { 'Authorization': `Bearer ${token}` } : {}
         });
         if (res.ok) data = await res.json();
-    } catch (e) {}
+    } catch (e) { }
 
     const content = `
     <div class="modal-content glassmorphism" style="max-width:500px; text-align:center;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-gift" style="color:#c084fc"></i> Refer & Earn
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-gift" style="color:#e5cfa4"></i> Refer & Earn
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <div class="refer-earn-box">
             <div style="font-size:2.4rem; margin-bottom:0.4rem;">🎁</div>
-            <h4 style="margin:0; font-size:1.2rem; color:#fff;">Invite Friends, Travel for Free</h4>
-            <p style="margin:6px 0; color:#cbd5e1; font-size:0.85rem;">
+            <h4 style="margin:0; font-size:1.2rem; color:#f3e7ce;">Invite Friends, Travel for Free</h4>
+            <p style="margin:6px 0; color:#d7be8e; font-size:0.85rem;">
                 Share your personal code. You both receive <strong>₹250</strong> when your buddy signs up and explores!
             </p>
             
@@ -2955,20 +2983,20 @@ window.openReferEarnModal = async function() {
                 <button onclick="copyReferralCode('${data.referral_code}')" class="btn-small btn-primary" style="flex:1;">
                     <i class="fa-solid fa-copy"></i> Copy Code
                 </button>
-                <button onclick="shareReferralLink('${data.referral_code}')" class="btn-small" style="flex:1; background:linear-gradient(135deg, #8b5cf6, #3b82f6); color:white; border:none;">
+                <button onclick="shareReferralLink('${data.referral_code}')" class="btn-small" style="flex:1; background:linear-gradient(135deg, #a84e16, #a84e16); color:#f3e7ce; border:none;">
                     <i class="fa-solid fa-share-nodes"></i> Share Link
                 </button>
             </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-top:1rem;">
-            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:0.8rem;">
-                <div style="font-size:0.75rem; color:#94a3b8;">Wallet Credits</div>
-                <div style="font-size:1.4rem; font-weight:800; color:#10b981;">₹${data.referral_credits}</div>
+            <div style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:12px; padding:0.8rem;">
+                <div style="font-size:0.75rem; color:#c4aa82;">Wallet Credits</div>
+                <div style="font-size:1.4rem; font-weight:800; color:#d7be8e;">₹${data.referral_credits}</div>
             </div>
-            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:0.8rem;">
-                <div style="font-size:0.75rem; color:#94a3b8;">Buddies Invited</div>
-                <div style="font-size:1.4rem; font-weight:800; color:#38bdf8;">${data.friends_invited || 2}</div>
+            <div style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:12px; padding:0.8rem;">
+                <div style="font-size:0.75rem; color:#c4aa82;">Buddies Invited</div>
+                <div style="font-size:1.4rem; font-weight:800; color:#d7be8e;">${data.friends_invited || 2}</div>
             </div>
         </div>
     </div>
@@ -2976,20 +3004,20 @@ window.openReferEarnModal = async function() {
     showSubFeatureModal(content);
 };
 
-window.copyReferralCode = function(code) {
+window.copyReferralCode = function (code) {
     navigator.clipboard.writeText(code).then(() => {
         showAppToast(`Referral Code ${code} copied to clipboard! 📋`, 'success');
     });
 };
 
-window.shareReferralLink = function(code) {
+window.shareReferralLink = function (code) {
     const shareData = {
         title: 'Join me on TripoNext!',
         text: `Hey! Plan dream trips and split travel costs with me on TripoNext. Use my code ${code} for ₹250 free credits!`,
         url: window.location.origin + `/login.html?ref=${code}`
     };
     if (navigator.share) {
-        navigator.share(shareData).catch(() => {});
+        navigator.share(shareData).catch(() => { });
     } else {
         navigator.clipboard.writeText(shareData.url).then(() => {
             showAppToast('Invite link copied! Share it anywhere.', 'success');
@@ -3002,23 +3030,23 @@ window.shareReferralLink = function(code) {
 // ========================================================
 let _selectedRating = 5;
 
-window.openFeedbackModal = function() {
+window.openFeedbackModal = function () {
     _selectedRating = 5;
     const content = `
     <div class="modal-content glassmorphism" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-star" style="color:#eab308"></i> Feedback & Rating
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-star" style="color:#d7be8e"></i> Feedback & Rating
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
-        <p style="margin:0 0 1rem 0; color:#cbd5e1; font-size:0.85rem; text-align:center;">
+        <p style="margin:0 0 1rem 0; color:#d7be8e; font-size:0.85rem; text-align:center;">
             Your feedback shapes TripoNext! How has your travel planning experience been?
         </p>
 
@@ -3030,14 +3058,14 @@ window.openFeedbackModal = function() {
             <span class="rating-star-icon active" onclick="setStarRating(4)">★</span>
             <span class="rating-star-icon active" onclick="setStarRating(5)">★</span>
         </div>
-        <div id="star-desc" style="text-align:center; color:#eab308; font-size:0.85rem; font-weight:600; margin-bottom:1rem;">
+        <div id="star-desc" style="text-align:center; color:#d7be8e; font-size:0.85rem; font-weight:600; margin-bottom:1rem;">
             Excellent! (5/5)
         </div>
 
         <!-- Feedback Category -->
         <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:4px;">Category</label>
-            <select id="feedback-cat" style="width:100%; padding:0.65rem 0.8rem; border-radius:10px; background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:white; outline:none;">
+            <label style="font-size:0.78rem; color:#d7be8e; display:block; margin-bottom:4px;">Category</label>
+            <select id="feedback-cat" style="width:100%; padding:0.65rem 0.8rem; border-radius:10px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                 <option value="Overall App Experience">Overall App Experience</option>
                 <option value="AI Itinerary Generator">AI Itinerary Generator</option>
                 <option value="Hotel & Cab Bookings">Hotel & Cab Bookings</option>
@@ -3049,8 +3077,8 @@ window.openFeedbackModal = function() {
 
         <!-- Comments Textarea -->
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:4px;">Your Comments & Suggestions</label>
-            <textarea id="feedback-comments" rows="3" placeholder="Tell us what you loved or what we can improve..." style="width:100%; padding:0.7rem; border-radius:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:white; outline:none; resize:none; font-family:inherit;"></textarea>
+            <label style="font-size:0.78rem; color:#d7be8e; display:block; margin-bottom:4px;">Your Comments & Suggestions</label>
+            <textarea id="feedback-comments" rows="3" placeholder="Tell us what you loved or what we can improve..." style="width:100%; padding:0.7rem; border-radius:10px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none; resize:none; font-family:inherit;"></textarea>
         </div>
 
         <button onclick="submitUserFeedback()" class="btn-primary" style="width:100%; padding:0.75rem; border-radius:12px; font-weight:700; border:none; cursor:pointer;">
@@ -3061,7 +3089,7 @@ window.openFeedbackModal = function() {
     showSubFeatureModal(content);
 };
 
-window.setStarRating = function(rating) {
+window.setStarRating = function (rating) {
     _selectedRating = rating;
     const stars = document.querySelectorAll('#stars-row .rating-star-icon');
     stars.forEach((star, idx) => {
@@ -3072,7 +3100,7 @@ window.setStarRating = function(rating) {
     document.getElementById('star-desc').textContent = labels[rating - 1];
 };
 
-window.submitUserFeedback = async function() {
+window.submitUserFeedback = async function () {
     const category = document.getElementById('feedback-cat').value;
     const comment = document.getElementById('feedback-comments').value.trim();
     const user = JSON.parse(localStorage.getItem('user')) || { name: 'Traveler' };
@@ -3099,7 +3127,7 @@ window.submitUserFeedback = async function() {
 // ========================================================
 // OFFERS & DISCOUNTS MODAL
 // ========================================================
-window.openOffersModal = async function() {
+window.openOffersModal = async function () {
     let offers = [
         { code: 'AIRFLY25', title: 'Flat 25% OFF Flights', desc: 'Up to ₹2,500 on all domestic & intl routes.', type: 'flight' },
         { code: 'STAYLUXE', title: 'Flat ₹1,500 OFF Hotels', desc: 'Valid on 4-star & 5-star luxury resorts.', type: 'hotel' },
@@ -3114,7 +3142,7 @@ window.openOffersModal = async function() {
             const json = await res.json();
             if (json.offers) offers = json.offers;
         }
-    } catch (e) {}
+    } catch (e) { }
 
     let cardsHTML = '';
     offers.forEach(o => {
@@ -3122,15 +3150,15 @@ window.openOffersModal = async function() {
         cardsHTML += `
         <div class="offer-coupon-card">
             <div>
-                <div style="font-weight:700; color:#fff; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+                <div style="font-weight:700; color:#f3e7ce; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
                     <i class="fa-solid ${icon}" style="color:var(--primary)"></i> ${o.title}
                 </div>
-                <div style="font-size:0.78rem; color:#94a3b8; margin:3px 0;">${o.desc}</div>
-                <span style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:2px 8px; border-radius:6px; font-family:monospace; font-weight:700; color:#fbbf24; font-size:0.8rem;">
+                <div style="font-size:0.78rem; color:#c4aa82; margin:3px 0;">${o.desc}</div>
+                <span style="background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.12); padding:2px 8px; border-radius:6px; font-family:monospace; font-weight:700; color:#d7be8e; font-size:0.8rem;">
                     ${o.code}
                 </span>
             </div>
-            <button onclick="copyOfferCode('${o.code}')" style="background:var(--primary); color:white; border:none; padding:0.45rem 0.9rem; border-radius:8px; font-weight:600; font-size:0.75rem; cursor:pointer;">
+            <button onclick="copyOfferCode('${o.code}')" style="background:var(--primary); color:#f3e7ce; border:none; padding:0.45rem 0.9rem; border-radius:8px; font-weight:600; font-size:0.75rem; cursor:pointer;">
                 Copy Code
             </button>
         </div>
@@ -3140,17 +3168,17 @@ window.openOffersModal = async function() {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:520px; max-height:85vh; overflow-y:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-percent" style="color:#ec4899"></i> Exclusive Travel Deals & Coupons
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-percent" style="color:#d7be8e"></i> Exclusive Travel Deals & Coupons
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div style="margin-bottom:0.8rem; font-size:0.82rem; color:#cbd5e1;">
+        <div style="margin-bottom:0.8rem; font-size:0.82rem; color:#d7be8e;">
             Apply these verified coupon codes during checkout in our Bookings Hub to save big!
         </div>
         ${cardsHTML}
@@ -3159,7 +3187,7 @@ window.openOffersModal = async function() {
     showSubFeatureModal(content);
 };
 
-window.copyOfferCode = function(code) {
+window.copyOfferCode = function (code) {
     navigator.clipboard.writeText(code).then(() => {
         showAppToast(`Promo Code ${code} copied! Applied to your booking. 🎟️`, 'success');
     });
@@ -3168,7 +3196,7 @@ window.copyOfferCode = function(code) {
 // ========================================================
 // HELP & SUPPORT MODAL
 // ========================================================
-window.openHelpSupportModal = async function() {
+window.openHelpSupportModal = async function () {
     let faqs = [
         { q: "How do I cancel or reschedule my hotel or flight booking?", a: "Go to Profile > My Trips or Bookings Hub, select the booking, and tap 'Cancel Booking'. Free cancellations are processed automatically within 2-4 business days." },
         { q: "How does Offline Mode work without internet?", a: "When you have internet, save any plan. The app stores all details locally on your phone so you can view it even in airplane mode." },
@@ -3182,7 +3210,7 @@ window.openHelpSupportModal = async function() {
             const json = await res.json();
             if (json.faqs) faqs = json.faqs;
         }
-    } catch (e) {}
+    } catch (e) { }
 
     let subModal = document.getElementById('sub-feature-modal');
     if (!subModal) {
@@ -3195,12 +3223,12 @@ window.openHelpSupportModal = async function() {
     let faqHTML = '';
     faqs.forEach((f, idx) => {
         faqHTML += `
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.8rem 1rem; margin-bottom:0.6rem;">
-            <div style="font-weight:600; color:#fff; font-size:0.88rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.8rem 1rem; margin-bottom:0.6rem;">
+            <div style="font-weight:600; color:#f3e7ce; font-size:0.88rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
                 <span>❓ ${f.q}</span>
-                <i class="fa-solid fa-chevron-down" style="font-size:0.75rem; color:#94a3b8;"></i>
+                <i class="fa-solid fa-chevron-down" style="font-size:0.75rem; color:#c4aa82;"></i>
             </div>
-            <div style="display:none; margin-top:0.5rem; font-size:0.8rem; color:#cbd5e1; line-height:1.45; border-top:1px solid rgba(255,255,255,0.06); padding-top:0.4rem;">
+            <div style="display:none; margin-top:0.5rem; font-size:0.8rem; color:#d7be8e; line-height:1.45; border-top:1px solid rgba(243, 231, 206, 0.06); padding-top:0.4rem;">
                 ${f.a}
             </div>
         </div>
@@ -3210,39 +3238,39 @@ window.openHelpSupportModal = async function() {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:540px; max-height:85vh; overflow-y:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-headset" style="color:#34d399"></i> Help & Support Center
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-headset" style="color:#e5cfa4"></i> Help & Support Center
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <!-- 24/7 Support Channels -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1.2rem;">
-            <div onclick="closeSubFeatureModal(); toggleChatbot();" style="background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.25); border-radius:14px; padding:1rem; text-align:center; cursor:pointer;">
-                <i class="fa-solid fa-robot" style="font-size:1.6rem; color:#38bdf8; margin-bottom:6px;"></i>
-                <div style="font-weight:700; color:#fff; font-size:0.9rem;">AI Travel Assistant</div>
-                <div style="font-size:0.75rem; color:#94a3b8;">Instant 24x7 Answers</div>
+            <div onclick="closeSubFeatureModal(); toggleChatbot();" style="background:rgba(143, 66, 18, 0.1); border:1px solid rgba(143, 66, 18, 0.25); border-radius:14px; padding:1rem; text-align:center; cursor:pointer;">
+                <i class="fa-solid fa-robot" style="font-size:1.6rem; color:#d7be8e; margin-bottom:6px;"></i>
+                <div style="font-weight:700; color:#f3e7ce; font-size:0.9rem;">AI Travel Assistant</div>
+                <div style="font-size:0.75rem; color:#c4aa82;">Instant 24x7 Answers</div>
             </div>
-            <a href="mailto:support@triponext.com?subject=TripoNext%20Support%20Request" style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); border-radius:14px; padding:1rem; text-align:center; text-decoration:none; cursor:pointer;">
-                <i class="fa-regular fa-envelope" style="font-size:1.6rem; color:#34d399; margin-bottom:6px;"></i>
-                <div style="font-weight:700; color:#fff; font-size:0.9rem;">Email Support</div>
-                <div style="font-size:0.75rem; color:#94a3b8;">support@triponext.com</div>
+            <a href="mailto:support@triponext.com?subject=TripoNext%20Support%20Request" style="background:rgba(143, 66, 18, 0.1); border:1px solid rgba(143, 66, 18, 0.25); border-radius:14px; padding:1rem; text-align:center; text-decoration:none; cursor:pointer;">
+                <i class="fa-regular fa-envelope" style="font-size:1.6rem; color:#e5cfa4; margin-bottom:6px;"></i>
+                <div style="font-weight:700; color:#f3e7ce; font-size:0.9rem;">Email Support</div>
+                <div style="font-size:0.75rem; color:#c4aa82;">support@triponext.com</div>
             </a>
         </div>
 
-        <h4 style="margin:0 0 0.6rem 0; font-size:0.95rem; color:#fff;">Frequently Asked Questions</h4>
+        <h4 style="margin:0 0 0.6rem 0; font-size:0.95rem; color:#f3e7ce;">Frequently Asked Questions</h4>
         ${faqHTML}
 
         <!-- Quick Ticket Form -->
-        <div style="margin-top:1.2rem; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:1rem;">
-            <div style="font-weight:700; color:#fff; font-size:0.9rem; margin-bottom:0.6rem;">Send Support Message</div>
-            <input type="text" id="ticket-subject" placeholder="Issue Subject (e.g., Booking problem)" style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:white; margin-bottom:0.6rem; outline:none; font-size:0.85rem;">
-            <textarea id="ticket-message" rows="2" placeholder="Describe how we can help you..." style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:white; outline:none; resize:none; font-family:inherit; font-size:0.85rem; margin-bottom:0.6rem;"></textarea>
+        <div style="margin-top:1.2rem; background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:14px; padding:1rem;">
+            <div style="font-weight:700; color:#f3e7ce; font-size:0.9rem; margin-bottom:0.6rem;">Send Support Message</div>
+            <input type="text" id="ticket-subject" placeholder="Issue Subject (e.g., Booking problem)" style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.12); color:#f3e7ce; margin-bottom:0.6rem; outline:none; font-size:0.85rem;">
+            <textarea id="ticket-message" rows="2" placeholder="Describe how we can help you..." style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.12); color:#f3e7ce; outline:none; resize:none; font-family:inherit; font-size:0.85rem; margin-bottom:0.6rem;"></textarea>
             <button onclick="submitSupportTicket()" class="btn-small btn-primary" style="width:100%;">
                 <i class="fa-solid fa-paper-plane"></i> Submit Support Ticket
             </button>
@@ -3252,7 +3280,7 @@ window.openHelpSupportModal = async function() {
     showSubFeatureModal(content);
 };
 
-window.submitSupportTicket = async function() {
+window.submitSupportTicket = async function () {
     const subject = document.getElementById('ticket-subject').value.trim();
     const message = document.getElementById('ticket-message').value.trim();
     if (!message) {
@@ -3267,7 +3295,7 @@ window.submitSupportTicket = async function() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: user.name, email: user.email, subject, message })
         });
-    } catch(e) {}
+    } catch (e) { }
 
     showAppToast('Support Ticket submitted! Our team will respond shortly. 💬', 'success');
     closeSubFeatureModal();
@@ -3276,37 +3304,37 @@ window.submitSupportTicket = async function() {
 // ==========================================
 // LEGAL / POLICY MODALS (Privacy Policy & Terms)
 // ==========================================
-window.openPrivacyModal = function() {
+window.openPrivacyModal = function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:560px; max-height:85vh; overflow-y:auto; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.8rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(243, 231, 206, 0.08); padding-bottom:0.8rem;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
-                <i class="fa-solid fa-shield-halved" style="color:#38bdf8"></i> TripoNext Privacy Policy
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
+                <i class="fa-solid fa-shield-halved" style="color:#d7be8e"></i> TripoNext Privacy Policy
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div style="font-size:0.88rem; color:#cbd5e1; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
+        <div style="font-size:0.88rem; color:#d7be8e; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
             <p style="margin:0;"><strong>Last Updated:</strong> October 2026</p>
-            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#38bdf8;"><i class="fa-solid fa-lock" style="margin-right:6px;"></i> 1. Your Personal Data Stays Yours</h4>
+            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#d7be8e;"><i class="fa-solid fa-lock" style="margin-right:6px;"></i> 1. Your Personal Data Stays Yours</h4>
                 <p style="margin:0;">TripoNext never sells your personal travel information or location data to third parties. All your saved trips, budget sheets, and packing preferences are stored locally in your browser and synchronized securely with encrypted SQLite servers.</p>
             </div>
-            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#34d399;"><i class="fa-solid fa-wifi" style="margin-right:6px;"></i> 2. Offline Mode & Local Storage</h4>
+            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#e5cfa4;"><i class="fa-solid fa-wifi" style="margin-right:6px;"></i> 2. Offline Mode & Local Storage</h4>
                 <p style="margin:0;">To provide offline travel access during airplane rides and remote mountain areas, the app stores itineraries in your browser's IndexedDB and localStorage cache. You can wipe this data anytime from Profile &gt; Offline Cache Manager.</p>
             </div>
-            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#fb923c;"><i class="fa-solid fa-handshake" style="margin-right:6px;"></i> 3. Community & Buddy Chat Privacy</h4>
+            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#cc6a24;"><i class="fa-solid fa-handshake" style="margin-right:6px;"></i> 3. Community & Buddy Chat Privacy</h4>
                 <p style="margin:0;">Public posts on the Community feed are visible to fellow travelers. Private buddy chat messages are direct and protected with authenticated session tokens.</p>
             </div>
         </div>
         <div style="margin-top:1.2rem; text-align:right;">
-            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:white; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
+            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:#f3e7ce; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
                 <i class="fa-solid fa-check"></i> Got It
             </button>
         </div>
@@ -3315,37 +3343,37 @@ window.openPrivacyModal = function() {
     showSubFeatureModal(content);
 };
 
-window.openTermsModal = function() {
+window.openTermsModal = function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:560px; max-height:85vh; overflow-y:auto; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.8rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(243, 231, 206, 0.08); padding-bottom:0.8rem;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
-                <i class="fa-solid fa-file-contract" style="color:#f59e0b"></i> TripoNext Terms of Service
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
+                <i class="fa-solid fa-file-contract" style="color:#cc6a24"></i> TripoNext Terms of Service
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div style="font-size:0.88rem; color:#cbd5e1; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
+        <div style="font-size:0.88rem; color:#d7be8e; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
             <p style="margin:0;"><strong>Effective Date:</strong> October 2026</p>
-            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#f59e0b;"><i class="fa-solid fa-ticket" style="margin-right:6px;"></i> 1. Smart Bookings & Vouchers</h4>
+            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#cc6a24;"><i class="fa-solid fa-ticket" style="margin-right:6px;"></i> 1. Smart Bookings & Vouchers</h4>
                 <p style="margin:0;">Bookings made via the in-app Bookings Hub generate digital confirmation vouchers and e-tickets. Cancellations and refunds adhere to partner operator rules and can be managed directly in the My Trips portal.</p>
             </div>
-            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#38bdf8;"><i class="fa-solid fa-robot" style="margin-right:6px;"></i> 2. AI Travel Plan Disclaimers</h4>
+            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#d7be8e;"><i class="fa-solid fa-robot" style="margin-right:6px;"></i> 2. AI Travel Plan Disclaimers</h4>
                 <p style="margin:0;">The AI Magic Trip Planner suggests real routes, local attractions, and estimated costs. Travelers are encouraged to verify seasonal opening hours and weather warnings before departing.</p>
             </div>
-            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#10b981;"><i class="fa-solid fa-users" style="margin-right:6px;"></i> 3. Community Safety & Verification</h4>
+            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#d7be8e;"><i class="fa-solid fa-users" style="margin-right:6px;"></i> 3. Community Safety & Verification</h4>
                 <p style="margin:0;">When connecting with travel buddies, verify member badges and coordinate group meetups in public hubs. Disrespectful behavior or spam will result in immediate suspension.</p>
             </div>
         </div>
         <div style="margin-top:1.2rem; text-align:right;">
-            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:white; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
+            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:#f3e7ce; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
                 <i class="fa-solid fa-check"></i> Accept & Continue
             </button>
         </div>
@@ -3358,51 +3386,51 @@ window.openTermsModal = function() {
 // OFFLINE MANAGER & CACHE CLEARING
 // (Solves: "Offine wala mein data dikha rha hai Isha change krna hai")
 // ========================================================
-window.openOfflineManager = function() {
+window.openOfflineManager = function () {
     const isOnline = navigator.onLine;
     const localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
 
     const content = `
     <div class="modal-content glassmorphism" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-wifi" style="color:var(--primary)"></i> Offline Mode & Cache Manager
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <div class="offline-status-card ${isOnline ? 'is-online' : ''}">
             <div style="display:flex; align-items:center; gap:10px;">
-                <i class="fa-solid ${isOnline ? 'fa-signal' : 'fa-plane-slash'}" style="font-size:1.4rem; color:${isOnline ? '#10b981' : '#ef4444'};"></i>
+                <i class="fa-solid ${isOnline ? 'fa-signal' : 'fa-plane-slash'}" style="font-size:1.4rem; color:${isOnline ? '#e5cfa4' : '#a84e16'};"></i>
                 <div>
-                    <div style="font-weight:700; color:#fff;">Network Status: ${isOnline ? 'Connected (Online)' : 'No Internet (Offline)'}</div>
-                    <div style="font-size:0.75rem; color:#94a3b8;">${isOnline ? 'Live cloud sync active with servers' : 'Serving only explicitly saved itineraries'}</div>
+                    <div style="font-weight:700; color:#f3e7ce;">Network Status: ${isOnline ? 'Connected (Online)' : 'No Internet (Offline)'}</div>
+                    <div style="font-size:0.75rem; color:#c4aa82;">${isOnline ? 'Live cloud sync active with servers' : 'Serving only explicitly saved itineraries'}</div>
                 </div>
             </div>
         </div>
 
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:1rem; margin-bottom:1rem;">
+        <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:14px; padding:1rem; margin-bottom:1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                <span style="font-size:0.85rem; color:#cbd5e1;">Cached Offline Trips</span>
-                <span style="background:rgba(249,115,22,0.2); color:var(--primary); font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.8rem;">
+                <span style="font-size:0.85rem; color:#d7be8e;">Cached Offline Trips</span>
+                <span style="background:rgba(168, 78, 22, 0.2); color:var(--primary); font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.8rem;">
                     ${localTrips.length} Saved
                 </span>
             </div>
-            <p style="margin:0; font-size:0.78rem; color:#94a3b8; line-height:1.4;">
+            <p style="margin:0; font-size:0.78rem; color:#c4aa82; line-height:1.4;">
                 TripoNext allows viewing saved itineraries without cellular connectivity. If old test trips or stale data are displaying, purge the offline cache below.
             </p>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
-            <button onclick="clearOfflineCache()" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.35); color:#f87171; padding:0.75rem; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <button onclick="clearOfflineCache()" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.35); color:#d97a30; padding:0.75rem; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                 <i class="fa-solid fa-trash-can"></i> Clear All Offline Cached Data
             </button>
-            <button onclick="closeSubFeatureModal()" class="btn-small" style="background:rgba(255,255,255,0.1); color:white; border:none; padding:0.7rem; border-radius:12px; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" class="btn-small" style="background:rgba(243, 231, 206, 0.1); color:#f3e7ce; border:none; padding:0.7rem; border-radius:12px; cursor:pointer;">
                 Done
             </button>
         </div>
@@ -3411,11 +3439,11 @@ window.openOfflineManager = function() {
     showSubFeatureModal(content);
 };
 
-window.clearOfflineCache = function() {
+window.clearOfflineCache = function () {
     // 1. Purge localTrips
     localStorage.removeItem('localTrips');
     localStorage.removeItem('tripExpenses');
-    
+
     // 2. Clear Service Worker cache if supported
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({ action: 'CLEAR_OFFLINE_CACHE' });
@@ -3427,7 +3455,7 @@ window.clearOfflineCache = function() {
     }
 
     showAppToast('Offline cached data cleared! Fresh data will load now. 🧹', 'success');
-    
+
     const subModal = document.getElementById('sub-feature-modal');
     if (subModal) subModal.style.display = 'none';
 
@@ -3442,7 +3470,7 @@ window.clearOfflineCache = function() {
 // ========================================================
 let _currentBookingTab = 'hotels';
 
-window.openBookingsHub = function(activeTab = 'hotels') {
+window.openBookingsHub = function (activeTab = 'hotels') {
     _currentBookingTab = activeTab;
     let modal = document.getElementById('bookings-hub-modal');
     if (!modal) {
@@ -3456,10 +3484,10 @@ window.openBookingsHub = function(activeTab = 'hotels') {
     <div class="booking-modal-content">
         <!-- Header -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-plane-departure" style="color:var(--primary)"></i> Travel & Bookings Hub
             </h3>
-            <button onclick="closeBookingsHub()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeBookingsHub()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -3483,14 +3511,14 @@ window.openBookingsHub = function(activeTab = 'hotels') {
                 <span>Buses</span>
             </button>
             <button class="booking-tab-btn ${_currentBookingTab === 'my-bookings' ? 'active' : ''}" onclick="switchBookingTab('my-bookings')">
-                <i class="fa-solid fa-ticket" style="color: #10b981;"></i>
+                <i class="fa-solid fa-ticket" style="color: #d7be8e;"></i>
                 <span>My Bookings</span>
             </button>
         </div>
 
         <!-- Tab Content Container -->
         <div id="booking-tab-content">
-            <div style="text-align:center; padding:2rem; color:#94a3b8;">
+            <div style="text-align:center; padding:2rem; color:#c4aa82;">
                 <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:var(--primary);"></i>
                 <div style="margin-top:8px;">Fetching best travel fares...</div>
             </div>
@@ -3502,12 +3530,12 @@ window.openBookingsHub = function(activeTab = 'hotels') {
     renderBookingTabContent(_currentBookingTab);
 };
 
-window.closeBookingsHub = function() {
+window.closeBookingsHub = function () {
     const modal = document.getElementById('bookings-hub-modal');
     if (modal) modal.style.display = 'none';
 };
 
-window.switchBookingTab = function(tab) {
+window.switchBookingTab = function (tab) {
     _currentBookingTab = tab;
     const buttons = document.querySelectorAll('.booking-tab-btn');
     buttons.forEach(btn => btn.classList.remove('active'));
@@ -3523,17 +3551,17 @@ async function renderBookingTabContent(tab) {
         container.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
             <div>
-                <h4 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
-                    <i class="fa-solid fa-receipt" style="color:#10b981;"></i> My Confirmed Tickets & Boarding Passes
+                <h4 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-receipt" style="color:#d7be8e;"></i> My Confirmed Tickets & Boarding Passes
                 </h4>
-                <span style="font-size:0.8rem; color:#94a3b8;">Instant digital verification & QR boarding passes</span>
+                <span style="font-size:0.8rem; color:#c4aa82;">Instant digital verification & QR boarding passes</span>
             </div>
             <button onclick="switchBookingTab('hotels')" class="btn-small btn-primary" style="padding:0.4rem 0.8rem; border-radius:8px; font-size:0.8rem;">
                 <i class="fa-solid fa-plus"></i> New Booking
             </button>
         </div>
         <div id="hub-my-bookings-list" class="active-bookings-grid">
-            <div style="text-align:center; padding:2rem; color:#94a3b8;">
+            <div style="text-align:center; padding:2rem; color:#c4aa82;">
                 <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
                 <p style="margin-top:8px;">Loading your active bookings...</p>
             </div>
@@ -3548,7 +3576,7 @@ async function renderBookingTabContent(tab) {
     if (tab === 'hotels') {
         const destInput = document.getElementById('destination-input');
         const defaultCity = (destInput && destInput.value.trim()) || "Manali";
-        
+
         container.innerHTML = `
         <div class="booking-filter-bar">
             <input type="text" id="hotel-city-input" class="booking-filter-input" placeholder="City / Destination" value="${defaultCity}">
@@ -3557,11 +3585,11 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="hotels-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Loading hotels...</div>
+            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Loading hotels...</div>
         </div>
         `;
         fetchHotelResults();
-    } 
+    }
     else if (tab === 'cabs') {
         container.innerHTML = `
         <div class="booking-filter-bar">
@@ -3572,7 +3600,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="cabs-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Finding nearby drivers...</div>
+            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Finding nearby drivers...</div>
         </div>
         `;
         fetchCabResults();
@@ -3587,7 +3615,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="flights-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Searching best airline rates...</div>
+            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Searching best airline rates...</div>
         </div>
         `;
         fetchFlightResults();
@@ -3602,7 +3630,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="buses-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching Volvo & Sleeper buses...</div>
+            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching Volvo & Sleeper buses...</div>
         </div>
         `;
         fetchBusResults();
@@ -3672,10 +3700,10 @@ function getFallbackHotels(city = 'Manali') {
 
 function getFallbackCabs(pickup = 'Airport', drop = 'City Center') {
     return [
-        { id: 'cab-mini', category: 'Economy Go', vehicle: 'Maruti WagonR / Swift', icon: 'fa-taxi', badgeColor: '#10b981', capacity: '4 Seats (Small Bag)', eta: '3-5 mins away', perKm: 14, estimatedFare: 449, tag: 'Most Affordable' },
-        { id: 'cab-sedan', category: 'Comfort Sedan', vehicle: 'Maruti Dzire / Honda Amaze', icon: 'fa-car-side', badgeColor: '#38bdf8', capacity: '4 Seats (2 Large Bags)', eta: '4 mins away', perKm: 18, estimatedFare: 689, tag: 'Top Comfort' },
-        { id: 'cab-suv', category: 'Prime SUV', vehicle: 'Toyota Innova Crysta / Ertiga', icon: 'fa-van-shuttle', badgeColor: '#f59e0b', capacity: '6-7 Seats (4 Bags)', eta: '7 mins away', perKm: 24, estimatedFare: 1199, tag: 'Group & Luggage' },
-        { id: 'cab-luxury', category: 'Executive Luxury', vehicle: 'Mercedes-Benz C-Class / Audi A4', icon: 'fa-crown', badgeColor: '#ec4899', capacity: '4 Seats (VIP Chauffeur)', eta: '12 mins away', perKm: 45, estimatedFare: 2899, tag: 'VIP Experience' }
+        { id: 'cab-mini', category: 'Economy Go', vehicle: 'Maruti WagonR / Swift', icon: 'fa-taxi', badgeColor: '#e5cfa4', capacity: '4 Seats (Small Bag)', eta: '3-5 mins away', perKm: 14, estimatedFare: 449, tag: 'Most Affordable' },
+        { id: 'cab-sedan', category: 'Comfort Sedan', vehicle: 'Maruti Dzire / Honda Amaze', icon: 'fa-car-side', badgeColor: '#e5cfa4', capacity: '4 Seats (2 Large Bags)', eta: '4 mins away', perKm: 18, estimatedFare: 689, tag: 'Top Comfort' },
+        { id: 'cab-suv', category: 'Prime SUV', vehicle: 'Toyota Innova Crysta / Ertiga', icon: 'fa-van-shuttle', badgeColor: '#a84e16', capacity: '6-7 Seats (4 Bags)', eta: '7 mins away', perKm: 24, estimatedFare: 1199, tag: 'Group & Luggage' },
+        { id: 'cab-luxury', category: 'Executive Luxury', vehicle: 'Mercedes-Benz C-Class / Audi A4', icon: 'fa-crown', badgeColor: '#e5cfa4', capacity: '4 Seats (VIP Chauffeur)', eta: '12 mins away', perKm: 45, estimatedFare: 2899, tag: 'VIP Experience' }
     ];
 }
 
@@ -3700,11 +3728,11 @@ function getFallbackBuses(from = 'Delhi', to = 'Manali') {
 }
 
 // 1. Fetch Hotels (Online Real API with Live Gemini Fallback)
-window.fetchHotelResults = async function() {
+window.fetchHotelResults = async function () {
     const listEl = document.getElementById('hotels-results-list');
     if (!listEl) return;
     const city = (document.getElementById('hotel-city-input')?.value.trim()) || 'Manali';
-    
+
     let hotels = [];
     try {
         const res = await fetch(`/api/bookings/hotels?city=${encodeURIComponent(city)}`);
@@ -3721,32 +3749,32 @@ window.fetchHotelResults = async function() {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-shield-halved" style="color:#10b981; margin-right:4px;"></i> Guaranteed Instant Digital Boarding Pass • Zero Cancellation Fee</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-shield-halved" style="color:#d7be8e; margin-right:4px;"></i> Guaranteed Instant Digital Boarding Pass • Zero Cancellation Fee</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}" target="_blank" rel="noopener" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#60a5fa; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Booking.com <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.makemytrip.com/hotels/" target="_blank" rel="noopener" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">MakeMyTrip <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#d7be8e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Booking.com <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.makemytrip.com/hotels/" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">MakeMyTrip <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
     let html = partnerBar;
     hotels.forEach(h => {
-        const amenitiesPills = (h.amenities || []).slice(0, 3).map(a => `<span style="background:rgba(255,255,255,0.06); padding:2px 8px; border-radius:6px; font-size:0.72rem; color:#cbd5e1;">✓ ${a}</span>`).join('');
+        const amenitiesPills = (h.amenities || []).slice(0, 3).map(a => `<span style="background:rgba(243, 231, 206, 0.06); padding:2px 8px; border-radius:6px; font-size:0.72rem; color:#d7be8e;">✓ ${a}</span>`).join('');
         const safeName = (h.name || 'Hotel').replace(/'/g, "\\'");
         const safeAddr = (h.address || city).replace(/'/g, "\\'");
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
-                    <div style="font-weight:700; color:#fff; font-size:1rem;">${h.name}</div>
-                    <div style="font-size:0.78rem; color:#94a3b8; margin:2px 0;">📍 ${h.address}</div>
+                    <div style="font-weight:700; color:#f3e7ce; font-size:1rem;">${h.name}</div>
+                    <div style="font-size:0.78rem; color:#c4aa82; margin:2px 0;">📍 ${h.address}</div>
                     <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
-                        <span style="background:#10b981; color:white; padding:1px 6px; border-radius:4px; font-size:0.75rem; font-weight:700;">★ ${h.rating}</span>
-                        <span style="font-size:0.75rem; color:#64748b;">(${h.reviewsCount} verified reviews)</span>
+                        <span style="background:#d7be8e; color:#1c120c; padding:1px 6px; border-radius:4px; font-size:0.75rem; font-weight:700;">★ ${h.rating}</span>
+                        <span style="font-size:0.75rem; color:#a88e66;">(${h.reviewsCount} verified reviews)</span>
                     </div>
                 </div>
-                <span style="background:rgba(234,179,8,0.15); border:1px solid rgba(234,179,8,0.3); color:#facc15; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                <span style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#e5cfa4; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
                     ${h.tag}
                 </span>
             </div>
@@ -3756,11 +3784,14 @@ window.fetchHotelResults = async function() {
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(h.pricePerNight).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#94a3b8;"> / night</span>
+                    <span style="font-size:0.75rem; color:#c4aa82;"> / night</span>
                 </div>
-                <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'hotel', title: '${safeName}', subtitle: 'Deluxe Room for 2 Guests', price: ${h.pricePerNight}, destination: '${city}', details: '${safeAddr}' })">
-                    <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Room
-                </button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.name + ' ' + city)}" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.16); border:1px solid rgba(143, 66, 18, 0.35); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'hotel', title: '${safeName}', subtitle: 'Deluxe Room for 2 Guests', price: ${h.pricePerNight}, destination: '${city}', details: '${safeAddr}' })">
+                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Room
+                    </button>
+                </div>
             </div>
         </div>
         `;
@@ -3769,7 +3800,7 @@ window.fetchHotelResults = async function() {
 };
 
 // 2. Fetch Cabs (Online Real API with Live Fare Calculator)
-window.fetchCabResults = async function() {
+window.fetchCabResults = async function () {
     const listEl = document.getElementById('cabs-results-list');
     if (!listEl) return;
     const pickup = (document.getElementById('cab-pickup-input')?.value.trim()) || 'Delhi Airport T3';
@@ -3782,7 +3813,7 @@ window.fetchCabResults = async function() {
             const data = await res.json();
             if (data.cabs && data.cabs.length > 0) cabs = data.cabs;
         }
-    } catch(e) {
+    } catch (e) {
         console.warn('Using offline cabs catalog:', e);
     }
 
@@ -3791,42 +3822,53 @@ window.fetchCabResults = async function() {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8; margin-right:4px;"></i> Verified Commercial Drivers • Free cancellation before pickup</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-clock-rotate-left" style="color:#d7be8e; margin-right:4px;"></i> Verified Commercial Drivers • Free cancellation before pickup</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://m.uber.com/looking" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.olacabs.com" target="_blank" rel="noopener" style="background:rgba(234,179,8,0.15); border:1px solid rgba(234,179,8,0.3); color:#facc15; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Ola <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://m.uber.com/looking" target="_blank" rel="noopener" style="background:rgba(243, 231, 206, 0.1); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.olacabs.com" target="_blank" rel="noopener" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#e5cfa4; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Ola <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
     let html = partnerBar;
     cabs.forEach(c => {
-        const safeTitle = `${c.category} (${c.vehicle})`.replace(/'/g, "\\'");
+        const cat = c.category || c.type || 'Cab';
+        const veh = c.vehicle || c.model || 'AC Sedan';
+        const fare = c.estimatedFare || c.price || 999;
+        const cap = c.capacity || `${c.seats || 4} Seats • AC`;
+        const bColor = c.badgeColor || '#d7be8e';
+        const iconCls = c.icon || 'fa-taxi';
+        const tag = c.tag || 'Verified Ride';
+        const perKm = c.perKm || 16;
+        const safeTitle = `${cat} (${veh})`.replace(/'/g, "\\'");
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div style="display:flex; gap:12px; align-items:center;">
-                    <div style="width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:${c.badgeColor};">
-                        <i class="fa-solid ${c.icon}"></i>
+                    <div style="width:42px; height:42px; border-radius:12px; background:rgba(243, 231, 206, 0.06); display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:${bColor};">
+                        <i class="fa-solid ${iconCls}"></i>
                     </div>
                     <div>
-                        <div style="font-weight:700; color:#fff; font-size:1rem;">${c.category} • <span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">${c.vehicle}</span></div>
-                        <div style="font-size:0.75rem; color:#94a3b8;">${c.capacity} • <i class="fa-solid fa-clock" style="color:#38bdf8;"></i> ${c.eta}</div>
+                        <div style="font-weight:700; color:#f3e7ce; font-size:1rem;">${cat} • <span style="font-size:0.85rem; color:#c4aa82; font-weight:normal;">${veh}</span></div>
+                        <div style="font-size:0.75rem; color:#c4aa82;">${cap} • <i class="fa-solid fa-clock" style="color:#d7be8e;"></i> ${c.eta || '5 mins'}</div>
                     </div>
                 </div>
-                <span style="background:${c.badgeColor}22; border:1px solid ${c.badgeColor}55; color:${c.badgeColor}; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
-                    ${c.tag}
+                <span style="background:${bColor}22; border:1px solid ${bColor}55; color:${bColor}; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                    ${tag}
                 </span>
             </div>
             <div class="booking-item-bottom">
                 <div>
-                    <span class="booking-price">₹${c.estimatedFare}</span>
-                    <span style="font-size:0.75rem; color:#94a3b8;"> (₹${c.perKm}/km)</span>
+                    <span class="booking-price">₹${Number(fare).toLocaleString()}</span>
+                    <span style="font-size:0.75rem; color:#c4aa82;"> (₹${perKm}/km)</span>
                 </div>
-                <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'cab', title: '${safeTitle}', subtitle: '${pickup} to ${drop}', price: ${c.estimatedFare}, destination: '${drop}', origin: '${pickup}', details: '${c.capacity} • ${c.eta}' })">
-                    <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Cab
-                </button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(drop)}" target="_blank" rel="noopener" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'cab', title: '${safeTitle}', subtitle: '${pickup} to ${drop}', price: ${fare}, destination: '${drop}', origin: '${pickup}', details: '${cap} • ${c.eta || '5 mins'}' })">
+                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Cab
+                    </button>
+                </div>
             </div>
         </div>
         `;
@@ -3835,7 +3877,7 @@ window.fetchCabResults = async function() {
 };
 
 // 3. Fetch Flights (Online Real API with Live Airline Tariffs)
-window.fetchFlightResults = async function() {
+window.fetchFlightResults = async function () {
     const listEl = document.getElementById('flights-results-list');
     if (!listEl) return;
     const from = (document.getElementById('flight-from-input')?.value.trim()) || 'DEL';
@@ -3848,7 +3890,7 @@ window.fetchFlightResults = async function() {
             const data = await res.json();
             if (data.flights && data.flights.length > 0) flights = data.flights;
         }
-    } catch(e) {
+    } catch (e) {
         console.warn('Using offline flights catalog:', e);
     }
 
@@ -3857,42 +3899,47 @@ window.fetchFlightResults = async function() {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-plane" style="color:#38bdf8; margin-right:4px;"></i> Live airline tariffs • Official DGCA verified airlines</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-plane" style="color:#d7be8e; margin-right:4px;"></i> Live airline tariffs • Official DGCA verified airlines</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.skyscanner.co.in" target="_blank" rel="noopener" style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Skyscanner <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.google.com/travel/flights" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Google Flights <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.skyscanner.co.in" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#d7be8e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Skyscanner <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.google.com/travel/flights" target="_blank" rel="noopener" style="background:rgba(243, 231, 206, 0.1); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Google Flights <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
     let html = partnerBar;
     flights.forEach(f => {
+        const baggage = f.baggage || '15kg Check-in + 7kg Cabin';
+        const tag = f.tag || f.badge || 'Verified Flight';
         const safeTitle = `${f.airline} ${f.flightNumber}`.replace(/'/g, "\\'");
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
-                    <div style="font-weight:700; color:#fff; font-size:1rem; display:flex; align-items:center; gap:8px;">
-                        <i class="fa-solid fa-plane" style="color:#38bdf8"></i> ${f.airline} • <span style="font-size:0.8rem; color:#94a3b8;">${f.flightNumber}</span>
+                    <div style="font-weight:700; color:#f3e7ce; font-size:1rem; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-plane" style="color:#d7be8e"></i> ${f.airline} • <span style="font-size:0.8rem; color:#c4aa82;">${f.flightNumber}</span>
                     </div>
-                    <div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px; font-weight:600;">
+                    <div style="font-size:0.85rem; color:#d7be8e; margin-top:4px; font-weight:600;">
                         ${f.departureTime} (${f.origin}) ➔ ${f.arrivalTime} (${f.destination})
                     </div>
-                    <div style="font-size:0.75rem; color:#94a3b8;">${f.duration} • ${f.stops} • ${f.baggage}</div>
+                    <div style="font-size:0.75rem; color:#c4aa82;">${f.duration} • ${f.stops} • ${baggage}</div>
                 </div>
-                <span style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
-                    ${f.tag}
+                <span style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#d7be8e; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                    ${tag}
                 </span>
             </div>
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(f.price).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#94a3b8;"> / passenger</span>
+                    <span style="font-size:0.75rem; color:#c4aa82;"> / passenger</span>
                 </div>
-                <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'flight', title: '${safeTitle}', subtitle: '${f.origin} to ${f.destination} (${f.departureTime})', price: ${f.price}, destination: '${to}', origin: '${from}', details: '${f.duration} • ${f.baggage}' })">
-                    <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Flight
-                </button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="https://www.google.com/travel/flights?q=Flights%20from%20${encodeURIComponent(f.origin)}%20to%20${encodeURIComponent(f.destination)}" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.14); border:1px solid rgba(143, 66, 18, 0.35); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'flight', title: '${safeTitle}', subtitle: '${f.origin} to ${f.destination} (${f.departureTime})', price: ${f.price}, destination: '${to}', origin: '${from}', details: '${f.duration} • ${baggage}' })">
+                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Flight
+                    </button>
+                </div>
             </div>
         </div>
         `;
@@ -3901,7 +3948,7 @@ window.fetchFlightResults = async function() {
 };
 
 // 4. Fetch Buses (Online Real API with Volvo & Sleeper Buses)
-window.fetchBusResults = async function() {
+window.fetchBusResults = async function () {
     const listEl = document.getElementById('buses-results-list');
     if (!listEl) return;
     const from = (document.getElementById('bus-from-input')?.value.trim()) || 'Delhi';
@@ -3914,7 +3961,7 @@ window.fetchBusResults = async function() {
             const data = await res.json();
             if (data.buses && data.buses.length > 0) buses = data.buses;
         }
-    } catch(e) {
+    } catch (e) {
         console.warn('Using offline bus catalog:', e);
     }
 
@@ -3923,43 +3970,51 @@ window.fetchBusResults = async function() {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-bus" style="color:#f97316; margin-right:4px;"></i> AC Volvo & Multi-Axle Operators • Live GPS tracking</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-bus" style="color:#a84e16; margin-right:4px;"></i> AC Volvo & Multi-Axle Operators • Live GPS tracking</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.redbus.in" target="_blank" rel="noopener" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.abhibus.com" target="_blank" rel="noopener" style="background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.3); color:var(--primary); padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">AbhiBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.redbus.in" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.abhibus.com" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">AbhiBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
     let html = partnerBar;
     buses.forEach(b => {
+        const bType = b.busType || b.type || 'AC Sleeper';
+        const dep = b.departureTime || b.departure || '08:30 PM';
+        const arr = b.arrivalTime || b.arrival || '07:30 AM';
+        const seatsLeft = b.seatsAvailable || 10;
+        const bTag = b.tag || 'Verified Operator';
         const safeOperator = (b.operator || 'Bus Operator').replace(/'/g, "\\'");
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
-                    <div style="font-weight:700; color:#fff; font-size:1rem; display:flex; align-items:center; gap:8px;">
+                    <div style="font-weight:700; color:#f3e7ce; font-size:1rem; display:flex; align-items:center; gap:8px;">
                         <i class="fa-solid fa-bus" style="color:var(--primary)"></i> ${b.operator}
                     </div>
-                    <div style="font-size:0.78rem; color:#94a3b8; margin:2px 0;">${b.busType}</div>
-                    <div style="font-size:0.85rem; color:#cbd5e1; font-weight:600;">
-                        ${b.departureTime} (${from}) ➔ ${b.arrivalTime} (${to})
+                    <div style="font-size:0.78rem; color:#c4aa82; margin:2px 0;">${bType}</div>
+                    <div style="font-size:0.85rem; color:#d7be8e; font-weight:600;">
+                        ${dep} (${from}) ➔ ${arr} (${to})
                     </div>
-                    <div style="font-size:0.75rem; color:#94a3b8;">${b.duration} • 💺 ${b.seatsAvailable} seats left • ★ ${b.rating}</div>
+                    <div style="font-size:0.75rem; color:#c4aa82;">${b.duration} • 💺 ${seatsLeft} seats left • ★ ${b.rating || 4.7}</div>
                 </div>
-                <span style="background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.3); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
-                    ${b.tag}
+                <span style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                    ${bTag}
                 </span>
             </div>
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(b.price).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#94a3b8;"> / seat</span>
+                    <span style="font-size:0.75rem; color:#c4aa82;"> / seat</span>
                 </div>
-                <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'bus', title: '${safeOperator}', subtitle: '${from} to ${to} (${b.departureTime})', price: ${b.price}, destination: '${to}', origin: '${from}', details: '${b.busType} • ${b.duration}' })">
-                    <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Seat
-                </button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="https://www.redbus.in/bus-tickets/${encodeURIComponent(from.toLowerCase())}-to-${encodeURIComponent(to.toLowerCase())}" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.14); border:1px solid rgba(168, 78, 22, 0.35); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'bus', title: '${safeOperator}', subtitle: '${from} to ${to} (${dep})', price: ${b.price}, destination: '${to}', origin: '${from}', details: '${bType} • ${b.duration}' })">
+                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Seat
+                    </button>
+                </div>
             </div>
         </div>
         `;
@@ -3974,7 +4029,7 @@ let _currentCheckoutItem = null;
 let _currentCouponDiscount = 0;
 let _selectedPaymentTab = 'upi';
 
-window.openPaymentGatewayModal = function(item) {
+window.openPaymentGatewayModal = function (item) {
     if (!item) return;
     _currentCheckoutItem = item;
     _currentCouponDiscount = 0;
@@ -3993,17 +4048,17 @@ window.openPaymentGatewayModal = function(item) {
     modal.style.display = 'flex';
 };
 
-window.closePaymentGatewayModal = function() {
+window.closePaymentGatewayModal = function () {
     const modal = document.getElementById('payment-gateway-modal');
     if (modal) modal.style.display = 'none';
 };
 
-window.switchPaymentMethodTab = function(method) {
+window.switchPaymentMethodTab = function (method) {
     _selectedPaymentTab = method;
     const tabs = document.querySelectorAll('.payment-tab-btn');
     tabs.forEach(t => t.classList.remove('active'));
     if (event && event.currentTarget) event.currentTarget.classList.add('active');
-    
+
     ['pay-content-upi', 'pay-content-card', 'pay-content-netbanking', 'pay-content-wallet'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
@@ -4012,7 +4067,7 @@ window.switchPaymentMethodTab = function(method) {
     if (target) target.style.display = 'block';
 };
 
-window.applyPaymentCoupon = function(code) {
+window.applyPaymentCoupon = function (code) {
     const input = document.getElementById('payment-coupon-input');
     const couponCode = (code || (input ? input.value : '')).trim().toUpperCase();
     if (!couponCode) return;
@@ -4073,76 +4128,76 @@ function renderPaymentGatewayModalContent() {
     try {
         const raw = localStorage.getItem('user');
         if (raw) user = Object.assign(user, JSON.parse(raw));
-    } catch(e) {}
+    } catch (e) { }
 
     const typeEmoji = item.type === 'hotel' ? '🏨' : item.type === 'cab' ? '🚕' : item.type === 'flight' ? '✈️' : '🚌';
 
     modal.innerHTML = `
     <div class="payment-gateway-dialog">
         <!-- Header -->
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.8rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(243, 231, 206, 0.1); padding-bottom:0.8rem;">
             <div style="display:flex; align-items:center; gap:10px;">
-                <div style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#34d399; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                <div style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#e5cfa4; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <div>
-                    <h3 style="margin:0; font-size:1.15rem; color:#fff;">TripoNext Secure Checkout</h3>
-                    <div style="font-size:0.75rem; color:#94a3b8;"><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> 256-bit Bank Grade SSL Encryption • Instant Digital E-Ticket</div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#f3e7ce;">TripoNext Secure Checkout</h3>
+                    <div style="font-size:0.75rem; color:#c4aa82;"><i class="fa-solid fa-shield-halved" style="color:#d7be8e;"></i> 256-bit Bank Grade SSL Encryption • Instant Digital E-Ticket</div>
                 </div>
             </div>
-            <button onclick="closePaymentGatewayModal()" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">
+            <button onclick="closePaymentGatewayModal()" style="background:none; border:none; color:#c4aa82; font-size:1.4rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <div class="payment-grid-layout">
             <!-- Left Column: Item Summary & Price Breakdown -->
-            <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:1.2rem; display:flex; flex-direction:column; gap:1rem;">
+            <div style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.08); border-radius:18px; padding:1.2rem; display:flex; flex-direction:column; gap:1rem;">
                 <!-- Item Card -->
                 <div>
-                    <span style="background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.3); color:var(--primary); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">
+                    <span style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">
                         ${item.type} Booking
                     </span>
-                    <h4 style="margin:6px 0 2px 0; font-size:1.15rem; color:#fff; display:flex; align-items:center; gap:6px;">
+                    <h4 style="margin:6px 0 2px 0; font-size:1.15rem; color:#f3e7ce; display:flex; align-items:center; gap:6px;">
                         ${typeEmoji} ${item.title}
                     </h4>
-                    <p style="margin:0; font-size:0.82rem; color:#94a3b8;">${item.subtitle || item.details}</p>
+                    <p style="margin:0; font-size:0.82rem; color:#c4aa82;">${item.subtitle || item.details}</p>
                 </div>
 
                 <div class="ticket-tear-line"></div>
 
                 <!-- Price Breakdown Table -->
                 <div style="display:flex; flex-direction:column; gap:8px; font-size:0.85rem;">
-                    <div style="display:flex; justify-content:space-between; color:#cbd5e1;">
+                    <div style="display:flex; justify-content:space-between; color:#d7be8e;">
                         <span>Base Tariff</span>
                         <span style="font-weight:600;">₹${baseFare.toLocaleString()}</span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; color:#cbd5e1;">
+                    <div style="display:flex; justify-content:space-between; color:#d7be8e;">
                         <span>Govt. GST & Taxes (5%)</span>
                         <span style="font-weight:600;">₹${taxes.toLocaleString()}</span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; color:#34d399;">
+                    <div style="display:flex; justify-content:space-between; color:#e5cfa4;">
                         <span>Convenience & Booking Fee</span>
                         <span style="font-weight:700;">FREE (₹0)</span>
                     </div>
-                    <div id="checkout-discount-row" style="display:none; justify-content:space-between; color:#fbbf24;">
+                    <div id="checkout-discount-row" style="display:none; justify-content:space-between; color:#d7be8e;">
                         <span>Promo Code Discount</span>
                         <span id="checkout-discount-val" style="font-weight:700;">-₹0</span>
                     </div>
                     <div class="ticket-tear-line"></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; color:#fff; font-size:1.1rem; font-weight:800;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; color:#f3e7ce; font-size:1.1rem; font-weight:800;">
                         <span>Total Payable</span>
-                        <span id="checkout-net-total" style="color:#10b981; font-size:1.3rem;">₹${netTotal.toLocaleString()}</span>
+                        <span id="checkout-net-total" style="color:#d7be8e; font-size:1.3rem;">₹${netTotal.toLocaleString()}</span>
                     </div>
                 </div>
 
                 <!-- Promo Coupons -->
-                <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:0.8rem;">
-                    <div style="font-size:0.78rem; color:#cbd5e1; font-weight:600; margin-bottom:6px;">
+                <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.06); border-radius:12px; padding:0.8rem;">
+                    <div style="font-size:0.78rem; color:#d7be8e; font-weight:600; margin-bottom:6px;">
                         <i class="fa-solid fa-tag" style="color:var(--primary); margin-right:4px;"></i> Have a Promo Code?
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <input type="text" id="payment-coupon-input" placeholder="e.g. TRIPNEXT500" style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.82rem; flex:1; outline:none; text-transform:uppercase;">
+                        <input type="text" id="payment-coupon-input" placeholder="e.g. TRIPNEXT500" style="background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.82rem; flex:1; outline:none; text-transform:uppercase;">
                         <button onclick="applyPaymentCoupon()" class="btn-small btn-primary" style="padding:0.45rem 0.9rem; border-radius:8px; font-size:0.8rem; cursor:pointer;">
                             Apply
                         </button>
@@ -4158,12 +4213,12 @@ function renderPaymentGatewayModalContent() {
             <div>
                 <!-- Traveler Details -->
                 <div style="margin-bottom:1rem;">
-                    <div style="font-size:0.85rem; color:#cbd5e1; font-weight:700; margin-bottom:8px;">
-                        <i class="fa-solid fa-user-check" style="color:#38bdf8; margin-right:4px;"></i> Passenger / Guest Details
+                    <div style="font-size:0.85rem; color:#d7be8e; font-weight:700; margin-bottom:8px;">
+                        <i class="fa-solid fa-user-check" style="color:#d7be8e; margin-right:4px;"></i> Passenger / Guest Details
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <input type="text" id="checkout-guest-name" value="${user.name}" placeholder="Full Name" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                        <input type="text" id="checkout-guest-phone" value="${user.phone || '+91 98765 43210'}" placeholder="Mobile Number" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-guest-name" value="${user.name}" placeholder="Full Name" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-guest-phone" value="${user.phone || '+91 98765 43210'}" placeholder="Mobile Number" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
                     </div>
                 </div>
 
@@ -4188,24 +4243,24 @@ function renderPaymentGatewayModalContent() {
                     <div class="upi-qr-box">
                         <div class="upi-scan-radar"></div>
                         <div style="display:flex; justify-content:center; margin-bottom:8px;">
-                            <div style="background:#fff; padding:8px; border-radius:12px; display:inline-block; box-shadow:0 6px 20px rgba(0,0,0,0.4);">
+                            <div style="background:#f3e7ce; padding:8px; border-radius:12px; display:inline-block; box-shadow:0 6px 20px rgba(38, 25, 18, 0.4);">
                                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=triponext@axisbank%26pn=TripoNext%26am=${netTotal}%26cu=INR" alt="UPI QR" style="width:130px; height:130px; display:block;">
                             </div>
                         </div>
-                        <div style="font-size:0.85rem; font-weight:700; color:#fff;">Scan with any UPI App</div>
-                        <div style="display:flex; justify-content:center; gap:8px; margin:6px 0; font-size:0.75rem; color:#94a3b8;">
+                        <div style="font-size:0.85rem; font-weight:700; color:#f3e7ce;">Scan with any UPI App</div>
+                        <div style="display:flex; justify-content:center; gap:8px; margin:6px 0; font-size:0.75rem; color:#c4aa82;">
                             <span>GPay</span> • <span>PhonePe</span> • <span>Paytm</span> • <span>BHIM</span> • <span>CRED</span>
                         </div>
-                        <div style="font-size:0.75rem; color:#10b981; font-weight:600;">
+                        <div style="font-size:0.75rem; color:#d7be8e; font-weight:600;">
                             <i class="fa-solid fa-clock"></i> Live QR expires in <span id="upi-qr-timer">04:59</span>
                         </div>
                     </div>
 
                     <div style="margin-top:10px;">
-                        <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:4px;">Or Pay via UPI ID / VPA</label>
+                        <label style="display:block; font-size:0.78rem; color:#d7be8e; margin-bottom:4px;">Or Pay via UPI ID / VPA</label>
                         <div style="display:flex; gap:6px;">
-                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="rahul@oksbi" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
-                            <button type="button" onclick="showAppToast('VPA verified: rahul@oksbi ✓', 'success')" class="btn-small" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#34d399; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
+                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="rahul@oksbi" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
+                            <button type="button" onclick="showAppToast('VPA verified: rahul@oksbi ✓', 'success')" class="btn-small" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#e5cfa4; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
                                 Verify
                             </button>
                         </div>
@@ -4235,28 +4290,28 @@ function renderPaymentGatewayModalContent() {
                     </div>
 
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <input type="text" id="checkout-card-number" placeholder="Card Number (XXXX XXXX XXXX XXXX)" value="4532 8920 1824 4242" maxlength="19" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-card-number" placeholder="Card Number (XXXX XXXX XXXX XXXX)" value="4532 8920 1824 4242" maxlength="19" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                            <input type="text" id="checkout-card-exp" placeholder="MM/YY" value="08/29" maxlength="5" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                            <input type="password" id="checkout-card-cvv" placeholder="CVV (3 digits)" value="894" maxlength="4" style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); color:white; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                            <input type="text" id="checkout-card-exp" placeholder="MM/YY" value="08/29" maxlength="5" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                            <input type="password" id="checkout-card-cvv" placeholder="CVV (3 digits)" value="894" maxlength="4" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
                         </div>
                     </div>
                 </div>
 
                 <!-- 3. NetBanking Tab Content -->
                 <div id="pay-content-netbanking" style="display:none;">
-                    <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">Select Your Preferred Bank</div>
+                    <div style="font-size:0.8rem; color:#d7be8e; margin-bottom:8px;">Select Your Preferred Bank</div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <label style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice" checked> <span>HDFC Bank</span>
                         </label>
-                        <label style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice"> <span>State Bank of India</span>
                         </label>
-                        <label style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice"> <span>ICICI Bank</span>
                         </label>
-                        <label style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice"> <span>Axis Bank</span>
                         </label>
                     </div>
@@ -4264,37 +4319,37 @@ function renderPaymentGatewayModalContent() {
 
                 <!-- 4. Wallet Tab Content -->
                 <div id="pay-content-wallet" style="display:none;">
-                    <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">Linked Digital Wallets</div>
+                    <div style="font-size:0.8rem; color:#d7be8e; margin-bottom:8px;">Linked Digital Wallets</div>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <label style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
+                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <input type="radio" name="wallet-choice" checked>
                                 <strong>Amazon Pay Balance</strong>
                             </div>
-                            <span style="color:#10b981; font-weight:700;">₹5,420 Available</span>
+                            <span style="color:#d7be8e; font-weight:700;">₹5,420 Available</span>
                         </label>
-                        <label style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
+                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <input type="radio" name="wallet-choice">
                                 <strong>Paytm Wallet</strong>
                             </div>
-                            <span style="color:#cbd5e1;">Linked (Auto-debit)</span>
+                            <span style="color:#d7be8e;">Linked (Auto-debit)</span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Live Status & Payment Button -->
-                <div id="payment-processing-banner" style="display:none; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:0.8rem; margin:1rem 0; text-align:center; font-size:0.85rem; color:#34d399;">
+                <div id="payment-processing-banner" style="display:none; background:rgba(143, 66, 18, 0.12); border:1px solid rgba(143, 66, 18, 0.3); border-radius:12px; padding:0.8rem; margin:1rem 0; text-align:center; font-size:0.85rem; color:#e5cfa4;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>
                     <span id="payment-processing-text">Connecting to secure banking gateway...</span>
                 </div>
 
                 <div style="margin-top:1.2rem;">
-                    <button type="button" id="execute-pay-btn" onclick="processPaymentTransaction()" class="btn-primary" style="width:100%; padding:0.9rem; border-radius:12px; font-weight:700; font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 25px rgba(249,115,22,0.4);">
+                    <button type="button" id="execute-pay-btn" onclick="processPaymentTransaction()" class="btn-primary" style="width:100%; padding:0.9rem; border-radius:12px; font-weight:700; font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 25px rgba(168, 78, 22, 0.4);">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span id="pay-now-btn-text">Pay ₹${netTotal.toLocaleString()} Securely</span>
                     </button>
-                    <div style="display:flex; justify-content:center; gap:16px; margin-top:8px; font-size:0.75rem; color:#64748b;">
+                    <div style="display:flex; justify-content:center; gap:16px; margin-top:8px; font-size:0.75rem; color:#a88e66;">
                         <span><i class="fa-solid fa-rotate-left"></i> 100% Refundable</span>
                         <span><i class="fa-solid fa-receipt"></i> Instant GST Invoice</span>
                     </div>
@@ -4305,7 +4360,7 @@ function renderPaymentGatewayModalContent() {
     `;
 }
 
-window.processPaymentTransaction = async function() {
+window.processPaymentTransaction = async function () {
     if (!_currentCheckoutItem) return;
     const item = _currentCheckoutItem;
 
@@ -4339,14 +4394,14 @@ window.processPaymentTransaction = async function() {
     await new Promise(r => setTimeout(r, 1100));
 
     // Step 3: Approved
-    if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Payment Approved! Issuing digital boarding pass & PNR...';
+    if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#d7be8e;"></i> Payment Approved! Issuing digital boarding pass & PNR...';
     await new Promise(r => setTimeout(r, 800));
 
     // Backend save
     const token = localStorage.getItem('token');
     const typePrefix = item.type === 'flight' ? 'FLT' : item.type === 'hotel' ? 'HTL' : item.type === 'cab' ? 'CAB' : 'BUS';
-    const txnId = `TXN-TN-${Date.now().toString().slice(-8)}${Math.floor(1000 + Math.random()*9000)}`;
-    const fallbackRef = `TN-${typePrefix}-${Math.floor(100000 + Math.random()*900000)}`;
+    const txnId = `TXN-TN-${Date.now().toString().slice(-8)}${Math.floor(1000 + Math.random() * 9000)}`;
+    const fallbackRef = `TN-${typePrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
 
     let confirmedRecord = {
         booking_ref: fallbackRef,
@@ -4390,7 +4445,7 @@ window.processPaymentTransaction = async function() {
             const data = await res.json();
             if (data.booking_ref) confirmedRecord = data;
         }
-    } catch(e) {
+    } catch (e) {
         console.warn('Backend booking save error, local fallback active:', e);
     }
 
@@ -4414,7 +4469,7 @@ window.processPaymentTransaction = async function() {
             status: 'Confirmed'
         });
         localStorage.setItem('myBookings', JSON.stringify(local));
-    } catch(e) {}
+    } catch (e) { }
 
     // Dispatch REAL action notification
     dispatchRealNotification({
@@ -4438,7 +4493,7 @@ window.processPaymentTransaction = async function() {
 // ========================================================
 // 6. OFFICIAL DIGITAL BOARDING PASS & E-TICKET VOUCHER MODAL
 // ========================================================
-window.showDigitalVoucher = function(b) {
+window.showDigitalVoucher = function (b) {
     if (!b) return;
     let ticketModal = document.getElementById('ticket-voucher-modal');
     if (!ticketModal) {
@@ -4450,33 +4505,33 @@ window.showDigitalVoucher = function(b) {
     }
     const typeEmoji = b.type === 'hotel' ? '🏨' : b.type === 'cab' ? '🚕' : b.type === 'flight' ? '✈️' : '🚌';
     const typeLabel = b.type ? b.type.toUpperCase() : 'BOOKING';
-    const pnr = b.booking_ref || b.ref || ('TN-' + Math.floor(100000 + Math.random()*900000));
+    const pnr = b.booking_ref || b.ref || ('TN-' + Math.floor(100000 + Math.random() * 900000));
     const txn = b.txn_id || ('TXN-TN-' + Date.now().toString().slice(-8));
     const priceFormatted = Number(b.price || 0).toLocaleString();
 
     ticketModal.innerHTML = `
     <div class="payment-gateway-dialog" style="max-width: 520px; text-align: center; padding: 2rem;">
-        <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'" style="position: absolute; right: 18px; top: 18px; background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer;">
+        <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'" style="position: absolute; right: 18px; top: 18px; background: none; border: none; color: #c4aa82; font-size: 1.4rem; cursor: pointer;">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); border: 2px solid #10b981; color: #10b981; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 0.8rem; animation: bounce 0.6s ease;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(143, 66, 18, 0.2); border: 2px solid #d7be8e; color: #d7be8e; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 0.8rem; animation: bounce 0.6s ease;">
             <i class="fa-solid fa-check"></i>
         </div>
-        <h3 style="margin: 0; font-size: 1.4rem; color: #fff;">Official Digital E-Ticket</h3>
-        <p style="margin: 4px 0 1.2rem 0; color: #34d399; font-size: 0.88rem; font-weight: 600;">
+        <h3 style="margin: 0; font-size: 1.4rem; color: #f3e7ce;">Official Digital E-Ticket</h3>
+        <p style="margin: 4px 0 1.2rem 0; color: #e5cfa4; font-size: 0.88rem; font-weight: 600;">
             <i class="fa-solid fa-shield-halved"></i> Confirmed & Verified by TripoNext
         </p>
 
         <!-- Digital Boarding Pass Ticket -->
-        <div id="printable-e-ticket" style="background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 18px; padding: 1.4rem; text-align: left; margin-bottom: 1.2rem; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 0.75rem; margin-bottom: 0.9rem;">
+        <div id="printable-e-ticket" style="background: rgba(38, 25, 18, 0.95); border: 1px solid rgba(243, 231, 206, 0.15); border-radius: 18px; padding: 1.4rem; text-align: left; margin-bottom: 1.2rem; box-shadow: inset 0 0 20px rgba(38, 25, 18, 0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(243, 231, 206, 0.2); padding-bottom: 0.75rem; margin-bottom: 0.9rem;">
                 <div>
                     <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 800;">TRIPONEXT VERIFIED TICKET</span>
-                    <div style="font-size: 0.82rem; color: #cbd5e1; font-weight: 700;">${typeLabel} RESERVATION</div>
+                    <div style="font-size: 0.82rem; color: #d7be8e; font-weight: 700;">${typeLabel} RESERVATION</div>
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-size: 0.7rem; color: #94a3b8;">BOOKING PNR</div>
+                    <div style="font-size: 0.7rem; color: #c4aa82;">BOOKING PNR</div>
                     <span class="pnr-copy-chip" onclick="navigator.clipboard.writeText('${pnr}'); showAppToast('PNR Copied: ${pnr}', 'info');">
                         ${pnr} <i class="fa-regular fa-copy" style="font-size: 0.7rem;"></i>
                     </span>
@@ -4484,47 +4539,47 @@ window.showDigitalVoucher = function(b) {
             </div>
 
             <div style="margin-bottom: 0.9rem;">
-                <div style="font-size: 1.15rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <div style="font-size: 1.15rem; font-weight: 700; color: #f3e7ce; display: flex; align-items: center; gap: 8px;">
                     <span>${typeEmoji}</span> <span>${b.title || b.item_name}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 3px;">
+                <div style="font-size: 0.85rem; color: #c4aa82; margin-top: 3px;">
                     ${b.subtitle || b.details || 'Confirmed Reservation'}
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 0.8rem; border-radius: 12px; margin-bottom: 0.9rem; font-size: 0.82rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.06); padding: 0.8rem; border-radius: 12px; margin-bottom: 0.9rem; font-size: 0.82rem;">
                 <div>
-                    <span style="color: #94a3b8; display: block; font-size: 0.72rem;">PASSENGER / GUEST</span>
-                    <strong style="color: #fff;">${b.guest_name || 'Traveler'}</strong>
+                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">PASSENGER / GUEST</span>
+                    <strong style="color: #f3e7ce;">${b.guest_name || 'Traveler'}</strong>
                 </div>
                 <div>
-                    <span style="color: #94a3b8; display: block; font-size: 0.72rem;">TRAVEL DATE</span>
-                    <strong style="color: #fff;">${b.travel_date || b.date || 'Today / Upcoming'}</strong>
+                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">TRAVEL DATE</span>
+                    <strong style="color: #f3e7ce;">${b.travel_date || b.date || 'Today / Upcoming'}</strong>
                 </div>
                 <div>
-                    <span style="color: #94a3b8; display: block; font-size: 0.72rem;">AMOUNT PAID</span>
-                    <strong style="color: #34d399; font-size: 0.95rem;">₹${priceFormatted}</strong>
+                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">AMOUNT PAID</span>
+                    <strong style="color: #e5cfa4; font-size: 0.95rem;">₹${priceFormatted}</strong>
                 </div>
                 <div>
-                    <span style="color: #94a3b8; display: block; font-size: 0.72rem;">PAYMENT METHOD</span>
-                    <strong style="color: #60a5fa;">${b.payment_method || 'UPI / Instant Pay'}</strong>
+                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">PAYMENT METHOD</span>
+                    <strong style="color: #d7be8e;">${b.payment_method || 'UPI / Instant Pay'}</strong>
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px dashed rgba(255,255,255,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px dashed rgba(243, 231, 206, 0.2);">
                 <div>
-                    <span style="font-size: 0.7rem; color: #64748b; display: block;">TRANSACTION REF</span>
-                    <span style="font-family: monospace; font-size: 0.75rem; color: #cbd5e1;">${txn}</span>
+                    <span style="font-size: 0.7rem; color: #a88e66; display: block;">TRANSACTION REF</span>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: #d7be8e;">${txn}</span>
                 </div>
                 <!-- Simulated QR barcode representation -->
-                <div style="text-align: right; background: #fff; padding: 4px; border-radius: 6px; display: inline-block;">
+                <div style="text-align: right; background: #f3e7ce; padding: 4px; border-radius: 6px; display: inline-block;">
                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=55x55&data=TRIPONEXT_${encodeURIComponent(pnr)}" alt="QR" style="width: 48px; height: 48px; display: block;">
                 </div>
             </div>
         </div>
 
         <div style="display: flex; gap: 8px;">
-            <button onclick="window.print()" class="btn-small" style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 0.6rem 1rem; border-radius: 10px; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <button onclick="window.print()" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; border: 1px solid rgba(243, 231, 206, 0.2); padding: 0.6rem 1rem; border-radius: 10px; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;">
                 <i class="fa-solid fa-print"></i> Print / Save PDF
             </button>
             <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'; if(typeof closeBookingsHub === 'function') closeBookingsHub(); if(document.getElementById('active-bookings-section')) document.getElementById('active-bookings-section').scrollIntoView({behavior:'smooth'});" class="btn-small btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 10px; cursor: pointer; flex: 1.2;">
@@ -4537,7 +4592,7 @@ window.showDigitalVoucher = function(b) {
     ticketModal.style.display = 'flex';
 };
 
-window.showDigitalVoucherById = function(ref) {
+window.showDigitalVoucherById = function (ref) {
     const local = JSON.parse(localStorage.getItem('myBookings') || '[]');
     const match = local.find(b => b.booking_ref === ref);
     if (match) {
@@ -4554,21 +4609,21 @@ window.showDigitalVoucherById = function(ref) {
     }
 };
 
-window.cancelBookingAction = async function(id, ref, title, price) {
+window.cancelBookingAction = async function (id, ref, title, price) {
     if (!confirm(`Are you sure you want to cancel booking for "${title}" (PNR: ${ref})?\n\n100% refund of ₹${Number(price).toLocaleString()} will be credited back to your original payment method.`)) {
         return;
     }
 
     try {
         await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
-    } catch(e) {}
+    } catch (e) { }
 
     // Update local storage
     try {
         const local = JSON.parse(localStorage.getItem('myBookings') || '[]');
         const updated = local.filter(b => b.booking_ref !== ref && b.id != id);
         localStorage.setItem('myBookings', JSON.stringify(updated));
-    } catch(e) {}
+    } catch (e) { }
 
     // Dispatch real notification
     dispatchRealNotification({
@@ -4586,7 +4641,7 @@ window.cancelBookingAction = async function(id, ref, title, price) {
 // ========================================================
 // 7. DEDICATED ACTIVE BOOKINGS & TICKETS RENDERER
 // ========================================================
-window.renderActiveBookings = async function(targetContainerId) {
+window.renderActiveBookings = async function (targetContainerId) {
     const mainList = targetContainerId ? document.getElementById(targetContainerId) : document.getElementById('active-bookings-list');
     const myTripsContainer = document.getElementById('bookings-container');
     const countBadge = document.getElementById('bookings-count-badge');
@@ -4598,7 +4653,7 @@ window.renderActiveBookings = async function(targetContainerId) {
             headers: token ? { 'Authorization': `Bearer ${token}` } : {}
         });
         if (res.ok) serverBookings = await res.json();
-    } catch(e) {}
+    } catch (e) { }
 
     const localBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
     const combined = [...(Array.isArray(serverBookings) ? serverBookings : [])];
@@ -4621,15 +4676,15 @@ window.renderActiveBookings = async function(targetContainerId) {
                 return;
             }
             container.innerHTML = `
-            <div style="text-align: center; padding: 2.5rem 1.5rem; background: rgba(15,23,42,0.4); border: 2px dashed rgba(255,255,255,0.1); border-radius: 16px; grid-column: 1 / -1;">
-                <div style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #64748b;"><i class="fa-solid fa-ticket"></i></div>
-                <h4 style="margin: 0; color: #fff; font-size: 1.1rem;">No Active Bookings Yet</h4>
-                <p style="margin: 4px 0 1.2rem 0; color: #94a3b8; font-size: 0.85rem;">Book verified hotel suites, flight passes, cabs or buses with instant PNR tickets!</p>
+            <div style="text-align: center; padding: 2.5rem 1.5rem; background: rgba(38, 25, 18, 0.4); border: 2px dashed rgba(243, 231, 206, 0.1); border-radius: 16px; grid-column: 1 / -1;">
+                <div style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #a88e66;"><i class="fa-solid fa-ticket"></i></div>
+                <h4 style="margin: 0; color: #f3e7ce; font-size: 1.1rem;">No Active Bookings Yet</h4>
+                <p style="margin: 4px 0 1.2rem 0; color: #c4aa82; font-size: 0.85rem;">Book verified hotel suites, flight passes, cabs or buses with instant PNR tickets!</p>
                 <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
                     <button onclick="openBookingsHub('hotels')" class="btn-small btn-primary" style="padding: 0.5rem 1rem; border-radius: 8px;"><i class="fa-solid fa-hotel"></i> Book Hotel</button>
-                    <button onclick="openBookingsHub('flights')" class="btn-small" style="background:#0284c7; color:white; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-plane"></i> Book Flight</button>
-                    <button onclick="openBookingsHub('cabs')" class="btn-small" style="background:#059669; color:white; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-taxi"></i> Book Cab</button>
-                    <button onclick="openBookingsHub('buses')" class="btn-small" style="background:#d97706; color:white; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-bus"></i> Book Bus</button>
+                    <button onclick="openBookingsHub('flights')" class="btn-small" style="background:#a84e16; color:#f3e7ce; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-plane"></i> Book Flight</button>
+                    <button onclick="openBookingsHub('cabs')" class="btn-small" style="background:#a84e16; color:#f3e7ce; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-taxi"></i> Book Cab</button>
+                    <button onclick="openBookingsHub('buses')" class="btn-small" style="background:#a84e16; color:#f3e7ce; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-bus"></i> Book Bus</button>
                 </div>
             </div>
             `;
@@ -4644,7 +4699,7 @@ window.renderActiveBookings = async function(targetContainerId) {
         let html = '';
         activeBookings.forEach(b => {
             const icon = b.type === 'flight' ? 'fa-plane-departure' : b.type === 'hotel' ? 'fa-hotel' : b.type === 'cab' ? 'fa-taxi' : 'fa-bus';
-            const typeColor = b.type === 'flight' ? '#38bdf8' : b.type === 'hotel' ? '#fbbf24' : b.type === 'cab' ? '#34d399' : '#fb923c';
+            const typeColor = b.type === 'flight' ? '#d7be8e' : b.type === 'hotel' ? '#d7be8e' : b.type === 'cab' ? '#e5cfa4' : '#cc6a24';
             const typeEmoji = b.type === 'flight' ? '✈️' : b.type === 'hotel' ? '🏨' : b.type === 'cab' ? '🚕' : '🚌';
             const priceFormatted = Number(b.price || 0).toLocaleString();
 
@@ -4660,28 +4715,28 @@ window.renderActiveBookings = async function(targetContainerId) {
                 </div>
 
                 <div>
-                    <h3 style="margin: 0; color: #fff; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
+                    <h3 style="margin: 0; color: #f3e7ce; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
                         ${typeEmoji} ${b.title || b.item_name}
                     </h3>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 3px;">
+                    <div style="font-size: 0.8rem; color: #c4aa82; margin-top: 3px;">
                         ${b.subtitle || b.details || 'Confirmed Booking'}
                     </div>
                 </div>
 
                 <div class="ticket-tear-line"></div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #cbd5e1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #d7be8e;">
                     <div>
                         <i class="fa-regular fa-calendar" style="color: var(--primary); margin-right: 4px;"></i> 
                         ${b.travel_date || b.date || 'Upcoming'}
                     </div>
-                    <div style="color: #34d399; font-weight: 700; font-size: 1rem;">
+                    <div style="color: #e5cfa4; font-weight: 700; font-size: 1rem;">
                         ₹${priceFormatted}
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #64748b;">
-                    <span><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Paid via ${b.payment_method || 'UPI'}</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #a88e66;">
+                    <span><i class="fa-solid fa-circle-check" style="color: #d7be8e;"></i> Paid via ${b.payment_method || 'UPI'}</span>
                     <span>${b.seat_or_room || 'Confirmed'}</span>
                 </div>
 
@@ -4689,7 +4744,7 @@ window.renderActiveBookings = async function(targetContainerId) {
                     <button onclick="showDigitalVoucherById('${b.booking_ref}')" class="btn-small btn-primary" style="flex: 1; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 6px;">
                         <i class="fa-solid fa-qrcode"></i> View E-Ticket
                     </button>
-                    <button onclick="cancelBookingAction('${b.id}', '${b.booking_ref}', '${(b.title || b.item_name || 'Booking').replace(/'/g, "\\'")}', ${b.price})" class="btn-small" style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #f87171; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; cursor: pointer;">
+                    <button onclick="cancelBookingAction('${b.id}', '${b.booking_ref}', '${(b.title || b.item_name || 'Booking').replace(/'/g, "\\'")}', ${b.price})" class="btn-small" style="background: rgba(168, 78, 22, 0.12); border: 1px solid rgba(168, 78, 22, 0.25); color: #d97a30; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; cursor: pointer;">
                         Cancel
                     </button>
                 </div>
@@ -4706,17 +4761,17 @@ window.renderActiveBookings = async function(targetContainerId) {
 // ========================================================
 // 8. REAL DYNAMIC ACTION NOTIFICATION DISPATCHER
 // ========================================================
-window.dispatchRealNotification = function(notif) {
+window.dispatchRealNotification = function (notif) {
     if (!notif || !notif.title) return;
     const notifs = getStoredNotifications();
     const id = 'notif-' + Date.now();
     const iconMap = {
-        booking: { icon: 'fa-ticket', color: '#10b981', tag: 'Booking Confirmed' },
-        plan: { icon: 'fa-wand-magic-sparkles', color: '#8b5cf6', tag: 'Trip Planned' },
-        magic_plan: { icon: 'fa-compass', color: '#38bdf8', tag: 'AI Magic Itinerary' },
-        save_trip: { icon: 'fa-bookmark', color: '#f59e0b', tag: 'Saved Trip' },
-        surprise: { icon: 'fa-dice', color: '#ec4899', tag: 'Surprise Unlocked' },
-        cancel: { icon: 'fa-ban', color: '#ef4444', tag: 'Cancelled' }
+        booking: { icon: 'fa-ticket', color: '#e5cfa4', tag: 'Booking Confirmed' },
+        plan: { icon: 'fa-wand-magic-sparkles', color: '#8f4212', tag: 'Trip Planned' },
+        magic_plan: { icon: 'fa-compass', color: '#e5cfa4', tag: 'AI Magic Itinerary' },
+        save_trip: { icon: 'fa-bookmark', color: '#a84e16', tag: 'Saved Trip' },
+        surprise: { icon: 'fa-dice', color: '#e5cfa4', tag: 'Surprise Unlocked' },
+        cancel: { icon: 'fa-ban', color: '#a84e16', tag: 'Cancelled' }
     };
     const meta = iconMap[notif.type] || { icon: 'fa-bell', color: 'var(--primary)', tag: 'Update' };
     const newNotif = {
@@ -4758,7 +4813,7 @@ window.dispatchRealNotification = function(notif) {
             osc.start();
             osc.stop(ctx.currentTime + 0.4);
         }
-    } catch(e){}
+    } catch (e) { }
 
     // Active Toast
     if (typeof showAppToast === 'function') {
@@ -4773,9 +4828,9 @@ function triggerCrazyMode() {
     canvas.style.pointerEvents = 'none'; canvas.style.zIndex = '9998';
     canvas.style.overflow = 'hidden';
     document.body.appendChild(canvas);
-    
-    const colors = ['var(--primary)', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-    for(let i=0; i<80; i++) {
+
+    const colors = ['var(--primary)', '#d7be8e', '#cc6a24', '#b85418', '#a84e16'];
+    for (let i = 0; i < 80; i++) {
         const p = document.createElement('div');
         p.style.position = 'absolute';
         p.style.width = '12px'; p.style.height = '12px';
@@ -4785,11 +4840,11 @@ function triggerCrazyMode() {
         p.style.top = '-20px';
         p.style.opacity = Math.random() * 0.8 + 0.2;
         p.style.transform = `rotate(${Math.random() * 360}deg)`;
-        p.style.transition = 'top ' + (Math.random()*2 + 1.5) + 's cubic-bezier(0.25, 0.46, 0.45, 0.94), transform ' + (Math.random()*2 + 1.5) + 's linear';
+        p.style.transition = 'top ' + (Math.random() * 2 + 1.5) + 's cubic-bezier(0.25, 0.46, 0.45, 0.94), transform ' + (Math.random() * 2 + 1.5) + 's linear';
         canvas.appendChild(p);
-        
-        setTimeout(() => { 
-            p.style.top = '110vh'; 
+
+        setTimeout(() => {
+            p.style.top = '110vh';
             p.style.transform = `rotate(${Math.random() * 720}deg)`;
         }, 100);
     }
@@ -4813,10 +4868,10 @@ function parseVoiceCommand(transcript) {
     // --- Extract number of days ---
     // Patterns: "for 5 days", "5 days", "five days"
     const wordNums = {
-        'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,
-        'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12,'thirteen':13,
-        'fourteen':14,'fifteen':15,'sixteen':16,'seventeen':17,'eighteen':18,
-        'nineteen':19,'twenty':20,'thirty':30
+        'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7,
+        'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
+        'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18,
+        'nineteen': 19, 'twenty': 20, 'thirty': 30
     };
     let daysMatch = text.match(/for\s+(\d+|[a-z]+)\s+days?/);
     if (!daysMatch) daysMatch = text.match(/(\d+|[a-z]+)\s+days?/);
@@ -4856,7 +4911,7 @@ function parseVoiceCommand(transcript) {
     return { fromCity, toCity, numDays };
 }
 
-window.applyVoiceQuery = function(queryText) {
+window.applyVoiceQuery = function (queryText) {
     if (!queryText || !queryText.trim()) return;
     const { fromCity, toCity, numDays } = parseVoiceCommand(queryText);
     const destInput = document.getElementById('destination-input');
@@ -4883,7 +4938,7 @@ window.applyVoiceQuery = function(queryText) {
             if (!badge) {
                 badge = document.createElement('span');
                 badge.id = 'days-badge';
-                badge.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--primary);color:white;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:bold;pointer-events:none;';
+                badge.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--primary);color:#f3e7ce;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:bold;pointer-events:none;';
                 datesEl.parentElement.style.position = 'relative';
                 datesEl.parentElement.appendChild(badge);
             }
@@ -4902,14 +4957,14 @@ window.applyVoiceQuery = function(queryText) {
 
     if (toastMsg) {
         const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(30,41,59,0.95);color:white;padding:0.8rem 1.5rem;border-radius:20px;font-size:0.9rem;z-index:99999;border:1px solid var(--primary);backdrop-filter:blur(10px);box-shadow:0 8px 25px rgba(0,0,0,0.4);';
+        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(52, 35, 25, 0.95);color:#f3e7ce;padding:0.8rem 1.5rem;border-radius:20px;font-size:0.9rem;z-index:99999;border:1px solid var(--primary);backdrop-filter:blur(10px);box-shadow:0 8px 25px rgba(38, 25, 18, 0.4);';
         t.innerHTML = `<i class="fa-solid fa-microphone" style="color:var(--primary);margin-right:8px;"></i>${toastMsg}`;
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3500);
     }
 };
 
-window.openVoiceAssistantModal = function() {
+window.openVoiceAssistantModal = function () {
     let subModal = document.getElementById('sub-feature-modal');
     if (!subModal) {
         subModal = document.createElement('div');
@@ -4919,38 +4974,38 @@ window.openVoiceAssistantModal = function() {
     }
     subModal.innerHTML = `
     <div class="modal-content glassmorphism" style="max-width:520px; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.8rem;">
-            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(243, 231, 206, 0.08); padding-bottom:0.8rem;">
+            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
                 <i class="fa-solid fa-microphone-lines" style="color:var(--primary)"></i> Smart Trip Voice & Command Assistant
             </h3>
-            <button onclick="document.getElementById('sub-feature-modal').style.display='none'" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">
+            <button onclick="document.getElementById('sub-feature-modal').style.display='none'" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:1rem; line-height:1.45;">
+        <p style="color:#c4aa82; font-size:0.88rem; margin-bottom:1rem; line-height:1.45;">
             Choose a quick travel command below or type your custom itinerary prompt:
         </p>
         <div style="display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.2rem;">
-            <button onclick="applyVoiceQuery('Trip to Goa for 3 days')" style="text-align:left; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f8fafc; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('Trip to Goa for 3 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>🏖️ <strong>Goa Getaway:</strong> "Trip to Goa for 3 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
-            <button onclick="applyVoiceQuery('From Delhi to Manali for 5 days')" style="text-align:left; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f8fafc; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('From Delhi to Manali for 5 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>🏔️ <strong>Mountain Roadtrip:</strong> "From Delhi to Manali for 5 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
-            <button onclick="applyVoiceQuery('Trip to Paris for 4 days')" style="text-align:left; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f8fafc; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('Trip to Paris for 4 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>🗼 <strong>European City:</strong> "Trip to Paris for 4 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
-            <button onclick="applyVoiceQuery('Trip to Dubai for 3 days')" style="text-align:left; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f8fafc; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('Trip to Dubai for 3 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>✨ <strong>Desert & Skyline:</strong> "Trip to Dubai for 3 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
         </div>
         <div style="display:flex; gap:0.5rem;">
             <input type="text" id="voice-custom-query" placeholder="Type prompt (e.g. Plan trip to Ladakh for 6 days)..." class="glass-select" style="flex:1;" onkeypress="if(event.key==='Enter') applyVoiceQuery(this.value)">
-            <button onclick="applyVoiceQuery(document.getElementById('voice-custom-query').value)" class="btn" style="background:var(--primary); color:white; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;">
+            <button onclick="applyVoiceQuery(document.getElementById('voice-custom-query').value)" class="btn" style="background:var(--primary); color:#f3e7ce; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;">
                 Apply
             </button>
         </div>
@@ -5051,84 +5106,84 @@ function renderLinearRoutePDFHTML(plan) {
     ];
 
     return `
-        <div id="linear-route-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
+        <div id="linear-route-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #261912; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
             <style>
                 * { box-sizing: border-box !important; margin: 0; padding: 0; word-break: break-word; }
                 body { background: #ffffff !important; }
             </style>
 
             <!-- Linear Route Blueprint Cover Header -->
-            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #0d9488 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(15,23,42,0.15);">
+            <div style="background: linear-gradient(135deg, #261912 0%, #342319 40%, #8f4212 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(38, 25, 18, 0.15);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                     <div>
-                        <div style="display: inline-flex; align-items: center; gap: 5px; background: rgba(20,184,166,0.25); border: 1px solid rgba(45,212,191,0.5); padding: 3px 10px; border-radius: 16px; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #5eead4; margin-bottom: 6px;">
+                        <div style="display: inline-flex; align-items: center; gap: 5px; background: rgba(143, 66, 18, 0.25); border: 1px solid rgba(143, 66, 18, 0.5); padding: 3px 10px; border-radius: 16px; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #d7be8e; margin-bottom: 6px;">
                             🧭 TRIPONEXT LINEAR ROUTE & EXPEDITION BLUEPRINT
                         </div>
                         <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; color: #ffffff;">
                             ${destName.toUpperCase()} ROUTE BLUEPRINT
                         </div>
-                        <div style="font-size: 11px; color: #ccfbf1; margin-top: 4px; font-weight: 500;">
+                        <div style="font-size: 11px; color: #f3e7ce; margin-top: 4px; font-weight: 500;">
                             Corridor Route Plan &bull; ${numDays} Days &bull; Generated ${dateStr}
                         </div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 6px 14px; text-align: center;">
+                    <div style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; padding: 6px 14px; text-align: center;">
                         <div style="font-size: 18px;">🛣️</div>
                         <div style="font-size: 8px; font-weight: 800; color: #ffffff; margin-top: 2px; letter-spacing: 0.6px;">LINEAR PLAN</div>
                     </div>
                 </div>
 
                 <!-- 4-Stat Corridor Strip -->
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(38, 25, 18, 0.25); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);">
                     <div style="text-align: center;">
-                        <div style="font-size: 8px; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Expedition Mode</div>
+                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Expedition Mode</div>
                         <div style="font-size: 11px; font-weight: 800; color: #ffffff; margin-top: 2px;">${numDays} Days / ${destName}</div>
                     </div>
-                    <div style="text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">
-                        <div style="font-size: 8px; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Allocated Budget</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #facc15; margin-top: 2px;">${budgetVal}</div>
+                    <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
+                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Allocated Budget</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #d7be8e; margin-top: 2px;">${budgetVal}</div>
                     </div>
-                    <div style="text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">
-                        <div style="font-size: 8px; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Weather Advisory</div>
+                    <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
+                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Weather Advisory</div>
                         <div style="font-size: 11px; font-weight: 800; color: #ffffff; margin-top: 2px;">${weatherText.split('•')[0].trim()}</div>
                     </div>
-                    <div style="text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">
-                        <div style="font-size: 8px; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Transit Logistics</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #5eead4; margin-top: 2px;">${distanceText ? distanceText : 'Verified Route'}</div>
+                    <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
+                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Transit Logistics</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #d7be8e; margin-top: 2px;">${distanceText ? distanceText : 'Verified Route'}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Recommended Route & Transit Banner -->
-            <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-left: 4px solid #0d9488; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="background: #f7f0e2; border: 1px solid #e5cfa4; border-left: 4px solid #8f4212; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                    <div style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #0f766e; letter-spacing: 0.6px;">Primary Transit Corridor & Recommendation</div>
-                    <div style="font-size: 12px; font-weight: 800; color: #134e4a; margin-top: 2px;">${transportRec}</div>
+                    <div style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #8f4212; letter-spacing: 0.6px;">Primary Transit Corridor & Recommendation</div>
+                    <div style="font-size: 12px; font-weight: 800; color: #342319; margin-top: 2px;">${transportRec}</div>
                 </div>
-                <div style="font-size: 10px; color: #0f766e; font-weight: 700; background: #ccfbf1; padding: 4px 10px; border-radius: 20px;">
+                <div style="font-size: 10px; color: #8f4212; font-weight: 700; background: #f3e7ce; padding: 4px 10px; border-radius: 20px;">
                     Express Route Corridor
                 </div>
             </div>
 
             <!-- Linear Route Timeline (CORRIDOR MILESTONES) -->
             <div style="margin-bottom: 14px;">
-                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #261912; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                     🛣️ Linear Route Milestones & Waypoint Sequence
                 </div>
 
                 <!-- Waypoint 01: Departure -->
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #0f766e; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(15,118,110,0.3);">
+                <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
+                    <div style="background: #8f4212; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
                         01
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a;">Departure & Route Initiation</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 10px;">TRANSIT START</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Departure & Route Initiation</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #8f4212; padding: 2px 8px; border-radius: 10px;">TRANSIT START</span>
                         </div>
-                        <div style="font-size: 11px; color: #334155; margin-top: 3px;">
+                        <div style="font-size: 11px; color: #8f4212; margin-top: 3px;">
                             Embark along the prime transit corridor towards ${destName}. Ensure vehicle fluids and tire pressures are inspected or check in at the departure terminal 90 minutes ahead.
                         </div>
-                        <div style="font-size: 10px; color: #64748b; margin-top: 4px; display: flex; gap: 12px;">
+                        <div style="font-size: 10px; color: #624533; margin-top: 4px; display: flex; gap: 12px;">
                             <span>⏱️ Early Morning Start Recommended</span>
                             <span>⛽ Highway Rest Stops Available</span>
                         </div>
@@ -5136,39 +5191,39 @@ function renderLinearRoutePDFHTML(plan) {
                 </div>
 
                 <!-- Waypoint 02: Arrival & Base Setup -->
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #2563eb; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(37,99,235,0.3);">
+                <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
+                    <div style="background: #a84e16; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
                         02
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a;">Arrival at ${destName} & Base Camp Setup</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 10px;">CHECK-IN & HUB</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Arrival at ${destName} & Base Camp Setup</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #f3e7ce; color: #8f4212; padding: 2px 8px; border-radius: 10px;">CHECK-IN & HUB</span>
                         </div>
-                        <div style="font-size: 11px; color: #334155; margin-top: 3px;">
+                        <div style="font-size: 11px; color: #8f4212; margin-top: 3px;">
                             Check into accommodations, unpack essential gear, and calibrate local SIM/network connectivity. Confirm transport options for regional explorations.
                         </div>
-                        <div style="font-size: 10px; color: #64748b; margin-top: 4px;">
+                        <div style="font-size: 10px; color: #624533; margin-top: 4px;">
                             <span>📍 Central Location &bull; Check-in Window: 12:00 PM - 02:00 PM</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Waypoint 03: Primary Sightseeing Milestones -->
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #ea580c; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(234,88,12,0.3);">
+                <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
+                    <div style="background: #a84e16; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
                         03
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a;">Primary Attraction Corridors & Landmarks</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #ffedd5; color: #c2410c; padding: 2px 8px; border-radius: 10px;">HIGHLIGHTS</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Primary Attraction Corridors & Landmarks</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #a84e16; padding: 2px 8px; border-radius: 10px;">HIGHLIGHTS</span>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
                             ${attractions.slice(0, 4).map((att, idx) => `
-                                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px;">
-                                    <div style="font-size: 10px; font-weight: 800; color: #0f172a;">📍 ${att.name || 'Key Landmark'}</div>
-                                    <div style="font-size: 9px; color: #64748b; margin-top: 2px;">Waymark #${idx + 1} &bull; Sightseeing Corridor</div>
+                                <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 6px; padding: 6px 8px;">
+                                    <div style="font-size: 10px; font-weight: 800; color: #261912;">📍 ${att.name || 'Key Landmark'}</div>
+                                    <div style="font-size: 9px; color: #624533; margin-top: 2px;">Waymark #${idx + 1} &bull; Sightseeing Corridor</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -5176,20 +5231,20 @@ function renderLinearRoutePDFHTML(plan) {
                 </div>
 
                 <!-- Waypoint 04: Culinary Route & Dining -->
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #16a34a; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(22,163,74,0.3);">
+                <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
+                    <div style="background: #8f4212; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
                         04
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a;">Regional Gastronomy & Dining Waypoints</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 10px;">CULINARY STOPS</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Regional Gastronomy & Dining Waypoints</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #8f4212; padding: 2px 8px; border-radius: 10px;">CULINARY STOPS</span>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
                             ${restaurants.slice(0, 2).map((rst) => `
-                                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px;">
-                                    <div style="font-size: 10px; font-weight: 800; color: #0f172a;">🥘 ${rst.name || 'Local Specialty Restaurant'}</div>
-                                    <div style="font-size: 9px; color: #64748b; margin-top: 2px;">Authentic flavors & regional recipes</div>
+                                <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 6px; padding: 6px 8px;">
+                                    <div style="font-size: 10px; font-weight: 800; color: #261912;">🥘 ${rst.name || 'Local Specialty Restaurant'}</div>
+                                    <div style="font-size: 9px; color: #624533; margin-top: 2px;">Authentic flavors & regional recipes</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -5197,16 +5252,16 @@ function renderLinearRoutePDFHTML(plan) {
                 </div>
 
                 <!-- Waypoint 05: Journey Wrap-up & Return -->
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #7c3aed; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(124,58,237,0.3);">
+                <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
+                    <div style="background: #a84e16; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
                         05
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a;">Expedition Conclusion & Return Transit Leg</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #ede9fe; color: #6d28d9; padding: 2px 8px; border-radius: 10px;">RETURN LEG</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Expedition Conclusion & Return Transit Leg</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #f7f0e2; color: #a84e16; padding: 2px 8px; border-radius: 10px;">RETURN LEG</span>
                         </div>
-                        <div style="font-size: 11px; color: #334155; margin-top: 3px;">
+                        <div style="font-size: 11px; color: #8f4212; margin-top: 3px;">
                             Souvenir shopping in local craft bazaars, hotel checkout settlement, and embarkation on return journey back to home base.
                         </div>
                     </div>
@@ -5216,40 +5271,40 @@ function renderLinearRoutePDFHTML(plan) {
             <!-- Financial Allocation & Weather Summary 2-Column Row -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; page-break-inside: avoid !important;">
                 <!-- Financial Matrix -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #0f172a; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #261912; margin-bottom: 6px;">
                         📊 Budget Allocation Blueprint
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; text-align: center;">
-                            <div style="font-size: 9px; color: #64748b;">🏨 Lodging (40%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
+                        <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 9px; color: #624533;">🏨 Lodging (40%)</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
                         </div>
-                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; text-align: center;">
-                            <div style="font-size: 9px; color: #64748b;">🥘 Meals (25%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
+                        <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 9px; color: #624533;">🥘 Meals (25%)</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
                         </div>
-                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; text-align: center;">
-                            <div style="font-size: 9px; color: #64748b;">🎟️ Entry (20%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
+                        <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 9px; color: #624533;">🎟️ Entry (20%)</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
                         </div>
-                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; text-align: center;">
-                            <div style="font-size: 9px; color: #64748b;">🚕 Transit (15%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
+                        <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 9px; color: #624533;">🚕 Transit (15%)</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Live Weather Summary -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #0f172a; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #261912; margin-bottom: 6px;">
                         🌤️ Destination Climate & Attire Guide
                     </div>
-                    <div style="font-size: 11px; color: #334155; line-height: 1.45;">
+                    <div style="font-size: 11px; color: #8f4212; line-height: 1.45;">
                         <div><strong>Condition:</strong> ${weatherText}</div>
                         <div><strong>Feels Like:</strong> ${feelsLikeText} &bull; <strong>Humidity:</strong> ${humidityText}</div>
                         <div><strong>Wind:</strong> ${windText}</div>
-                        <div style="font-size: 9px; color: #0284c7; margin-top: 4px; font-weight: 600;">
+                        <div style="font-size: 9px; color: #a84e16; margin-top: 4px; font-weight: 600;">
                             Tip: Dress in breathable, climate-adaptive layers suitable for all-day navigation.
                         </div>
                     </div>
@@ -5259,37 +5314,37 @@ function renderLinearRoutePDFHTML(plan) {
             <!-- Packing Checklist & Roadside Tips Row -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; page-break-inside: avoid !important;">
                 <!-- Packing -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #15803d; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
                         🎒 Route Packing Checklist
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #334155; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
                         ${packing.map(item => `<li>✅ ${item}</li>`).join('')}
                     </ul>
                 </div>
 
                 <!-- Route Hacks -->
-                <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #0f766e; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #e5cfa4; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
                         💡 Corridor & Navigation Hacks
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #334155; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
                         ${insiderTips.map(tip => `<li>🔹 ${tip}</li>`).join('')}
                     </ul>
                 </div>
             </div>
 
             <!-- Emergency Helpline Banner -->
-            <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+            <div style="background: #f7f0e2; border: 1px solid #d97a30; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
                 <div>
-                    <strong style="color: #c2410c;">🚨 24/7 Universal Emergency & Highway SOS:</strong>
-                    <span style="color: #7c2d12; margin-left: 6px;">Police & Fire: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108 &bull; Highway: 1033</span>
+                    <strong style="color: #a84e16;">🚨 24/7 Universal Emergency & Highway SOS:</strong>
+                    <span style="color: #8f4212; margin-left: 6px;">Police & Fire: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108 &bull; Highway: 1033</span>
                 </div>
-                <div style="color: #ea580c; font-weight: 700;">TripoNext SOS Ready</div>
+                <div style="color: #a84e16; font-weight: 700;">TripoNext SOS Ready</div>
             </div>
 
             <!-- Official Footer -->
-            <div style="padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #94a3b8; font-weight: 600;">
+            <div style="padding-top: 8px; border-top: 1px solid #ede2cc; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #c4aa82; font-weight: 600;">
                 <div>TripoNext Linear Route Technologies &bull; www.triponext.com</div>
                 <div>Blueprint ID: RT-${Date.now().toString().slice(-6)} &bull; Official Traveler Route Blueprint</div>
             </div>
@@ -5303,8 +5358,8 @@ function renderExecutiveDossierHTML(plan) {
     const numDays = plan.days || 3;
     const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
     const weatherText = plan.weatherData ? `${plan.weatherData.temperature}°C • ${plan.weatherData.condition || 'Pleasant & Clear'}` : "24°C • Fair & Pleasant";
-    const timezoneText = (plan.weatherData && (plan.weatherData.timezone || plan.weatherData.tz)) 
-        ? (plan.weatherData.timezone || plan.weatherData.tz) 
+    const timezoneText = (plan.weatherData && (plan.weatherData.timezone || plan.weatherData.tz))
+        ? (plan.weatherData.timezone || plan.weatherData.tz)
         : "Local Time";
     const budgetVal = typeof plan.budget === 'number' ? `₹${plan.budget.toLocaleString('en-IN')}` : (plan.budget || '₹15,000');
 
@@ -5336,56 +5391,56 @@ function renderExecutiveDossierHTML(plan) {
 
     dailyPlan.forEach(d => {
         daysHTML += `
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 14px; overflow: hidden; page-break-inside: avoid !important; break-inside: avoid !important; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+            <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 10px; margin-bottom: 14px; overflow: hidden; page-break-inside: avoid !important; break-inside: avoid !important; box-shadow: 0 2px 6px rgba(38, 25, 18, 0.03);">
                 <!-- Day Banner -->
-                <div style="background: linear-gradient(90deg, #091a36 0%, #1e293b 100%); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: linear-gradient(90deg, #261912 0%, #342319 100%); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;">
                     <div style="font-weight: 800; font-size: 12px; color: #ffffff; letter-spacing: 0.5px;">
-                        <span style="background: #f97316; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-size: 10px; margin-right: 6px;">DAY ${d.day}</span>
+                        <span style="background: #cc6a24; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-size: 10px; margin-right: 6px;">DAY ${d.day}</span>
                         ${(d.theme || 'EXPLORATION & SIGHTSEEING').toUpperCase()}
                     </div>
-                    <div style="font-size: 10px; color: #94a3b8; font-weight: 600;">Verified Route</div>
+                    <div style="font-size: 10px; color: #c4aa82; font-weight: 600;">Verified Route</div>
                 </div>
 
                 <!-- Schedule Segments -->
                 <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
                     <!-- Morning -->
-                    <div style="display: flex; gap: 10px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;">
-                        <div style="background: #fef9c3; color: #854d0e; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
+                    <div style="display: flex; gap: 10px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px dashed #ede2cc;">
+                        <div style="background: #f3e7ce; color: #8f4212; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
                             🌅 ${d.morning?.time || 'Morning'}
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">${d.morning?.act || d.morning?.activity || 'Morning Sightseeing'}</div>
-                            <div style="font-size: 10px; color: #475569; display: flex; flex-wrap: wrap; gap: 8px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #261912; margin-bottom: 2px;">${d.morning?.act || d.morning?.activity || 'Morning Sightseeing'}</div>
+                            <div style="font-size: 10px; color: #483124; display: flex; flex-wrap: wrap; gap: 8px;">
                                 ${d.morning?.loc ? `<span>📍 ${d.morning.loc}</span>` : ''}
-                                ${d.morning?.tip ? `<span style="color: #0284c7;">💡 ${d.morning.tip}</span>` : ''}
+                                ${d.morning?.tip ? `<span style="color: #a84e16;">💡 ${d.morning.tip}</span>` : ''}
                             </div>
                         </div>
                     </div>
 
                     <!-- Afternoon -->
-                    <div style="display: flex; gap: 10px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;">
-                        <div style="background: #dbeafe; color: #1e40af; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
+                    <div style="display: flex; gap: 10px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px dashed #ede2cc;">
+                        <div style="background: #ede2cc; color: #a84e16; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
                             ☀️ ${d.afternoon?.time || 'Afternoon'}
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Cultural Discovery'}</div>
-                            <div style="font-size: 10px; color: #475569; display: flex; flex-wrap: wrap; gap: 8px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #261912; margin-bottom: 2px;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Cultural Discovery'}</div>
+                            <div style="font-size: 10px; color: #483124; display: flex; flex-wrap: wrap; gap: 8px;">
                                 ${d.afternoon?.loc ? `<span>📍 ${d.afternoon.loc}</span>` : ''}
-                                ${d.afternoon?.tip ? `<span style="color: #0284c7;">💡 ${d.afternoon.tip}</span>` : ''}
+                                ${d.afternoon?.tip ? `<span style="color: #a84e16;">💡 ${d.afternoon.tip}</span>` : ''}
                             </div>
                         </div>
                     </div>
 
                     <!-- Evening -->
                     <div style="display: flex; gap: 10px; align-items: flex-start;">
-                        <div style="background: #f3e8ff; color: #6b21a8; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
+                        <div style="background: #f7f0e2; color: #a84e16; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
                             🌙 ${d.evening?.time || 'Evening'}
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">${d.evening?.act || d.evening?.activity || 'Twilight Dinner & Sunset'}</div>
-                            <div style="font-size: 10px; color: #475569; display: flex; flex-wrap: wrap; gap: 8px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #261912; margin-bottom: 2px;">${d.evening?.act || d.evening?.activity || 'Twilight Dinner & Sunset'}</div>
+                            <div style="font-size: 10px; color: #483124; display: flex; flex-wrap: wrap; gap: 8px;">
                                 ${d.evening?.loc ? `<span>📍 ${d.evening.loc}</span>` : ''}
-                                ${d.evening?.tip ? `<span style="color: #0284c7;">💡 ${d.evening.tip}</span>` : ''}
+                                ${d.evening?.tip ? `<span style="color: #a84e16;">💡 ${d.evening.tip}</span>` : ''}
                             </div>
                         </div>
                     </div>
@@ -5408,81 +5463,81 @@ function renderExecutiveDossierHTML(plan) {
     ];
 
     return `
-        <div id="executive-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
+        <div id="executive-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #261912; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
             <style>
                 * { box-sizing: border-box !important; margin: 0; padding: 0; word-break: break-word; }
                 body { background: #ffffff !important; }
             </style>
 
             <!-- Luxury Cover Header -->
-            <div style="background: linear-gradient(135deg, #091a36 0%, #173878 50%, #1e40af 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(15,23,42,0.12);">
+            <div style="background: linear-gradient(135deg, #261912 0%, #8f4212 50%, #a84e16 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(38, 25, 18, 0.12);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                     <div>
-                        <div style="display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); padding: 3px 8px; border-radius: 16px; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #fed7aa; margin-bottom: 5px;">
+                        <div style="display: inline-block; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); padding: 3px 8px; border-radius: 16px; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #d97a30; margin-bottom: 5px;">
                             ✈️ TRIPONEXT OFFICIAL TRAVEL DOSSIER
                         </div>
                         <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; color: #ffffff;">
                             ${destName.toUpperCase()}
                         </div>
-                        <div style="font-size: 11px; color: #e0e7ff; margin-top: 3px; font-weight: 500;">
+                        <div style="font-size: 11px; color: #ede2cc; margin-top: 3px; font-weight: 500;">
                             ${plan.vibe ? `${plan.vibe} &bull; ` : ''}Created ${dateStr} &bull; Verified Master Plan
                         </div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 12px; text-align: center;">
+                    <div style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 6px 12px; text-align: center;">
                         <div style="font-size: 18px;">🛡️</div>
                         <div style="font-size: 9px; font-weight: 800; color: #ffffff; margin-top: 2px; letter-spacing: 0.5px;">VERIFIED</div>
                     </div>
                 </div>
 
                 <!-- 4-Stat Strip inside header -->
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(0,0,0,0.22); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(38, 25, 18, 0.22); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
                     <div style="text-align: center;">
-                        <div style="font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 600;">Duration</div>
+                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Duration</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${numDays} Days</div>
                     </div>
-                    <div style="text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">
-                        <div style="font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 600;">Est. Budget</div>
+                    <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
+                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Est. Budget</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${budgetVal}</div>
                     </div>
-                    <div style="text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">
-                        <div style="font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 600;">Weather</div>
+                    <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
+                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Weather</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${weatherText.split('•')[0].trim()}</div>
                     </div>
-                    <div style="text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">
-                        <div style="font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 600;">Timezone</div>
+                    <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
+                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Timezone</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${timezoneText.split('/')[1] || timezoneText}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Financial Allocation Breakdown -->
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; page-break-inside: avoid !important;">
-                <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #475569; margin-bottom: 6px;">
+            <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; page-break-inside: avoid !important;">
+                <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #483124; margin-bottom: 6px;">
                     📊 Estimated Financial & Budget Breakdown
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #3b82f6; border-radius: 6px; padding: 6px; text-align: center;">
-                        <div style="font-size: 9px; color: #64748b;">🏨 Stay / Hotel</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #a84e16; border-radius: 6px; padding: 6px; text-align: center;">
+                        <div style="font-size: 9px; color: #624533;">🏨 Stay / Hotel</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #10b981; border-radius: 6px; padding: 6px; text-align: center;">
-                        <div style="font-size: 9px; color: #64748b;">🥘 Dining</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #a84e16; border-radius: 6px; padding: 6px; text-align: center;">
+                        <div style="font-size: 9px; color: #624533;">🥘 Dining</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #f59e0b; border-radius: 6px; padding: 6px; text-align: center;">
-                        <div style="font-size: 9px; color: #64748b;">🎟️ Activities</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #cc6a24; border-radius: 6px; padding: 6px; text-align: center;">
+                        <div style="font-size: 9px; color: #624533;">🎟️ Activities</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #8b5cf6; border-radius: 6px; padding: 6px; text-align: center;">
-                        <div style="font-size: 9px; color: #64748b;">🚕 Transit</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #d7be8e; border-radius: 6px; padding: 6px; text-align: center;">
+                        <div style="font-size: 9px; color: #624533;">🚕 Transit</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Day-by-Day Master Schedule -->
             <div style="margin-bottom: 14px;">
-                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #261912; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                     📅 Day-by-Day Curated Schedule
                 </div>
                 ${daysHTML}
@@ -5491,37 +5546,37 @@ function renderExecutiveDossierHTML(plan) {
             <!-- Packing & Tips 2-Column Row -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; page-break-inside: avoid !important;">
                 <!-- Packing Checklist -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #15803d; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
                         🎒 Essential Packing Checklist
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #334155; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
                         ${packing.map(item => `<li>✅ ${item}</li>`).join('')}
                     </ul>
                 </div>
 
                 <!-- Local Insider Hacks -->
-                <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #0369a1; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #f3e7ce; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
                         💡 Local Insider Hacks
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #334155; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
                         ${tips.map(tip => `<li>🔹 ${tip}</li>`).join('')}
                     </ul>
                 </div>
             </div>
 
             <!-- Emergency Helpline Callout -->
-            <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+            <div style="background: #f7f0e2; border: 1px solid #d97a30; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
                 <div>
-                    <strong style="color: #c2410c;">🚨 24/7 Emergency & Tourist Helpline:</strong>
-                    <span style="color: #7c2d12; margin-left: 6px;">Universal: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108</span>
+                    <strong style="color: #a84e16;">🚨 24/7 Emergency & Tourist Helpline:</strong>
+                    <span style="color: #8f4212; margin-left: 6px;">Universal: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108</span>
                 </div>
-                <div style="color: #ea580c; font-weight: 700;">TripoNext SOS Ready</div>
+                <div style="color: #a84e16; font-weight: 700;">TripoNext SOS Ready</div>
             </div>
 
             <!-- Official Footer -->
-            <div style="padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #94a3b8; font-weight: 600;">
+            <div style="padding-top: 8px; border-top: 1px solid #ede2cc; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #c4aa82; font-weight: 600;">
                 <div>TripoNext Travel Technologies &bull; www.triponext.com</div>
                 <div>Doc ID: TN-${Date.now().toString().slice(-6)} &bull; Official Traveler Dossier</div>
             </div>
@@ -5530,7 +5585,7 @@ function renderExecutiveDossierHTML(plan) {
 }
 
 // 2. Master Luxury PDF Exporter — Perfectly Aligned, No Side Clipping, Agency-Grade
-window.exportItineraryPDF = async function(explicitSource) {
+window.exportItineraryPDF = async function (explicitSource) {
     const magicModal = document.getElementById('magic-itinerary-modal');
     const isMagicOpen = magicModal && (magicModal.style.display === 'flex' || magicModal.style.display === 'block');
     const mainResultEl = document.getElementById('ai-result');
@@ -5555,7 +5610,7 @@ window.exportItineraryPDF = async function(explicitSource) {
         let daysVal = 3;
         try {
             daysVal = window._selectedNumDays || parseInt((document.getElementById('calc-days') || {}).value) || 3;
-        } catch(e) {}
+        } catch (e) { }
 
         const budgetVal = (document.getElementById('budget-input') || {}).value || '15000';
         const currVal = (document.getElementById('currency-selector') || {}).value || 'INR';
@@ -5583,26 +5638,46 @@ window.exportItineraryPDF = async function(explicitSource) {
     }
     const origBtnHTML = dlBtn ? dlBtn.innerHTML : '';
     if (dlBtn) {
-        dlBtn.innerHTML = mode === 'main' 
-            ? '<i class="fa-solid fa-spinner fa-spin"></i> Generating Route Blueprint...' 
+        dlBtn.innerHTML = mode === 'main'
+            ? '<i class="fa-solid fa-spinner fa-spin"></i> Generating Route Blueprint...'
             : '<i class="fa-solid fa-spinner fa-spin"></i> Generating Dossier...';
         dlBtn.disabled = true;
     }
 
     let container = null;
 
+    async function ensureHtml2PdfLoaded() {
+        if (typeof html2pdf !== 'undefined') return true;
+        return new Promise((resolve) => {
+            const existing = document.querySelector('script[src*="html2pdf"]');
+            if (existing) {
+                setTimeout(() => resolve(typeof html2pdf !== 'undefined'), 1500);
+                return;
+            }
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            const timer = setTimeout(() => resolve(typeof html2pdf !== 'undefined'), 6000);
+            sc.onload = () => { clearTimeout(timer); resolve(typeof html2pdf !== 'undefined'); };
+            sc.onerror = () => { clearTimeout(timer); resolve(false); };
+            document.head.appendChild(sc);
+        });
+    }
+
     try {
+        const hasLib = await ensureHtml2PdfLoaded();
         const isLinear = (mode === 'main');
         const pdfContentHTML = isLinear ? renderLinearRoutePDFHTML(planToExport) : renderExecutiveDossierHTML(planToExport);
 
-        // Scratch isolated container with fixed width of 660px to strictly match A4 margins
+        // Off-screen left container (avoid z-index:-9999 which causes blank renders in Chromium/WebView)
         container = document.createElement('div');
         container.id = 'pdf-render-scratch-container';
-        container.style.cssText = 'position:fixed;top:0;left:0;width:660px;z-index:-9999;pointer-events:none;background:#ffffff;overflow:visible;';
+        container.style.cssText = 'position:fixed;top:0;left:-10000px;width:660px;z-index:99999;pointer-events:none;background:#ffffff;color:#261912;overflow:visible;opacity:1;';
         container.innerHTML = pdfContentHTML;
         document.body.appendChild(container);
 
-        if (typeof html2pdf === 'undefined') {
+        await new Promise(r => setTimeout(r, 120));
+
+        if (!hasLib || typeof html2pdf === 'undefined') {
             window.print();
             if (container && container.parentNode) container.parentNode.removeChild(container);
             return;
@@ -5612,33 +5687,59 @@ window.exportItineraryPDF = async function(explicitSource) {
             ? `${destName.replace(/[^a-zA-Z0-9]/g, '_')}_TripoNext_Route_Blueprint.pdf`
             : `${destName.replace(/[^a-zA-Z0-9]/g, '_')}_TripoNext_Executive_Dossier.pdf`;
 
-        // Perfectly proportioned A4 margins (10mm left, right, top, bottom)
         const opt = {
             margin: [10, 10, 10, 10],
             filename: cleanFilename,
-            image: { type: 'jpeg', quality: 0.98 },
+            image: { type: 'jpeg', quality: 0.96 },
             html2canvas: {
                 scale: 2,
                 useCORS: true,
-                allowTaint: true,
-                backgroundColor: '#ffffff',
+                allowTaint: false,
+                backgroundColor: '#f3e7ce',
                 windowWidth: 700,
                 scrollX: 0,
-                scrollY: 0,
-                x: 0,
-                y: 0
+                scrollY: 0
             },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
         };
 
-        await html2pdf().set(opt).from(container.firstElementChild).save();
+        const targetEl = container.firstElementChild || container;
+        const pdfBlob = await html2pdf().set(opt).from(targetEl).outputPdf('blob');
+
+        // Trigger reliable file download on Desktop, Mobile browsers & Capacitor WebView
+        if (navigator.share && window.isTripoNextAPK && window.isTripoNextAPK()) {
+            try {
+                const file = new File([pdfBlob], cleanFilename, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: cleanFilename });
+                } else {
+                    throw new Error('File share unsupported');
+                }
+            } catch (shareErr) {
+                const url = URL.createObjectURL(pdfBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = cleanFilename;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
+            }
+        } else {
+            const url = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = cleanFilename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
+        }
 
         // High-end success toast
         const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#091a36;border:1px solid #3b82f6;color:white;padding:1rem 1.6rem;border-radius:14px;font-size:0.9rem;z-index:99999;box-shadow:0 8px 30px rgba(0,0,0,0.6);font-weight:bold;display:flex;align-items:center;gap:10px;';
+        t.style.cssText = 'position:fixed;bottom:84px;right:16px;left:16px;max-width:420px;margin-left:auto;background:#1c120c;border:1px solid #a84e16;color:#f3e7ce;padding:1rem 1.4rem;border-radius:14px;font-size:0.9rem;z-index:999999;box-shadow:0 8px 30px rgba(38, 25, 18, 0.6);font-weight:bold;display:flex;align-items:center;gap:10px;';
         const docLabel = isLinear ? 'Linear Route & Expedition Blueprint downloaded' : 'Executive Travel Dossier downloaded';
-        t.innerHTML = `<i class="fa-solid fa-file-pdf" style="color: #60a5fa; font-size: 1.3rem;"></i> <div><div>${cleanFilename}</div><div style="font-size: 0.75rem; color: #94a3b8; font-weight: normal;">${docLabel}</div></div>`;
+        t.innerHTML = `<i class="fa-solid fa-file-pdf" style="color: #d7be8e; font-size: 1.3rem;"></i> <div><div>${cleanFilename}</div><div style="font-size: 0.75rem; color: #c4aa82; font-weight: normal;">${docLabel}</div></div>`;
         document.body.appendChild(t);
         setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 4500);
 
@@ -5657,7 +5758,7 @@ window.exportItineraryPDF = async function(explicitSource) {
 };
 
 // 3. Share on WhatsApp
-window.shareOnWhatsApp = function(dest, days) {
+window.shareOnWhatsApp = function (dest, days) {
     const text = `Hey! Check out my upcoming ${days}-day trip to ${dest} planned via TripoNext. Let's travel!`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
@@ -5666,7 +5767,7 @@ window.shareOnWhatsApp = function(dest, days) {
 // ========================================================
 // 8. NOTIFICATION CENTER SYSTEM
 // ========================================================
-window.toggleNotifications = function(e) {
+window.toggleNotifications = function (e) {
     if (e) e.stopPropagation();
     const dropdown = document.getElementById('notif-dropdown');
     if (dropdown) {
@@ -5688,9 +5789,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-1',
         icon: 'fa-plane-departure',
-        iconColor: '#38bdf8',
+        iconColor: '#e5cfa4',
         tag: 'Flight Drop',
-        badgeColor: '#38bdf8',
+        badgeColor: '#e5cfa4',
         title: 'Flight Price Drop: Delhi ➔ Goa ✈️',
         message: 'Non-stop IndiGo flight dropped to ₹3,999 for this weekend! Only 4 seats left at this price.',
         time: '10m ago',
@@ -5701,9 +5802,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-2',
         icon: 'fa-user-group',
-        iconColor: '#a855f7',
+        iconColor: '#a84e16',
         tag: 'Buddy Request',
-        badgeColor: '#a855f7',
+        badgeColor: '#a84e16',
         title: 'Rahul S. Joined Your Manali Trip 🎒',
         message: 'Rahul accepted your travel buddy request for the Manali Expedition! Coordinate in Find Buddies.',
         time: '35m ago',
@@ -5714,9 +5815,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-3',
         icon: 'fa-hotel',
-        iconColor: '#10b981',
+        iconColor: '#e5cfa4',
         tag: 'Stay Deal',
-        badgeColor: '#10b981',
+        badgeColor: '#e5cfa4',
         title: '15% Off Snow Valley Resort & Spa 🏨',
         message: 'Limited flash deal: Save ₹1,500 on luxury mountain suites with complimentary organic breakfast.',
         time: '2h ago',
@@ -5727,9 +5828,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-4',
         icon: 'fa-suitcase-rolling',
-        iconColor: '#f59e0b',
+        iconColor: '#a84e16',
         tag: 'Packing Tip',
-        badgeColor: '#f59e0b',
+        badgeColor: '#a84e16',
         title: 'Smart Packing Checklist Reminder 🧳',
         message: 'Traveling to high altitudes in 3 days? Ensure you have thermal windcheater & power banks checked.',
         time: '5h ago',
@@ -5740,9 +5841,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-5',
         icon: 'fa-sun',
-        iconColor: '#eab308',
+        iconColor: '#e5cfa4',
         tag: 'Live Weather',
-        badgeColor: '#eab308',
+        badgeColor: '#e5cfa4',
         title: 'Clear Skies & 21°C in Himachal ☀️',
         message: 'Ideal trekking weather expected across Manali and Solang Valley for the next 48 hours.',
         time: 'Yesterday',
@@ -5753,9 +5854,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-6',
         icon: 'fa-gift',
-        iconColor: '#ec4899',
+        iconColor: '#e5cfa4',
         tag: 'Bonus Credit',
-        badgeColor: '#ec4899',
+        badgeColor: '#e5cfa4',
         title: '₹250 Referral Credit Received 🎁',
         message: 'Your friend Priya joined with your code TRIP-7492. ₹250 travel credits added to your wallet!',
         time: '2d ago',
@@ -5769,17 +5870,17 @@ function getStoredNotifications() {
     try {
         const raw = localStorage.getItem('triponext_real_notifications');
         if (raw) return JSON.parse(raw);
-    } catch(e) {}
+    } catch (e) { }
     return REAL_DEFAULT_NOTIFICATIONS;
 }
 
 function saveStoredNotifications(notifs) {
     try {
         localStorage.setItem('triponext_real_notifications', JSON.stringify(notifs));
-    } catch(e) {}
+    } catch (e) { }
 }
 
-window.handleNotificationClick = function(id, actionType) {
+window.handleNotificationClick = function (id, actionType) {
     const notifs = getStoredNotifications();
     const item = notifs.find(n => n.id === id);
     if (item) {
@@ -5834,7 +5935,7 @@ window.handleNotificationClick = function(id, actionType) {
     }
 };
 
-window.loadNotifications = async function() {
+window.loadNotifications = async function () {
     const countBadge = document.getElementById('notif-count');
     const listEl = document.getElementById('notif-list');
     if (!listEl) return;
@@ -5868,13 +5969,13 @@ window.loadNotifications = async function() {
     `).join('');
 };
 
-window.markAllNotificationsRead = async function() {
+window.markAllNotificationsRead = async function () {
     const notifs = getStoredNotifications();
     notifs.forEach(n => n.is_read = true);
     saveStoredNotifications(notifs);
     try {
         await fetch('/api/notifications/read-all', { method: 'POST' });
-    } catch(e) {}
+    } catch (e) { }
     loadNotifications();
     if (window.showAppToast) showAppToast('All notifications marked as read! ✓', 'info');
 };
@@ -5882,7 +5983,7 @@ window.markAllNotificationsRead = async function() {
 // ========================================================
 // 9. OFFLINE MODE DETECTION & STATUS BANNER
 // ========================================================
-window.setupOfflineDetection = function() {
+window.setupOfflineDetection = function () {
     let banner = document.getElementById('offline-banner');
     if (!banner) {
         banner = document.createElement('div');
@@ -5898,7 +5999,7 @@ window.setupOfflineDetection = function() {
             banner.innerHTML = '<i class="fa-solid fa-wifi-slash"></i> <span>Offline Mode: Using cached itineraries & plans</span>';
         } else {
             if (banner.classList.contains('active')) {
-                banner.innerHTML = '<i class="fa-solid fa-check-circle" style="color:#10b981"></i> <span>Back Online! Changes synchronized.</span>';
+                banner.innerHTML = '<i class="fa-solid fa-check-circle" style="color:#d7be8e"></i> <span>Back Online! Changes synchronized.</span>';
                 setTimeout(() => { banner.classList.remove('active'); }, 3000);
             }
         }
@@ -5935,7 +6036,7 @@ const TRAVEL_PHRASES = [
     { text: "Thank you so much!", hi: "बहुत-बहुत धन्यवाद!", es: "¡Muchas gracias!", fr: "Merci beaucoup!", ja: "どうもありがとうございます！", de: "Vielen Dank!", it: "Grazie mille!" }
 ];
 
-window.injectFloatingToolbox = function() {
+window.injectFloatingToolbox = function () {
     const currentPath = window.location.pathname;
     const isHome = currentPath.endsWith('index.html') || currentPath === '/' || currentPath.endsWith('/') || currentPath.endsWith('/index');
     if (!isHome) {
@@ -5964,10 +6065,10 @@ window.injectFloatingToolbox = function() {
     modal.className = 'toolbox-modal';
     modal.innerHTML = `
         <div class="toolbox-header">
-            <h4 style="margin:0; color:#fff; display:flex; align-items:center; gap:8px;">
+            <h4 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-toolbox" style="color:var(--primary)"></i> Travel Toolbox
             </h4>
-            <button onclick="toggleToolbox()" style="background:none; border:none; color:#94a3b8; font-size:1.1rem; cursor:pointer;" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="toggleToolbox()" style="background:none; border:none; color:#c4aa82; font-size:1.1rem; cursor:pointer;" title="Close"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="toolbox-tabs">
             <button class="toolbox-tab-btn active" id="tb-tab-ai" onclick="switchToolboxTab('ai', this)"><i class="fa-solid fa-compass"></i> Assistant</button>
@@ -5984,7 +6085,7 @@ window.injectFloatingToolbox = function() {
     renderAiTab();
 };
 
-window.toggleToolbox = function() {
+window.toggleToolbox = function () {
     const m = document.getElementById('toolbox-modal');
     if (m) {
         m.classList.toggle('show');
@@ -6000,7 +6101,7 @@ window.toggleToolbox = function() {
     }
 };
 
-window.switchToolboxTab = function(tabName, btn) {
+window.switchToolboxTab = function (tabName, btn) {
     document.querySelectorAll('.toolbox-tab-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
 
@@ -6057,12 +6158,12 @@ function renderToolboxAiMessages() {
     list.scrollTop = list.scrollHeight;
 }
 
-window.clearToolboxAiChat = function() {
+window.clearToolboxAiChat = function () {
     _toolboxAiMessages = [];
     renderToolboxAiMessages();
 };
 
-window.handleToolboxAiSubmit = async function(e) {
+window.handleToolboxAiSubmit = async function (e) {
     if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById('tb-ai-input');
     if (!input) return;
@@ -6080,7 +6181,7 @@ window.handleToolboxAiSubmit = async function(e) {
     const thinkingEl = document.createElement('div');
     thinkingEl.className = 'tb-ai-msg bot';
     thinkingEl.id = 'tb-ai-thinking';
-    thinkingEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; color:#f97316;"></i> TripoNext AI is thinking...';
+    thinkingEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; color:#a84e16;"></i> TripoNext AI is thinking...';
     if (list) {
         list.appendChild(thinkingEl);
         list.scrollTop = list.scrollHeight;
@@ -6094,7 +6195,7 @@ window.handleToolboxAiSubmit = async function(e) {
             body: JSON.stringify({ message: text, currentTrip: dest })
         });
         const data = await res.json();
-        
+
         let replyHtml = "✨ I am ready to help you plan! Ask me about destinations, secret spots, or travel budgets.";
         if (data && data.reply) {
             let formatted = data.reply
@@ -6131,7 +6232,7 @@ function escapeToolboxHtml(text) {
 // Auto-hides bottom dock and floating buttons when modals open,
 // and ensures bottom dock is never displayed on other pages
 // ========================================================
-window.updateModalActiveState = function() {
+window.updateModalActiveState = function () {
     const isMobile = window.innerWidth <= 868 || document.body.classList.contains('phone-mode-active');
     const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/') || window.location.pathname.endsWith('/index');
     const nav = document.getElementById('mobile-bottom-nav');
@@ -6165,10 +6266,10 @@ function renderCurrencyTab() {
     if (!body) return;
     body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:0.8rem;">
-            <label style="font-size:0.8rem; color:#94a3b8; margin-bottom:-4px;">Convert Amount</label>
+            <label style="font-size:0.8rem; color:#c4aa82; margin-bottom:-4px;">Convert Amount</label>
             <div style="display:flex; gap:0.5rem;">
-                <input type="number" id="tb-amount" value="1000" min="1" oninput="runToolboxConversion()" style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; outline:none;">
-                <select id="tb-from" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:#fff; outline:none;">
+                <input type="number" id="tb-amount" value="1000" min="1" oninput="runToolboxConversion()" style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                <select id="tb-from" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                     <option value="INR">₹ INR</option>
                     <option value="USD">$ USD</option>
                     <option value="EUR">€ EUR</option>
@@ -6178,12 +6279,12 @@ function renderCurrencyTab() {
                     <option value="JPY">¥ JPY</option>
                 </select>
             </div>
-            <div style="text-align:center; color:#94a3b8; font-size:0.9rem;">
+            <div style="text-align:center; color:#c4aa82; font-size:0.9rem;">
                 <i class="fa-solid fa-arrow-down"></i>
             </div>
             <div style="display:flex; gap:0.5rem;">
-                <input type="text" id="tb-result" readonly style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#4ade80; font-weight:700; outline:none;">
-                <select id="tb-to" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:#fff; outline:none;">
+                <input type="text" id="tb-result" readonly style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.1); color:#e5cfa4; font-weight:700; outline:none;">
+                <select id="tb-to" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
                     <option value="USD">$ USD</option>
                     <option value="INR">₹ INR</option>
                     <option value="EUR">€ EUR</option>
@@ -6193,13 +6294,13 @@ function renderCurrencyTab() {
                     <option value="JPY">¥ JPY</option>
                 </select>
             </div>
-            <div id="tb-rate-hint" style="font-size:0.75rem; color:#94a3b8; text-align:center; margin-top:4px;">Live conversion calculator</div>
+            <div id="tb-rate-hint" style="font-size:0.75rem; color:#c4aa82; text-align:center; margin-top:4px;">Live conversion calculator</div>
         </div>
     `;
     runToolboxConversion();
 }
 
-window.runToolboxConversion = function() {
+window.runToolboxConversion = function () {
     const amt = parseFloat(document.getElementById('tb-amount')?.value) || 0;
     const from = document.getElementById('tb-from')?.value || 'INR';
     const to = document.getElementById('tb-to')?.value || 'USD';
@@ -6222,8 +6323,8 @@ function renderPhrasesTab() {
     body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <span style="font-size:0.8rem; color:#94a3b8;">Select Language:</span>
-                <select id="phrase-lang" onchange="renderPhraseList()" style="padding:0.3rem 0.6rem; border-radius:6px; background:#1e293b; border:1px solid rgba(255,255,255,0.2); color:#fff; font-size:0.8rem; outline:none;">
+                <span style="font-size:0.8rem; color:#c4aa82;">Select Language:</span>
+                <select id="phrase-lang" onchange="renderPhraseList()" style="padding:0.3rem 0.6rem; border-radius:6px; background:#342319; border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; font-size:0.8rem; outline:none;">
                     <option value="es">🇪🇸 Spanish</option>
                     <option value="fr">🇫🇷 French</option>
                     <option value="ja">🇯🇵 Japanese</option>
@@ -6238,7 +6339,7 @@ function renderPhrasesTab() {
     renderPhraseList();
 }
 
-window.renderPhraseList = function() {
+window.renderPhraseList = function () {
     const lang = document.getElementById('phrase-lang')?.value || 'es';
     const container = document.getElementById('phrase-cards-container');
     if (!container) return;
@@ -6246,12 +6347,12 @@ window.renderPhraseList = function() {
     container.innerHTML = TRAVEL_PHRASES.map(p => {
         const trans = p[lang] || p.es;
         return `
-            <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:0.6rem 0.8rem; display:flex; justify-content:space-between; align-items:center;">
+            <div style="background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:8px; padding:0.6rem 0.8rem; display:flex; justify-content:space-between; align-items:center;">
                 <div>
-                    <div style="font-size:0.75rem; color:#94a3b8;">${p.text}</div>
-                    <div style="font-size:0.88rem; font-weight:600; color:#fff; margin-top:2px;">${trans}</div>
+                    <div style="font-size:0.75rem; color:#c4aa82;">${p.text}</div>
+                    <div style="font-size:0.88rem; font-weight:600; color:#f3e7ce; margin-top:2px;">${trans}</div>
                 </div>
-                <button onclick="speakPhrase('${trans.replace(/'/g, "\\'")}', '${lang}')" style="background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.3); color:var(--primary); width:32px; height:32px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Listen Pronunciation">
+                <button onclick="speakPhrase('${trans.replace(/'/g, "\\'")}', '${lang}')" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); width:32px; height:32px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Listen Pronunciation">
                     <i class="fa-solid fa-volume-high"></i>
                 </button>
             </div>
@@ -6259,7 +6360,7 @@ window.renderPhraseList = function() {
     }).join('');
 };
 
-window.speakPhrase = function(text, lang) {
+window.speakPhrase = function (text, lang) {
     if (!('speechSynthesis' in window)) {
         alert('Voice synthesis not supported in this browser.');
         return;
@@ -6276,36 +6377,36 @@ function renderSOSTab() {
     if (!body) return;
     body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
-            <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:4px;">Direct emergency speed-dial services:</p>
-            <a href="tel:112" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#f87171; text-decoration:none;">
+            <p style="font-size:0.8rem; color:#d7be8e; margin-bottom:4px;">Direct emergency speed-dial services:</p>
+            <a href="tel:112" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#d97a30; text-decoration:none;">
                 <div>
                     <strong style="display:block; font-size:0.95rem;"><i class="fa-solid fa-shield-halved"></i> Universal Emergency / Police</strong>
-                    <span style="font-size:0.75rem; color:#fca5a5;">Dial 112 (India, EU, Global)</span>
+                    <span style="font-size:0.75rem; color:#e5cfa4;">Dial 112 (India, EU, Global)</span>
                 </div>
                 <i class="fa-solid fa-phone"></i>
             </a>
-            <a href="tel:102" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#60a5fa; text-decoration:none;">
+            <a href="tel:102" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#d7be8e; text-decoration:none;">
                 <div>
                     <strong style="display:block; font-size:0.95rem;"><i class="fa-solid fa-truck-medical"></i> Ambulance Service</strong>
-                    <span style="font-size:0.75rem; color:#93c5fd;">Dial 102 / 108</span>
+                    <span style="font-size:0.75rem; color:#e5cfa4;">Dial 102 / 108</span>
                 </div>
                 <i class="fa-solid fa-phone"></i>
             </a>
-            <a href="tel:1363" style="background:rgba(234,179,8,0.15); border:1px solid rgba(234,179,8,0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#facc15; text-decoration:none;">
+            <a href="tel:1363" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#e5cfa4; text-decoration:none;">
                 <div>
                     <strong style="display:block; font-size:0.95rem;"><i class="fa-solid fa-circle-info"></i> Tourist Helpline (24/7)</strong>
-                    <span style="font-size:0.75rem; color:#fde047;">Dial 1363 (Multi-lingual)</span>
+                    <span style="font-size:0.75rem; color:#e5cfa4;">Dial 1363 (Multi-lingual)</span>
                 </div>
                 <i class="fa-solid fa-phone"></i>
             </a>
-            <button onclick="shareEmergencyLocation()" style="margin-top:4px; background:linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color:white; border:none; padding:0.75rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <button onclick="shareEmergencyLocation()" style="margin-top:4px; background:linear-gradient(135deg, #b85418 0%, #8f4212 100%); color:#f3e7ce; border:none; padding:0.75rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                 <i class="fa-solid fa-location-crosshairs"></i> Share My Live GPS with Emergency Contact
             </button>
         </div>
     `;
 }
 
-window.shareEmergencyLocation = function() {
+window.shareEmergencyLocation = function () {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
             const lat = pos.coords.latitude;
@@ -6367,7 +6468,7 @@ const CLIENT_CURATED_TRIPS = {
 
 let _currentActivePlan = null;
 
-window.openMagicPlanner = function(destination, days, budget, currency = "INR") {
+window.openMagicPlanner = function (destination, days, budget, currency = "INR") {
     let initialDest = destination || document.getElementById('destination-input')?.value || "";
     let initialDays = days || window._selectedNumDays || 3;
     let initialBudget = budget || document.getElementById('budget-input')?.value || 15000;
@@ -6377,36 +6478,36 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
         modal = document.createElement('div');
         modal.id = 'magic-itinerary-modal';
         modal.className = 'modal-overlay';
-        modal.style.cssText = "position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 12px;";
+        modal.style.cssText = "position: fixed; inset: 0; background: rgba(38, 25, 18, 0.8); backdrop-filter: blur(10px); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 12px;";
         modal.innerHTML = `
-            <div class="modal-card" style="max-width: 760px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.8); overflow: hidden; padding: 0;">
+            <div class="modal-card" style="max-width: 760px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; background: rgba(38, 25, 18, 0.98); border: 1px solid rgba(243, 231, 206, 0.18); border-radius: 20px; box-shadow: 0 25px 60px rgba(38, 25, 18, 0.8); overflow: hidden; padding: 0;">
                 
                 <!-- Modal Top Header -->
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.4rem; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.4rem; background: rgba(243, 231, 206, 0.04); border-bottom: 1px solid rgba(243, 231, 206, 0.1);">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <div style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                        <div style="background: linear-gradient(135deg, #a84e16, #a84e16); width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #f3e7ce;">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                         </div>
                         <div>
-                            <h2 style="margin: 0; color: #fff; font-size: 1.25rem; font-family: 'Outfit', sans-serif;">TripoNext AI Day-by-Day Planner</h2>
-                            <span style="color: #94a3b8; font-size: 0.78rem;">Smart, authentic morning-to-night travel itineraries</span>
+                            <h2 style="margin: 0; color: #f3e7ce; font-size: 1.25rem; font-family: 'Outfit', sans-serif;">TripoNext AI Day-by-Day Planner</h2>
+                            <span style="color: #c4aa82; font-size: 0.78rem;">Smart, authentic morning-to-night travel itineraries</span>
                         </div>
                     </div>
-                    <button onclick="closeMagicPlanner()" style="background: none; border: none; color: #94a3b8; font-size: 1.3rem; cursor: pointer; padding: 4px 8px;"><i class="fa-solid fa-xmark"></i></button>
+                    <button onclick="closeMagicPlanner()" style="background: none; border: none; color: #c4aa82; font-size: 1.3rem; cursor: pointer; padding: 4px 8px;"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
                 <!-- Scrollable Body Content -->
                 <div id="magic-modal-scroll" style="flex: 1; overflow-y: auto; padding: 1.2rem 1.4rem;">
                     
                     <!-- Trip Config Input Form Bar -->
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem;">
-                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem;">
+                        <div class="magic-input-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
                             <div>
-                                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 4px; font-weight: 600;">Destination</label>
+                                <label style="font-size: 0.75rem; color: #c4aa82; display: block; margin-bottom: 4px; font-weight: 600;">Destination</label>
                                 <input type="text" id="magic-input-dest" placeholder="e.g. Goa, Manali, Paris, Jaipur" class="glass-select" style="width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.9rem;">
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 4px; font-weight: 600;">Days (1-7)</label>
+                                <label style="font-size: 0.75rem; color: #c4aa82; display: block; margin-bottom: 4px; font-weight: 600;">Days (1-7)</label>
                                 <select id="magic-input-days" class="glass-select" style="width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.9rem;">
                                     <option value="1">1 Day</option>
                                     <option value="2">2 Days</option>
@@ -6418,7 +6519,7 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
                                 </select>
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 4px; font-weight: 600;">Currency</label>
+                                <label style="font-size: 0.75rem; color: #c4aa82; display: block; margin-bottom: 4px; font-weight: 600;">Currency</label>
                                 <select id="magic-input-curr" class="glass-select" style="width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.9rem;">
                                     <option value="INR">₹ INR</option>
                                     <option value="USD">$ USD</option>
@@ -6430,15 +6531,15 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
 
                         <!-- Quick Popular Destination Chips -->
                         <div style="margin-bottom: 0.9rem;">
-                            <span style="font-size: 0.72rem; color: #64748b; margin-right: 6px; font-weight: 600;">Quick Pick:</span>
+                            <span style="font-size: 0.72rem; color: #a88e66; margin-right: 6px; font-weight: 600;">Quick Pick:</span>
                             <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
-                                <button type="button" onclick="selectMagicChip('Goa')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏖️ Goa</button>
-                                <button type="button" onclick="selectMagicChip('Manali')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">❄️ Manali</button>
-                                <button type="button" onclick="selectMagicChip('Jaipur')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏰 Jaipur</button>
-                                <button type="button" onclick="selectMagicChip('Paris')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🗼 Paris</button>
-                                <button type="button" onclick="selectMagicChip('Tokyo')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">⛩️ Tokyo</button>
-                                <button type="button" onclick="selectMagicChip('Bali')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🌴 Bali</button>
-                                <button type="button" onclick="selectMagicChip('Dubai')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏜️ Dubai</button>
+                                <button type="button" onclick="selectMagicChip('Goa')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏖️ Goa</button>
+                                <button type="button" onclick="selectMagicChip('Manali')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">❄️ Manali</button>
+                                <button type="button" onclick="selectMagicChip('Jaipur')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏰 Jaipur</button>
+                                <button type="button" onclick="selectMagicChip('Paris')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🗼 Paris</button>
+                                <button type="button" onclick="selectMagicChip('Tokyo')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">⛩️ Tokyo</button>
+                                <button type="button" onclick="selectMagicChip('Bali')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🌴 Bali</button>
+                                <button type="button" onclick="selectMagicChip('Dubai')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏜️ Dubai</button>
                             </div>
                         </div>
 
@@ -6450,7 +6551,7 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
 
                     <!-- Output Container -->
                     <div id="magic-plan-output">
-                        <div style="text-align: center; padding: 2.5rem 1rem; color: #94a3b8;">
+                        <div style="text-align: center; padding: 2.5rem 1rem; color: #c4aa82;">
                             <i class="fa-solid fa-compass fa-2x" style="color: var(--primary); margin-bottom: 0.75rem;"></i>
                             <p style="margin: 0; font-size: 0.95rem;">Enter your destination above and hit generate to see a realistic morning-to-night itinerary!</p>
                         </div>
@@ -6458,12 +6559,12 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
                 </div>
 
                 <!-- Modal Sticky Footer Actions -->
-                <div id="magic-modal-footer" style="display: none; padding: 1rem 1.4rem; background: rgba(0,0,0,0.5); border-top: 1px solid rgba(255,255,255,0.1); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
-                    <button type="button" onclick="exportItineraryPDF()" class="btn-small" style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Export PDF
+                <div id="magic-modal-footer" style="display: none; padding: 1rem 1.4rem; background: rgba(38, 25, 18, 0.5); border-top: 1px solid rgba(243, 231, 206, 0.1); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+                    <button type="button" onclick="exportItineraryPDF('magic')" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; border: 1px solid rgba(243, 231, 206, 0.2); border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-file-pdf" style="color: #b85418;"></i> Export PDF
                     </button>
                     <div style="display: flex; gap: 0.6rem;">
-                        <button type="button" onclick="closeMagicPlanner()" class="btn-small" style="background: transparent; border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer;">Close</button>
+                        <button type="button" onclick="closeMagicPlanner()" class="btn-small" style="background: transparent; border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer;">Close</button>
                         <button type="button" id="save-magic-trip-btn" class="btn-small btn-primary" style="border-radius: 8px; padding: 0.55rem 1.3rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
                             <i class="fa-solid fa-bookmark"></i> Save to My Trips
                         </button>
@@ -6480,7 +6581,7 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
     const destInput = document.getElementById('magic-input-dest');
     const daysSelect = document.getElementById('magic-input-days');
     const currSelect = document.getElementById('magic-input-curr');
-    
+
     if (destInput && initialDest) destInput.value = initialDest;
     if (daysSelect && initialDays) daysSelect.value = Math.min(Math.max(initialDays, 1), 7);
     if (currSelect && currency) currSelect.value = currency;
@@ -6491,18 +6592,18 @@ window.openMagicPlanner = function(destination, days, budget, currency = "INR") 
     }
 };
 
-window.closeMagicPlanner = function() {
+window.closeMagicPlanner = function () {
     const modal = document.getElementById('magic-itinerary-modal');
     if (modal) modal.style.display = 'none';
 };
 
-window.selectMagicChip = function(name) {
+window.selectMagicChip = function (name) {
     const input = document.getElementById('magic-input-dest');
     if (input) input.value = name;
     executeMagicPlannerGeneration();
 };
 
-window.executeMagicPlannerGeneration = async function() {
+window.executeMagicPlannerGeneration = async function () {
     const destInput = document.getElementById('magic-input-dest');
     const destination = (destInput && destInput.value.trim()) ? destInput.value.trim() : "Goa";
     const daysSelect = document.getElementById('magic-input-days');
@@ -6524,43 +6625,54 @@ window.executeMagicPlannerGeneration = async function() {
     output.innerHTML = `
         <div style="text-align: center; padding: 3rem 1rem;">
             <i class="fa-solid fa-compass fa-spin fa-3x" style="color: var(--primary);"></i>
-            <p style="color: #e2e8f0; margin-top: 1rem; font-weight: 500;">TripoNext AI is curating your ${numDays}-day journey in ${destination}...</p>
-            <p style="color: #94a3b8; font-size: 0.8rem;">Gathering genuine landmarks, authentic eateries & scenic viewpoints...</p>
+            <p style="color: #e5cfa4; margin-top: 1rem; font-weight: 500;">TripoNext AI is curating your ${numDays}-day journey in ${destination}...</p>
+            <p style="color: #c4aa82; font-size: 0.8rem;">Gathering genuine landmarks, authentic eateries & scenic viewpoints...</p>
         </div>
     `;
 
     let planData = null;
 
     try {
+        const ctl = new AbortController();
+        const tid = setTimeout(() => ctl.abort(), 8000);
         const res = await fetch('/api/ai-itinerary', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ destination, days: numDays, budget, currency })
+            body: JSON.stringify({ destination, days: numDays, budget, currency }),
+            signal: ctl.signal
         });
+        clearTimeout(tid);
         if (res.ok) {
             planData = await res.json();
         }
     } catch (e) {
-        console.warn('Backend unavailable, using client-side curated engine:', e);
+        console.warn('Backend unavailable or slow, using client-side curated engine:', e);
     }
 
-    // Client fallback if network failed or server offline
-    if (!planData || !planData.dailyPlan) {
+    // Client fallback if network failed, timed out, or server offline
+    if (!planData || !Array.isArray(planData.dailyPlan) || planData.dailyPlan.length === 0) {
         planData = generateClientCuratedPlan(destination, numDays, budget, currency);
     }
 
     _currentActivePlan = planData;
-    renderMagicPlanUI(planData);
+    try {
+        renderMagicPlanUI(planData);
+    } catch (renderErr) {
+        console.error('Error rendering magic plan UI:', renderErr);
+        output.innerHTML = `<div style="padding:1.5rem; color:#d97a30;">Could not display itinerary: ${renderErr.message}</div>`;
+    }
 
     // Dispatch real notification for AI Magic Plan
     if (typeof dispatchRealNotification === 'function') {
-        dispatchRealNotification({
-            type: 'magic_plan',
-            title: `✨ AI Itinerary Ready: ${destination}!`,
-            message: `TripoNext AI has crafted your ${numDays}-day personalized itinerary with curated activities and budget.`,
-            actionText: 'View AI Plan',
-            actionType: 'magic_plan'
-        });
+        try {
+            dispatchRealNotification({
+                type: 'magic_plan',
+                title: `✨ AI Itinerary Ready: ${destination}!`,
+                message: `TripoNext AI has crafted your ${numDays}-day personalized itinerary with curated activities and budget.`,
+                actionText: 'View AI Plan',
+                actionType: 'magic_plan'
+            });
+        } catch (e) { }
     }
 
     if (submitBtn) {
@@ -6594,68 +6706,68 @@ function renderMagicPlanUI(plan) {
     let html = `
         <div id="printable-itinerary">
             <!-- Vibe & Summary Header Card -->
-            <div style="background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1.2rem;">
+            <div style="background: rgba(168, 78, 22, 0.1); border: 1px solid rgba(168, 78, 22, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1.2rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
                     <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 700;">${plan.destination} Itinerary</span>
-                    <span style="background: var(--primary); color: white; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">${plan.vibe || 'Curated Tour'}</span>
+                    <span style="background: var(--primary); color: #f3e7ce; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">${plan.vibe || 'Curated Tour'}</span>
                 </div>
-                <p style="margin: 0; color: #f8fafc; font-size: 0.95rem; line-height: 1.45;">${plan.summary}</p>
+                <p style="margin: 0; color: #f3e7ce; font-size: 0.95rem; line-height: 1.45;">${plan.summary}</p>
             </div>
 
             <!-- Budget Breakdown Pills -->
             <div style="margin-bottom: 1.2rem;">
-                <div style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600; margin-bottom: 0.5rem;"><i class="fa-solid fa-wallet" style="color: #38bdf8; margin-right: 6px;"></i> Estimated Budget Allocation</div>
+                <div style="font-size: 0.85rem; color: #d7be8e; font-weight: 600; margin-bottom: 0.5rem;"><i class="fa-solid fa-wallet" style="color: #d7be8e; margin-right: 6px;"></i> Estimated Budget Allocation</div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem;">
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #94a3b8;">🏨 Stay / Hotel</div>
-                        <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${plan.budgetBreakdown?.stay || '40%'}</div>
+                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #c4aa82;">🏨 Stay / Hotel</div>
+                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.stay || '40%'}</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #94a3b8;">🥘 Food & Dining</div>
-                        <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${plan.budgetBreakdown?.food || '25%'}</div>
+                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #c4aa82;">🥘 Food & Dining</div>
+                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.food || '25%'}</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #94a3b8;">🎟️ Activities / Passes</div>
-                        <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${plan.budgetBreakdown?.activities || '20%'}</div>
+                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #c4aa82;">🎟️ Activities / Passes</div>
+                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.activities || '20%'}</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #94a3b8;">🚕 Local Transit</div>
-                        <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${plan.budgetBreakdown?.transport || '15%'}</div>
+                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #c4aa82;">🚕 Local Transit</div>
+                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.transport || '15%'}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Daily Schedule Cards -->
-            <div style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600; margin-bottom: 0.75rem;"><i class="fa-solid fa-calendar-days" style="color: #38bdf8; margin-right: 6px;"></i> Day-by-Day Detailed Schedule</div>
+            <div style="font-size: 0.85rem; color: #d7be8e; font-weight: 600; margin-bottom: 0.75rem;"><i class="fa-solid fa-calendar-days" style="color: #d7be8e; margin-right: 6px;"></i> Day-by-Day Detailed Schedule</div>
             <div style="display: flex; flex-direction: column; gap: 0.9rem;">
     `;
 
     (plan.dailyPlan || []).forEach(d => {
         html += `
-            <div style="background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem;">
-                <div style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.4rem; margin-bottom: 0.7rem; font-weight: 700; color: var(--primary); font-size: 0.95rem;">
+            <div style="background: rgba(38, 25, 18, 0.7); border: 1px solid rgba(243, 231, 206, 0.1); border-radius: 12px; padding: 1rem;">
+                <div style="border-bottom: 1px solid rgba(243, 231, 206, 0.08); padding-bottom: 0.4rem; margin-bottom: 0.7rem; font-weight: 700; color: var(--primary); font-size: 0.95rem;">
                     Day ${d.day}: ${d.theme}
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                     <div style="display: flex; gap: 8px; align-items: flex-start;">
-                        <span style="background: rgba(234,179,8,0.2); color: #facc15; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌅 Morning</span>
+                        <span style="background: rgba(229, 207, 164, 0.2); color: #e5cfa4; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌅 Morning</span>
                         <div>
-                            <strong style="color: #fff; font-size: 0.88rem;">${d.morning?.act || d.morning?.activity || 'Morning Discovery'}</strong>
-                            <div style="color: #94a3b8; font-size: 0.8rem; margin-top: 2px;">📍 ${d.morning?.loc || d.morning?.location || ''} • 💡 ${d.morning?.tip || ''}</div>
+                            <strong style="color: #f3e7ce; font-size: 0.88rem;">${d.morning?.act || d.morning?.activity || 'Morning Discovery'}</strong>
+                            <div style="color: #c4aa82; font-size: 0.8rem; margin-top: 2px;">📍 ${d.morning?.loc || d.morning?.location || ''} • 💡 ${d.morning?.tip || ''}</div>
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: flex-start;">
-                        <span style="background: rgba(59,130,246,0.2); color: #60a5fa; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">☀️ Afternoon</span>
+                        <span style="background: rgba(143, 66, 18, 0.2); color: #d7be8e; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">☀️ Afternoon</span>
                         <div>
-                            <strong style="color: #fff; font-size: 0.88rem;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Food & Culture'}</strong>
-                            <div style="color: #94a3b8; font-size: 0.8rem; margin-top: 2px;">📍 ${d.afternoon?.loc || d.afternoon?.location || ''} • 💡 ${d.afternoon?.tip || ''}</div>
+                            <strong style="color: #f3e7ce; font-size: 0.88rem;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Food & Culture'}</strong>
+                            <div style="color: #c4aa82; font-size: 0.8rem; margin-top: 2px;">📍 ${d.afternoon?.loc || d.afternoon?.location || ''} • 💡 ${d.afternoon?.tip || ''}</div>
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: flex-start;">
-                        <span style="background: rgba(168,85,247,0.2); color: #c084fc; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌙 Evening</span>
+                        <span style="background: rgba(229, 207, 164, 0.2); color: #e5cfa4; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌙 Evening</span>
                         <div>
-                            <strong style="color: #fff; font-size: 0.88rem;">${d.evening?.act || d.evening?.activity || 'Sunset & Night Dining'}</strong>
-                            <div style="color: #94a3b8; font-size: 0.8rem; margin-top: 2px;">📍 ${d.evening?.loc || d.evening?.location || ''} • 💡 ${d.evening?.tip || ''}</div>
+                            <strong style="color: #f3e7ce; font-size: 0.88rem;">${d.evening?.act || d.evening?.activity || 'Sunset & Night Dining'}</strong>
+                            <div style="color: #c4aa82; font-size: 0.8rem; margin-top: 2px;">📍 ${d.evening?.loc || d.evening?.location || ''} • 💡 ${d.evening?.tip || ''}</div>
                         </div>
                     </div>
                 </div>
@@ -6666,9 +6778,9 @@ function renderMagicPlanUI(plan) {
     if (plan.packingList && plan.packingList.length > 0) {
         html += `
             <div style="margin-top: 1rem;">
-                <div style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600; margin-bottom: 0.4rem;"><i class="fa-solid fa-suitcase" style="color: #4ade80; margin-right: 6px;"></i> Smart Packing Checklist</div>
+                <div style="font-size: 0.85rem; color: #d7be8e; font-weight: 600; margin-bottom: 0.4rem;"><i class="fa-solid fa-suitcase" style="color: #e5cfa4; margin-right: 6px;"></i> Smart Packing Checklist</div>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-                    ${plan.packingList.map(item => `<span style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 3px 8px; font-size: 0.78rem; color: #e2e8f0;"><i class="fa-solid fa-check" style="color: #4ade80; margin-right: 4px;"></i> ${item}</span>`).join('')}
+                    ${plan.packingList.map(item => `<span style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.08); border-radius: 6px; padding: 3px 8px; font-size: 0.78rem; color: #e5cfa4;"><i class="fa-solid fa-check" style="color: #e5cfa4; margin-right: 4px;"></i> ${item}</span>`).join('')}
                 </div>
             </div>
         `;
@@ -6676,9 +6788,9 @@ function renderMagicPlanUI(plan) {
 
     if (plan.insiderTips && plan.insiderTips.length > 0) {
         html += `
-            <div style="margin-top: 1rem; background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.2); border-radius: 10px; padding: 0.8rem;">
-                <div style="font-size: 0.82rem; color: #38bdf8; font-weight: 700; margin-bottom: 0.3rem;"><i class="fa-solid fa-lightbulb"></i> Local Insider Hacks</div>
-                <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #94a3b8; line-height: 1.4;">
+            <div style="margin-top: 1rem; background: rgba(143, 66, 18, 0.07); border: 1px solid rgba(143, 66, 18, 0.2); border-radius: 10px; padding: 0.8rem;">
+                <div style="font-size: 0.82rem; color: #d7be8e; font-weight: 700; margin-bottom: 0.3rem;"><i class="fa-solid fa-lightbulb"></i> Local Insider Hacks</div>
+                <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #c4aa82; line-height: 1.4;">
                     ${plan.insiderTips.map(t => `<li style="margin-bottom: 3px;">${t}</li>`).join('')}
                 </ul>
             </div>
@@ -6762,7 +6874,7 @@ function generateClientCuratedPlan(destination, numDays, budget, currency) {
 }
 
 // Magic Planner export PDF helper (delegates to unified master exporter)
-window.exportMagicPlanPDF = function() {
+window.exportMagicPlanPDF = function () {
     return window.exportItineraryPDF('magic');
 };
 
