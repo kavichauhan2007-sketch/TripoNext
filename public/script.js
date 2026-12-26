@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!badge) {
                         badge = document.createElement('span');
                         badge.id = 'days-badge';
-                        badge.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);color:#f3e7ce;padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:700;pointer-events:none;z-index:5;';
+                        badge.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);color:#242346;padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:700;pointer-events:none;z-index:5;';
                         const parent = el.closest('.input-group') || el.parentElement;
                         parent.style.position = 'relative';
                         parent.appendChild(badge);
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="notif-list" id="notif-list"></div>
                 </div>
             </div>
-            <button class="top-profile-btn" onclick="openGlobalSettings()" title="Profile & Settings" style="background:linear-gradient(135deg, rgba(168, 78, 22, 0.2), rgba(229, 207, 164, 0.2)); border:1px solid rgba(168, 78, 22, 0.4); color:#f3e7ce; border-radius:50%; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.15rem;">
+            <button class="top-profile-btn" onclick="openGlobalSettings()" title="Profile & Settings" style="background:linear-gradient(135deg, rgba(141, 185, 240, 0.2), rgba(229, 207, 164, 0.2)); border:1px solid rgba(141, 185, 240, 0.4); color:#242346; border-radius:50%; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.15rem;">
                 <i class="fa-solid fa-user"></i>
             </button>
         `;
@@ -199,10 +199,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.querySelector('.navbar');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
-            navbar.style.background = 'rgba(38, 25, 18, 0.95)';
-            navbar.style.boxShadow = '0 4px 20px rgba(28, 18, 12, 0.5)';
+            navbar.style.background = 'rgba(233, 232, 248, 0.95)';
+            navbar.style.boxShadow = '0 4px 20px rgba(36, 35, 70, 0.5)';
         } else {
-            navbar.style.background = 'rgba(38, 25, 18, 0.8)';
+            navbar.style.background = 'rgba(233, 232, 248, 0.8)';
             navbar.style.boxShadow = 'none';
         }
     });
@@ -963,19 +963,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const items = getPackingItems();
         list.innerHTML = '';
         if (items.length === 0) {
-            list.innerHTML = `<li style="color:#c4aa82; font-size:0.85rem; text-align:center; padding:1rem 0;">No items in packing list. Add one below!</li>`;
+            list.innerHTML = `<li style="color:#56557b; font-size:0.85rem; text-align:center; padding:1rem 0;">No items in packing list. Add one below!</li>`;
             return;
         }
         items.forEach(item => {
             const li = document.createElement('li');
             li.className = 'packing-item';
-            li.style.cssText = 'margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: rgba(243, 231, 206, 0.03); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(243, 231, 206, 0.06); transition: all 0.2s;';
+            li.style.cssText = 'margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: rgba(48, 46, 92, 0.03); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(48, 46, 92, 0.06); transition: all 0.2s;';
             li.innerHTML = `
                 <div style="display:flex; align-items:center; gap:0.6rem; flex:1; overflow:hidden;">
                     <input type="checkbox" id="${item.id}" ${item.checked ? 'checked' : ''} onchange="togglePackingCheck('${item.id}')" style="accent-color: var(--primary); transform: scale(1.15); cursor:pointer;">
-                    <label for="${item.id}" style="cursor: pointer; font-size: 0.85rem; color: ${item.checked ? '#cc6a24' : '#f3e7ce'}; text-decoration: ${item.checked ? 'line-through' : 'none'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.text}</label>
+                    <label for="${item.id}" style="cursor: pointer; font-size: 0.85rem; color: ${item.checked ? '#df8a6c' : '#242346'}; text-decoration: ${item.checked ? 'line-through' : 'none'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.text}</label>
                 </div>
-                <button onclick="deletePackingItem('${item.id}')" title="Delete item" style="background:none; border:none; color:#c4aa82; cursor:pointer; padding:2px 6px; font-size:0.8rem; border-radius:4px;" onmouseenter="this.style.color='#cc6a24'" onmouseleave="this.style.color='#c4aa82'">
+                <button onclick="deletePackingItem('${item.id}')" title="Delete item" style="background:none; border:none; color:#56557b; cursor:pointer; padding:2px 6px; font-size:0.8rem; border-radius:4px;" onmouseenter="this.style.color='#df8a6c'" onmouseleave="this.style.color='#56557b'">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             `;
@@ -1300,7 +1300,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let weatherHTML = "";
         if (weatherData) {
             let wIcon = (weatherData.isDay === 0) ? "fa-moon" : "fa-sun";
-            let iconColor = (weatherData.isDay === 0) ? "#e5cfa4" : "#e5cfa4";
+            let iconColor = (weatherData.isDay === 0) ? "#34335a" : "#34335a";
             let condText = (weatherData.isDay === 0) ? "Clear Night" : "Sunny & Clear";
             if (weatherData.weatherCode === 1 || weatherData.weatherCode === 2) {
                 condText = (weatherData.isDay === 0) ? "Partly Cloudy Night" : "Partly Cloudy";
@@ -1308,28 +1308,28 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (weatherData.weatherCode === 3) {
                 condText = "Overcast";
                 wIcon = "fa-cloud";
-                iconColor = "#e5cfa4";
+                iconColor = "#34335a";
             } else if (weatherData.weatherCode >= 51 && weatherData.weatherCode <= 67) {
                 condText = "Rainy";
                 wIcon = "fa-cloud-showers-heavy";
-                iconColor = "#e5cfa4";
+                iconColor = "#34335a";
             } else if (weatherData.weatherCode >= 71) {
                 condText = "Snowy";
                 wIcon = "fa-snowflake";
-                iconColor = "#e5cfa4";
+                iconColor = "#34335a";
             }
 
-            weatherHTML = `<div style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.1); padding: 1.2rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            weatherHTML = `<div style="background: rgba(48, 46, 92, 0.05); border: 1px solid rgba(48, 46, 92, 0.1); padding: 1.2rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 1rem;">
                 <i class="fa-solid ${wIcon} fa-2x" style="color: ${iconColor};"></i>
                 <div>
-                    <h5 style="margin: 0; color: #f3e7ce; font-size: 1rem;">Current Weather in ${destination}</h5>
+                    <h5 style="margin: 0; color: #242346; font-size: 1rem;">Current Weather in ${destination}</h5>
                     <div style="margin: 3px 0 0 0; font-size: 1.25rem; font-weight: 800; color: var(--primary);">
-                        ${weatherData.temperature}°C &nbsp;<span style="font-size: 0.85rem; color: #c4aa82; font-weight: 500;">(Feels like ${weatherData.feelsLike}°C, ${condText})</span>
+                        ${weatherData.temperature}°C &nbsp;<span style="font-size: 0.85rem; color: #56557b; font-weight: 500;">(Feels like ${weatherData.feelsLike}°C, ${condText})</span>
                     </div>
-                    <div style="font-size: 0.8rem; color: #d7be8e; margin-top: 4px; display: flex; gap: 14px;">
-                        <span><i class="fa-solid fa-droplet" style="color: #d7be8e;"></i> Humidity: ${weatherData.humidity}%</span>
-                        <span><i class="fa-solid fa-wind" style="color: #d7be8e;"></i> Wind: ${weatherData.windspeed} km/h</span>
+                    <div style="font-size: 0.8rem; color: #5b7ec2; margin-top: 4px; display: flex; gap: 14px;">
+                        <span><i class="fa-solid fa-droplet" style="color: #5b7ec2;"></i> Humidity: ${weatherData.humidity}%</span>
+                        <span><i class="fa-solid fa-wind" style="color: #5b7ec2;"></i> Wind: ${weatherData.windspeed} km/h</span>
                     </div>
                 </div>
             </div>
@@ -1346,7 +1346,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else transportRec = "✈️ Recommended: Flight (Long Distance)";
         }
 
-        let recBadge = transportRec ? `<div style="background: var(--primary); color: #f3e7ce; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem; font-weight: bold;">${transportRec}</div>` : '';
+        let recBadge = transportRec ? `<div style="background: var(--primary); color: #242346; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem; font-weight: bold;">${transportRec}</div>` : '';
 
         const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: selectedCurrency });
         const displayBudget = formatter.format(currentBudget);
@@ -1385,20 +1385,20 @@ document.addEventListener('DOMContentLoaded', () => {
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
                 <!-- Attraction -->
-                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place1Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(243, 231, 206, 0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 231, 206, 0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place1Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(48, 46, 92, 0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(48, 46, 92, 0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
                     <div style="height: 120px; background: url('${place1Img}') center/cover;"></div>
                     <div style="padding: 0.8rem;">
                         <p style="font-size: 0.8rem; color: var(--primary); margin: 0 0 0.3rem 0; font-weight: bold;">Sightseeing</p>
-                        <h5 style="margin: 0; font-size: 1rem; color: #f3e7ce;">${place1Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
+                        <h5 style="margin: 0; font-size: 1rem; color: #242346;">${place1Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
                     </div>
                 </a>
                 
                 <!-- Restaurant -->
-                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place2Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(243, 231, 206, 0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 231, 206, 0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place2Name + ' ' + destination)}" target="_blank" style="text-decoration: none; color: inherit; display: block; background: rgba(48, 46, 92, 0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(48, 46, 92, 0.1); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
                     <div style="height: 120px; background: url('${place2Img}') center/cover;"></div>
                     <div style="padding: 0.8rem;">
                         <p style="font-size: 0.8rem; color: var(--accent); margin: 0 0 0.3rem 0; font-weight: bold;">Food & Dining</p>
-                        <h5 style="margin: 0; font-size: 1rem; color: #f3e7ce;">${place2Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
+                        <h5 style="margin: 0; font-size: 1rem; color: #242346;">${place2Name} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8rem; opacity: 0.7;"></i></h5>
                     </div>
                 </a>
             </div>
@@ -1423,9 +1423,9 @@ document.addEventListener('DOMContentLoaded', () => {
             let listHTML = items.map(item => `<li><label><input type="checkbox" style="margin-right:8px; transform: scale(1.2);"> ${item}</label></li>`).join('');
 
             packingHTML = `
-            <div style="margin-top: 2rem; background: rgba(38, 25, 18, 0.2); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(243, 231, 206, 0.05);">
+            <div style="margin-top: 2rem; background: rgba(233, 232, 248, 0.2); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(48, 46, 92, 0.05);">
                 <h4 style="color: var(--accent); margin-bottom: 1rem;"><i class="fa-solid fa-suitcase"></i> Smart AI Packing List</h4>
-                <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.95rem; color: #d7be8e;">
+                <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.95rem; color: #5b7ec2;">
                     ${listHTML}
                 </ul>
             </div>
@@ -1434,28 +1434,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         result.innerHTML = `
         ${weatherHTML}
-        <div style="background: rgba(243, 231, 206, 0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-            <p style="font-size: 0.9rem; font-style: italic; color: #c4aa82;">"${wikiSummary}"</p>
+        <div style="background: rgba(48, 46, 92, 0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+            <p style="font-size: 0.9rem; font-style: italic; color: #56557b;">"${wikiSummary}"</p>
             <div style="margin-top: 1rem; color: var(--primary); font-weight: bold; font-size: 1.1rem;">
-                <i class="fa-solid fa-wallet"></i> Total Trip Budget: ${displayBudget} <span style="font-size: 0.9rem; color: #d7be8e; font-weight: normal;">(for ${travelers} traveler${travelers > 1 ? 's' : ''})</span>
+                <i class="fa-solid fa-wallet"></i> Total Trip Budget: ${displayBudget} <span style="font-size: 0.9rem; color: #5b7ec2; font-weight: normal;">(for ${travelers} traveler${travelers > 1 ? 's' : ''})</span>
             </div>
         </div>
 
         ${recBadge}
         <!-- Booking Section -->
         <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
-            <a href="${flightLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-plane" style="color:var(--primary);"></i> Flight</a>
-            <a href="${hotelLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-hotel" style="color:var(--accent);"></i> Hotel</a>
-            <a href="${cabLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-taxi" style="color:#e5cfa4;"></i> Cab</a>
-            <a href="${busLink}" target="_blank" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(243, 231, 206, 0.2);"><i class="fa-solid fa-bus" style="color:#b85418;"></i> Bus</a>
+            <a href="${flightLink}" target="_blank" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(48, 46, 92, 0.2);"><i class="fa-solid fa-plane" style="color:var(--primary);"></i> Flight</a>
+            <a href="${hotelLink}" target="_blank" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(48, 46, 92, 0.2);"><i class="fa-solid fa-hotel" style="color:var(--accent);"></i> Hotel</a>
+            <a href="${cabLink}" target="_blank" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(48, 46, 92, 0.2);"><i class="fa-solid fa-taxi" style="color:#34335a;"></i> Cab</a>
+            <a href="${busLink}" target="_blank" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; text-decoration: none; border-radius: 8px; padding: 0.8rem 1rem; flex: 1; text-align: center; border: 1px solid rgba(48, 46, 92, 0.2);"><i class="fa-solid fa-bus" style="color:#e28c6f;"></i> Bus</a>
         </div>
         
         ${itineraryHTML}
         ${packingHTML}
         
-        <div id="itinerary-action-btns" style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid rgba(243, 231, 206, 0.1); padding-top: 1.5rem;">
+        <div id="itinerary-action-btns" style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid rgba(48, 46, 92, 0.1); padding-top: 1.5rem;">
             <button onclick="exportItineraryPDF()" class="btn-primary" style="flex:1; border-radius:8px;"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
-            <button onclick="shareOnWhatsApp('${destination}', ${numDays})" class="btn-small" style="flex:1; background: #a84e16; color: #f3e7ce; border: none; border-radius:8px; cursor: pointer;"><i class="fa-brands fa-whatsapp"></i> Share to WhatsApp</button>
+            <button onclick="shareOnWhatsApp('${destination}', ${numDays})" class="btn-small" style="flex:1; background: #302e5c; color: #242346; border: none; border-radius:8px; cursor: pointer;"><i class="fa-brands fa-whatsapp"></i> Share to WhatsApp</button>
         </div>
     `;
         result.style.display = 'block';
@@ -1617,7 +1617,7 @@ window.triggerSurpriseTrip = function () {
     plane.style.transform = 'translateY(-50%)';
     plane.style.zIndex = '999999';
     plane.style.transition = 'left 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
-    plane.style.filter = 'drop-shadow(0 10px 20px rgba(28, 18, 12, 0.5))';
+    plane.style.filter = 'drop-shadow(0 10px 20px rgba(36, 35, 70, 0.5))';
     document.body.appendChild(plane);
 
     setTimeout(() => { plane.style.left = '120vw'; }, 50);
@@ -1649,14 +1649,14 @@ window.showAppToast = function (msg, type = 'info') {
         document.body.appendChild(container);
     }
     const toast = document.createElement('div');
-    const bg = type === 'success' ? 'linear-gradient(135deg, rgba(168, 78, 22, 0.95), rgba(143, 66, 18, 0.95))'
-        : type === 'error' ? 'linear-gradient(135deg, rgba(204, 106, 36, 0.95), rgba(168, 78, 22, 0.95))'
-            : 'linear-gradient(135deg, rgba(52, 35, 25, 0.95), rgba(38, 25, 18, 0.95))';
-    const border = type === 'success' ? 'rgba(168, 78, 22, 0.6)' : type === 'error' ? 'rgba(204, 106, 36, 0.6)' : 'rgba(215, 190, 142, 0.6)';
+    const bg = type === 'success' ? 'linear-gradient(135deg, rgba(141, 185, 240, 0.95), rgba(48, 46, 92, 0.95))'
+        : type === 'error' ? 'linear-gradient(135deg, rgba(245, 182, 158, 0.95), rgba(141, 185, 240, 0.95))'
+            : 'linear-gradient(135deg, rgba(52, 35, 25, 0.95), rgba(233, 232, 248, 0.95))';
+    const border = type === 'success' ? 'rgba(141, 185, 240, 0.6)' : type === 'error' ? 'rgba(245, 182, 158, 0.6)' : 'rgba(141, 185, 240, 0.6)';
     const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info';
 
-    toast.style.cssText = `background:${bg}; border:1px solid ${border}; color:#f3e7ce; padding:12px 18px; border-radius:12px; box-shadow:0 12px 30px -5px rgba(38, 25, 18, 0.5); font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); pointer-events:auto; opacity:0; transform:translateY(-15px); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);`;
-    toast.innerHTML = `<i class="fa-solid ${icon}" style="font-size:1.15rem; flex-shrink:0;"></i><span style="flex:1; line-height:1.4;">${msg}</span><button style="background:none; border:none; color:rgba(243, 231, 206, 0.7); cursor:pointer; font-size:1rem; padding:0; display:flex; align-items:center;" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+    toast.style.cssText = `background:${bg}; border:1px solid ${border}; color:#242346; padding:12px 18px; border-radius:12px; box-shadow:0 12px 30px -5px rgba(233, 232, 248, 0.5); font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); pointer-events:auto; opacity:0; transform:translateY(-15px); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);`;
+    toast.innerHTML = `<i class="fa-solid ${icon}" style="font-size:1.15rem; flex-shrink:0;"></i><span style="flex:1; line-height:1.4;">${msg}</span><button style="background:none; border:none; color:rgba(48, 46, 92, 0.7); cursor:pointer; font-size:1rem; padding:0; display:flex; align-items:center;" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
     container.appendChild(toast);
 
     requestAnimationFrame(() => {
@@ -1708,19 +1708,19 @@ window.renderMobileBottomNav = function () {
         </a>
         <button class="mobile-nav-item" onclick="openBookingsHub('hotels')" title="Book Hotels, Flights, Cabs">
             <div class="nav-item-icon-box">
-                <i class="fa-solid fa-ticket" style="color:#d7be8e;"></i>
+                <i class="fa-solid fa-ticket" style="color:#5b7ec2;"></i>
             </div>
             <span>Book</span>
         </button>
         <a href="buddies.html" class="mobile-nav-item ${isBuddies ? 'active' : ''}">
             <div class="nav-item-icon-box">
-                <i class="fa-solid fa-user-group" style="color:${isBuddies ? 'var(--primary)' : '#e5cfa4'};"></i>
+                <i class="fa-solid fa-user-group" style="color:${isBuddies ? 'var(--primary)' : '#34335a'};"></i>
             </div>
             <span>Buddies</span>
         </a>
         <a href="community.html" class="mobile-nav-item ${isCommunity ? 'active' : ''}">
             <div class="nav-item-icon-box">
-                <i class="fa-solid fa-camera-retro" style="color:${isCommunity ? 'var(--primary)' : '#a84e16'};"></i>
+                <i class="fa-solid fa-camera-retro" style="color:${isCommunity ? 'var(--primary)' : '#302e5c'};"></i>
             </div>
             <span>Moments</span>
         </a>
@@ -1773,39 +1773,10 @@ window.initPhoneMode = function () {
 };
 
 window.injectQuickBookingPills = function () {
-    if (window.innerWidth <= 868) return; // Dedicated mobile services grid used on mobile
-    const heroContent = document.querySelector('.hero-content');
-    if (!heroContent || document.getElementById('quick-pills-bar')) return;
-
-    const pillsHTML = `
-    <div class="quick-pills-bar" id="quick-pills-bar">
-        <button class="quick-pill-btn pill-highlight" onclick="openMagicPlanner()">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Planner
-        </button>
-        <button class="quick-pill-btn" onclick="openBookingsHub('hotels')">
-            <i class="fa-solid fa-hotel" style="color:#d7be8e;"></i> Hotels
-        </button>
-        <button class="quick-pill-btn" onclick="openBookingsHub('cabs')">
-            <i class="fa-solid fa-taxi" style="color:#d7be8e;"></i> Cabs
-        </button>
-        <button class="quick-pill-btn" onclick="openBookingsHub('flights')">
-            <i class="fa-solid fa-plane-departure" style="color:#d7be8e;"></i> Flights
-        </button>
-        <button class="quick-pill-btn" onclick="openBookingsHub('buses')">
-            <i class="fa-solid fa-bus" style="color:#cc6a24;"></i> Buses
-        </button>
-        <a href="buddies.html" class="quick-pill-btn">
-            <i class="fa-solid fa-user-group" style="color:#cc6a24;"></i> Travel Buddies
-        </a>
-        <button class="quick-pill-btn" onclick="openOffersModal()">
-            <i class="fa-solid fa-tag" style="color:#d7be8e;"></i> Offers & Deals
-        </button>
-    </div>
-    `;
-    const searchBar = document.querySelector('.search-bar');
-    if (searchBar) {
-        searchBar.insertAdjacentHTML('afterend', pillsHTML);
-    }
+    // Consolidated into editorial mode switcher & below-the-fold concierge cards (removes clutter)
+    const oldBar = document.getElementById('quick-pills-bar');
+    if (oldBar) oldBar.remove();
+    return;
 };
 
 // ========================================================
@@ -1855,9 +1826,9 @@ window.openGlobalSettings = async function () {
     modal.innerHTML = `
     <div class="settings-hub-dialog">
         <!-- 1. TRAVEL COVER BANNER WITH CHANGEABLE SCENIC IMAGE -->
-        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(38, 25, 18, 0.25) 0%, rgba(38, 25, 18, 0.88) 100%), url('${currentCover}');">
+        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(233, 232, 248, 0.25) 0%, rgba(233, 232, 248, 0.88) 100%), url('${currentCover}');">
             <div class="profile-cover-top">
-                <span class="profile-badge-gold"><i class="fa-solid fa-crown" style="color:#d7be8e;"></i> TripoNext Explorer</span>
+                <span class="profile-badge-gold"><i class="fa-solid fa-crown" style="color:#5b7ec2;"></i> TripoNext Explorer</span>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button onclick="toggleCoverPickerTray()" class="profile-change-cover-btn" title="Change Cover Photo">
                         <i class="fa-solid fa-camera"></i> Change Cover
@@ -1875,8 +1846,8 @@ window.openGlobalSettings = async function () {
         <!-- COVER IMAGE PICKER TRAY (EXPANDABLE) -->
         <div id="profile-cover-picker-tray" class="profile-cover-picker-tray" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="font-size:0.82rem; font-weight:700; color:#f3e7ce;"><i class="fa-solid fa-image" style="color:var(--primary); margin-right:5px;"></i> Choose Cover Background</span>
-                <button onclick="toggleCoverPickerTray()" style="background:none; border:none; color:#c4aa82; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                <span style="font-size:0.82rem; font-weight:700; color:#242346;"><i class="fa-solid fa-image" style="color:var(--primary); margin-right:5px;"></i> Choose Cover Background</span>
+                <button onclick="toggleCoverPickerTray()" style="background:none; border:none; color:#56557b; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="cover-presets-grid">
                 <div class="cover-preset-thumb ${currentCover === 'assets/mountain.jpg' ? 'active' : ''}" style="background-image:url('assets/mountain.jpg');" onclick="selectProfileCover('assets/mountain.jpg')">
@@ -1896,8 +1867,8 @@ window.openGlobalSettings = async function () {
                 </div>
             </div>
             <div style="display:flex; gap:6px; margin-top:8px;">
-                <input type="url" id="custom-cover-url-input" placeholder="Or paste image URL (https://...)" style="flex:1; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; padding:5px 8px; font-size:0.75rem;">
-                <button onclick="applyCustomCoverUrl()" style="background:var(--primary); border:none; color:#f3e7ce; border-radius:8px; padding:5px 12px; font-size:0.75rem; font-weight:600; cursor:pointer;">Apply</button>
+                <input type="url" id="custom-cover-url-input" placeholder="Or paste image URL (https://...)" style="flex:1; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; border-radius:8px; padding:5px 8px; font-size:0.75rem;">
+                <button onclick="applyCustomCoverUrl()" style="background:var(--primary); border:none; color:#242346; border-radius:8px; padding:5px 12px; font-size:0.75rem; font-weight:600; cursor:pointer;">Apply</button>
             </div>
         </div>
 
@@ -1916,15 +1887,15 @@ window.openGlobalSettings = async function () {
 
             <div class="profile-details-block">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#f3e7ce;">${realName}</h3>
-                    <i class="fa-solid fa-circle-check" style="color:#d7be8e;" title="Verified Traveler"></i>
+                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#242346;">${realName}</h3>
+                    <i class="fa-solid fa-circle-check" style="color:#5b7ec2;" title="Verified Traveler"></i>
                 </div>
                 <p class="profile-bio-text">${profile.bio || 'Living for spontaneous roadtrips and secret viewpoints.'}</p>
                 <div class="profile-meta-row">
                     <span><i class="fa-regular fa-envelope"></i> ${realEmail}</span>
-                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? realPhone : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#d7be8e; text-decoration:underline;">+ Add Phone</a>'}</span>
+                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? realPhone : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#5b7ec2; text-decoration:underline;">+ Add Phone</a>'}</span>
                     <span><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${profile.home_city || 'Delhi, India'}</span>
-                    <span><i class="fa-solid fa-compass" style="color:#d7be8e"></i> ${profile.travel_style || 'Adventure'}</span>
+                    <span><i class="fa-solid fa-compass" style="color:#5b7ec2"></i> ${profile.travel_style || 'Adventure'}</span>
                 </div>
             </div>
 
@@ -1936,12 +1907,12 @@ window.openGlobalSettings = async function () {
                 </div>
                 <div class="travel-stat-divider"></div>
                 <div class="travel-stat-item" onclick="window.location.href='mytrips.html?filter=completed'" title="Click to view completed trips">
-                    <span class="stat-number" id="profile-completed-trips-count" style="color:#d7be8e;">${completedTripsCount}</span>
+                    <span class="stat-number" id="profile-completed-trips-count" style="color:#5b7ec2;">${completedTripsCount}</span>
                     <span class="stat-label"><i class="fa-solid fa-circle-check" style="font-size:0.65rem; margin-right:3px;"></i> Completed</span>
                 </div>
                 <div class="travel-stat-divider"></div>
                 <div class="travel-stat-item" onclick="openReferEarnModal()" title="View Travel Rewards">
-                    <span class="stat-number" style="color:#e5cfa4;">₹${profile.referral_credits || 500}</span>
+                    <span class="stat-number" style="color:#34335a;">₹${profile.referral_credits || 500}</span>
                     <span class="stat-label"><i class="fa-solid fa-coins" style="font-size:0.65rem; margin-right:3px;"></i> Travel Coins</span>
                 </div>
             </div>
@@ -1950,43 +1921,43 @@ window.openGlobalSettings = async function () {
         <div style="padding: 0 1.5rem;">
 
         <!-- Inline Edit Profile Form (Hidden by default) -->
-        <div id="edit-profile-form" style="display:none; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.1); border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
+        <div id="edit-profile-form" style="display:none; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.1); border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
             <h4 style="margin:0 0 1rem 0; color:var(--primary); font-size:1rem;">
                 <i class="fa-solid fa-user-pen"></i> Edit Personal Profile
             </h4>
             
             <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Select Avatar Icon</label>
+                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Select Avatar Icon</label>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏔️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏖️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-3', '🎒')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🎒</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-4', '🏛️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏛️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-5', '✈️')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">✈️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-6', '📸')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">📸</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏔️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏖️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-3', '🎒')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🎒</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-4', '🏛️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏛️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-5', '✈️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">✈️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-6', '📸')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">📸</button>
                 </div>
                 <input type="hidden" id="edit-avatar-val" value="${profile.avatar || 'avatar-1'}">
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
-                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Full Name</label>
-                    <input type="text" id="edit-name" value="${realName}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Full Name</label>
+                    <input type="text" id="edit-name" value="${realName}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
                 <div>
-                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Phone Number</label>
-                    <input type="text" id="edit-phone" value="${realPhone}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Phone Number</label>
+                    <input type="text" id="edit-phone" value="${realPhone}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
-                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Home City</label>
-                    <input type="text" id="edit-city" value="${profile.home_city || 'Delhi, India'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Home City</label>
+                    <input type="text" id="edit-city" value="${profile.home_city || 'Delhi, India'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
                 <div>
-                    <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Travel Style</label>
-                    <select id="edit-style" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Travel Style</label>
+                    <select id="edit-style" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                         <option value="Adventure & Trekking" ${profile.travel_style?.includes('Adventure') ? 'selected' : ''}>Adventure & Trekking</option>
                         <option value="Budget Backpacker" ${profile.travel_style?.includes('Budget') ? 'selected' : ''}>Budget Backpacker</option>
                         <option value="Luxury & Relaxation" ${profile.travel_style?.includes('Luxury') ? 'selected' : ''}>Luxury & Relaxation</option>
@@ -1997,13 +1968,13 @@ window.openGlobalSettings = async function () {
             </div>
 
             <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#d7be8e; display:block; margin-bottom:4px;">Bio / Travel Motto</label>
-                <input type="text" id="edit-bio" value="${profile.bio || 'Living for spontaneous trips and secret sunset spots.'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Bio / Travel Motto</label>
+                <input type="text" id="edit-bio" value="${profile.bio || 'Living for spontaneous trips and secret sunset spots.'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:8px;">
-                <button onclick="toggleEditProfileView()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-                <button onclick="saveProfileChanges()" style="background:var(--primary); border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">Save Changes</button>
+                <button onclick="toggleEditProfileView()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+                <button onclick="saveProfileChanges()" style="background:var(--primary); border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">Save Changes</button>
             </div>
         </div>
 
@@ -2012,7 +1983,7 @@ window.openGlobalSettings = async function () {
             <!-- My Trips -->
             <div class="settings-item-row" onclick="window.location.href='mytrips.html'">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(143, 66, 18, 0.15); color:#d7be8e;">
+                    <div class="settings-item-icon" style="background:rgba(48, 46, 92, 0.15); color:#5b7ec2;">
                         <i class="fa-solid fa-suitcase-rolling"></i>
                     </div>
                     <div>
@@ -2021,7 +1992,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(143, 66, 18, 0.2); color:#d7be8e; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">View</span>
+                    <span style="background:rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">View</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2029,7 +2000,7 @@ window.openGlobalSettings = async function () {
             <!-- Refer and Earn -->
             <div class="settings-item-row" onclick="openReferEarnModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#e5cfa4;">
+                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#34335a;">
                         <i class="fa-solid fa-gift"></i>
                     </div>
                     <div>
@@ -2038,7 +2009,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(229, 207, 164, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">₹500 Bonus</span>
+                    <span style="background:rgba(229, 207, 164, 0.2); color:#34335a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">₹500 Bonus</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2046,7 +2017,7 @@ window.openGlobalSettings = async function () {
             <!-- Offers and Discount -->
             <div class="settings-item-row" onclick="openOffersModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#e5cfa4;">
+                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#34335a;">
                         <i class="fa-solid fa-percent"></i>
                     </div>
                     <div>
@@ -2055,7 +2026,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(229, 207, 164, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">5 Active</span>
+                    <span style="background:rgba(229, 207, 164, 0.2); color:#34335a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">5 Active</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2063,7 +2034,7 @@ window.openGlobalSettings = async function () {
             <!-- Feedback and Rating -->
             <div class="settings-item-row" onclick="openFeedbackModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#e5cfa4;">
+                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#34335a;">
                         <i class="fa-solid fa-star"></i>
                     </div>
                     <div>
@@ -2072,7 +2043,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="color:#e5cfa4; font-size:0.85rem;">★★★★★</span>
+                    <span style="color:#34335a; font-size:0.85rem;">★★★★★</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2080,7 +2051,7 @@ window.openGlobalSettings = async function () {
             <!-- Help and Support -->
             <div class="settings-item-row" onclick="openHelpSupportModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(143, 66, 18, 0.15); color:#e5cfa4;">
+                    <div class="settings-item-icon" style="background:rgba(48, 46, 92, 0.15); color:#34335a;">
                         <i class="fa-solid fa-headset"></i>
                     </div>
                     <div>
@@ -2089,7 +2060,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:rgba(143, 66, 18, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">24/7 Live</span>
+                    <span style="background:rgba(48, 46, 92, 0.2); color:#34335a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">24/7 Live</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2097,7 +2068,7 @@ window.openGlobalSettings = async function () {
             <!-- Two-Factor Authentication (MFA) -->
             <div class="settings-item-row" onclick="openMfaSettingsModal()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(143, 66, 18, 0.15); color:#e5cfa4;">
+                    <div class="settings-item-icon" style="background:rgba(48, 46, 92, 0.15); color:#34335a;">
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                     <div>
@@ -2106,7 +2077,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span id="mfa-settings-status-badge" style="background:rgba(243, 231, 206, 0.08); color:#d7be8e; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Security</span>
+                    <span id="mfa-settings-status-badge" style="background:rgba(48, 46, 92, 0.08); color:#5b7ec2; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Security</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -2114,7 +2085,7 @@ window.openGlobalSettings = async function () {
             <!-- Offline Data Manager -->
             <div class="settings-item-row" onclick="openOfflineManager()">
                 <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(168, 78, 22, 0.15); color:var(--primary);">
+                    <div class="settings-item-icon" style="background:rgba(141, 185, 240, 0.15); color:var(--primary);">
                         <i class="fa-solid fa-wifi"></i>
                     </div>
                     <div>
@@ -2123,7 +2094,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span style="background:${isOnline ? 'rgba(143, 66, 18, 0.2)' : 'rgba(168, 78, 22, 0.2)'}; color:${isOnline ? '#e5cfa4' : '#cc6a24'}; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">
+                    <span style="background:${isOnline ? 'rgba(48, 46, 92, 0.2)' : 'rgba(141, 185, 240, 0.2)'}; color:${isOnline ? '#34335a' : '#df8a6c'}; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">
                         ${isOnline ? 'Online' : 'Offline'}
                     </span>
                     <i class="fa-solid fa-chevron-right"></i>
@@ -2132,20 +2103,20 @@ window.openGlobalSettings = async function () {
         </div>
 
         <!-- 3. APP THEME & PREFERENCES -->
-        <div style="margin-top:1.2rem; background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:16px; padding:1rem;">
-            <div style="font-size:0.85rem; color:#d7be8e; font-weight:600; margin-bottom:0.75rem;">
+        <div style="margin-top:1.2rem; background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:16px; padding:1rem;">
+            <div style="font-size:0.85rem; color:#5b7ec2; font-weight:600; margin-bottom:0.75rem;">
                 <i class="fa-solid fa-sliders"></i> App Preferences
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                <span style="font-size:0.85rem; color:#c4aa82;">Theme Color Scheme</span>
-                <select id="settings-theme" onchange="toggleAppTheme(this.value)" style="background:#342319; border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
+                <span style="font-size:0.85rem; color:#56557b;">Theme Color Scheme</span>
+                <select id="settings-theme" onchange="toggleAppTheme(this.value)" style="background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
                     <option value="dark" ${localStorage.getItem('theme') !== 'light' ? 'selected' : ''}>🌙 Dark Mode</option>
                     <option value="light" ${localStorage.getItem('theme') === 'light' ? 'selected' : ''}>☀️ Light Mode</option>
                 </select>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.85rem; color:#c4aa82;">Pop-up Alert Toasts</span>
-                <select id="settings-toasts" onchange="localStorage.setItem('toasts', this.value)" style="background:#342319; border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
+                <span style="font-size:0.85rem; color:#56557b;">Pop-up Alert Toasts</span>
+                <select id="settings-toasts" onchange="localStorage.setItem('toasts', this.value)" style="background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
                     <option value="on" ${localStorage.getItem('toasts') !== 'off' ? 'selected' : ''}>Enabled</option>
                     <option value="off" ${localStorage.getItem('toasts') === 'off' ? 'selected' : ''}>Disabled</option>
                 </select>
@@ -2153,9 +2124,9 @@ window.openGlobalSettings = async function () {
         </div>
 
         <!-- 4. LOGOUT & FOOTER -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(243, 231, 206, 0.08);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(48, 46, 92, 0.08);">
             <span style="font-size:0.75rem; color:#a88e66;">TripoNext v2.5 • Premium Travel Companion</span>
-            <button onclick="logout()" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; border-radius:8px; padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer;">
+            <button onclick="logout()" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; border-radius:8px; padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer;">
                 <i class="fa-solid fa-right-from-bracket"></i> Log Out
             </button>
         </div>
@@ -2252,7 +2223,7 @@ window.selectProfileCover = async function (imageUrl) {
     localStorage.setItem('user_profile_cover', imageUrl);
     const banner = document.getElementById('profile-cover-banner');
     if (banner) {
-        banner.style.backgroundImage = `linear-gradient(180deg, rgba(38, 25, 18, 0.25) 0%, rgba(38, 25, 18, 0.88) 100%), url('${imageUrl}')`;
+        banner.style.backgroundImage = `linear-gradient(180deg, rgba(233, 232, 248, 0.25) 0%, rgba(233, 232, 248, 0.88) 100%), url('${imageUrl}')`;
     }
     if (_userProfileCache) {
         _userProfileCache.cover_image = imageUrl;
@@ -2312,13 +2283,13 @@ window.refreshMfaBadge = async function () {
             const data = await res.json();
             if (data.mfa_enabled) {
                 badge.textContent = 'Active';
-                badge.style.background = 'rgba(168, 78, 22, 0.2)';
-                badge.style.color = '#e5cfa4';
+                badge.style.background = 'rgba(141, 185, 240, 0.2)';
+                badge.style.color = '#34335a';
                 if (subtitle) subtitle.textContent = `Active • ${data.remaining_recovery_codes} backup code(s) left`;
             } else {
                 badge.textContent = 'Not Enabled';
-                badge.style.background = 'rgba(204, 106, 36, 0.15)';
-                badge.style.color = '#cc6a24';
+                badge.style.background = 'rgba(245, 182, 158, 0.15)';
+                badge.style.color = '#df8a6c';
                 if (subtitle) subtitle.textContent = 'Protect account with TOTP authenticator';
             }
         }
@@ -2349,13 +2320,13 @@ window.openMfaSettingsModal = async function () {
             <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-shield-halved" style="color:var(--primary)"></i> Two-Factor Authentication
             </h3>
-            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         <div style="text-align:center; padding: 3rem 1rem;">
             <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:var(--primary); margin-bottom:1rem;"></i>
-            <p style="color:#c4aa82; margin:0;">Loading security profile...</p>
+            <p style="color:#56557b; margin:0;">Loading security profile...</p>
         </div>
     </div>
     `;
@@ -2372,11 +2343,11 @@ window.openMfaSettingsModal = async function () {
         modal.innerHTML = `
         <div class="settings-hub-dialog" style="max-width: 520px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                <h3 style="margin:0; color:#d97a30;"><i class="fa-solid fa-circle-exclamation"></i> Error</h3>
-                <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">&times;</button>
+                <h3 style="margin:0; color:#e89a7e;"><i class="fa-solid fa-circle-exclamation"></i> Error</h3>
+                <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">&times;</button>
             </div>
-            <p style="color:#d7be8e;">Unable to load MFA settings at this time. Please make sure you are logged in and try again.</p>
-            <button onclick="closeMfaSettingsModal()" style="background:var(--primary); border:none; color:#f3e7ce; padding:0.6rem 1.2rem; border-radius:8px; cursor:pointer;">Close</button>
+            <p style="color:#5b7ec2;">Unable to load MFA settings at this time. Please make sure you are logged in and try again.</p>
+            <button onclick="closeMfaSettingsModal()" style="background:var(--primary); border:none; color:#242346; padding:0.6rem 1.2rem; border-radius:8px; cursor:pointer;">Close</button>
         </div>
         `;
     }
@@ -2400,9 +2371,9 @@ window.renderMfaSettingsContent = function (statusData) {
         <!-- Header -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
             <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-shield-halved" style="color:${isEnabled ? '#e5cfa4' : 'var(--primary)'}"></i> Two-Factor Authentication
+                <i class="fa-solid fa-shield-halved" style="color:${isEnabled ? '#34335a' : 'var(--primary)'}"></i> Two-Factor Authentication
             </h3>
-            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeMfaSettingsModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -2410,25 +2381,25 @@ window.renderMfaSettingsContent = function (statusData) {
         <div id="mfa-modal-alert" style="display:none; padding:0.75rem 1rem; border-radius:10px; margin-bottom:1rem; font-size:0.85rem;"></div>
 
         <!-- Status Card -->
-        <div style="background:rgba(243, 231, 206, 0.04); border:1px solid ${isEnabled ? 'rgba(143, 66, 18, 0.3)' : 'rgba(243, 231, 206, 0.1)'}; border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
+        <div style="background:rgba(48, 46, 92, 0.04); border:1px solid ${isEnabled ? 'rgba(48, 46, 92, 0.3)' : 'rgba(48, 46, 92, 0.1)'}; border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-                <div style="font-weight:600; font-size:0.95rem; color:#f3e7ce;">
+                <div style="font-weight:600; font-size:0.95rem; color:#242346;">
                     Protection Status
                 </div>
-                <span style="background:${isEnabled ? 'rgba(143, 66, 18, 0.2)' : 'rgba(168, 78, 22, 0.15)'}; color:${isEnabled ? '#e5cfa4' : '#cc6a24'}; padding:3px 12px; border-radius:12px; font-size:0.78rem; font-weight:700;">
+                <span style="background:${isEnabled ? 'rgba(48, 46, 92, 0.2)' : 'rgba(141, 185, 240, 0.15)'}; color:${isEnabled ? '#34335a' : '#df8a6c'}; padding:3px 12px; border-radius:12px; font-size:0.78rem; font-weight:700;">
                     ${isEnabled ? '● Active' : '○ Not Enabled'}
                 </span>
             </div>
-            <p style="font-size:0.85rem; color:#c4aa82; margin:0 0 0.8rem 0; line-height:1.5;">
+            <p style="font-size:0.85rem; color:#56557b; margin:0 0 0.8rem 0; line-height:1.5;">
                 ${isEnabled
             ? `Your TripoNext account is protected with a time-based one-time password (TOTP) authenticator app. Enrolled on ${enrolledDate}.`
             : 'Secure your TripoNext account with two-factor authentication. When enabled, signing in requires both your password and a 6-digit verification code from your authenticator app.'
         }
             </p>
             ${isEnabled ? `
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; background:rgba(38, 25, 18, 0.2); padding:0.6rem 0.8rem; border-radius:8px;">
-                    <span style="color:#d7be8e;"><i class="fa-solid fa-ticket" style="color:var(--primary); margin-right:6px;"></i> Active Recovery Codes:</span>
-                    <strong style="color:${statusData.remaining_recovery_codes <= 2 ? '#cc6a24' : '#e5cfa4'};">${statusData.remaining_recovery_codes} of 8 remaining</strong>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; background:rgba(233, 232, 248, 0.2); padding:0.6rem 0.8rem; border-radius:8px;">
+                    <span style="color:#5b7ec2;"><i class="fa-solid fa-ticket" style="color:var(--primary); margin-right:6px;"></i> Active Recovery Codes:</span>
+                    <strong style="color:${statusData.remaining_recovery_codes <= 2 ? '#df8a6c' : '#34335a'};">${statusData.remaining_recovery_codes} of 8 remaining</strong>
                 </div>
             ` : ''}
         </div>
@@ -2437,19 +2408,19 @@ window.renderMfaSettingsContent = function (statusData) {
         <div id="mfa-action-container">
             ${!isEnabled ? `
                 <!-- Enrollment Trigger Button -->
-                <button onclick="startEnrollmentFlow()" style="width:100%; padding:0.9rem; background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:#f3e7ce; font-size:1rem; font-weight:600; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <button onclick="startEnrollmentFlow()" style="width:100%; padding:0.9rem; background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:#242346; font-size:1rem; font-weight:600; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                     <i class="fa-solid fa-lock"></i> Set Up Two-Factor Authentication
                 </button>
             ` : `
                 <!-- Enabled Options -->
                 <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                    <button onclick="startRegenerateCodesFlow()" style="width:100%; padding:0.8rem; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.15); color:#e5cfa4; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
-                        <i class="fa-solid fa-rotate" style="color:#d7be8e;"></i> Regenerate Backup Recovery Codes
+                    <button onclick="startRegenerateCodesFlow()" style="width:100%; padding:0.8rem; background:rgba(48, 46, 92, 0.06); border:1px solid rgba(48, 46, 92, 0.15); color:#34335a; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <i class="fa-solid fa-rotate" style="color:#5b7ec2;"></i> Regenerate Backup Recovery Codes
                     </button>
-                    <button onclick="startDisableMfaFlow()" style="width:100%; padding:0.8rem; background:rgba(168, 78, 22, 0.12); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <button onclick="startDisableMfaFlow()" style="width:100%; padding:0.8rem; background:rgba(141, 185, 240, 0.12); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; font-size:0.9rem; font-weight:600; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                         <i class="fa-solid fa-shield-slash"></i> Turn Off Two-Factor Authentication
                     </button>
-                    <button onclick="loadMfaAuditLogs()" style="width:100%; padding:0.7rem; background:transparent; border:none; color:#c4aa82; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <button onclick="loadMfaAuditLogs()" style="width:100%; padding:0.7rem; background:transparent; border:none; color:#56557b; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                         <i class="fa-solid fa-clock-rotate-left"></i> View Security Audit History
                     </button>
                 </div>
@@ -2457,7 +2428,7 @@ window.renderMfaSettingsContent = function (statusData) {
         </div>
 
         <!-- Audit Log Container -->
-        <div id="mfa-audit-container" style="display:none; margin-top:1.2rem; max-height:180px; overflow-y:auto; background:rgba(38, 25, 18, 0.3); border-radius:10px; padding:0.8rem;"></div>
+        <div id="mfa-audit-container" style="display:none; margin-top:1.2rem; max-height:180px; overflow-y:auto; background:rgba(233, 232, 248, 0.3); border-radius:10px; padding:0.8rem;"></div>
     </div>
     `;
 };
@@ -2468,19 +2439,19 @@ window.startEnrollmentFlow = function () {
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.1); border-radius:14px; padding:1.2rem;">
+    <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.1); border-radius:14px; padding:1.2rem;">
         <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-key"></i> Step 1: Re-authenticate
         </h4>
-        <p style="font-size:0.82rem; color:#c4aa82; margin:0 0 1rem 0;">
+        <p style="font-size:0.82rem; color:#56557b; margin:0 0 1rem 0;">
             Please enter your current account password to begin setting up Two-Factor Authentication.
         </p>
         <div style="margin-bottom:1rem;">
-            <input type="password" id="mfa-enroll-pass" placeholder="Enter Current Password" style="width:100%; padding:0.75rem 1rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none; font-size:0.95rem;">
+            <input type="password" id="mfa-enroll-pass" placeholder="Enter Current Password" style="width:100%; padding:0.75rem 1rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none; font-size:0.95rem;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitEnrollPassword()" id="mfa-enroll-pass-btn" style="background:var(--primary); border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitEnrollPassword()" id="mfa-enroll-pass-btn" style="background:var(--primary); border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 Continue <i class="fa-solid fa-arrow-right" style="margin-left:4px;"></i>
             </button>
         </div>
@@ -2532,25 +2503,25 @@ window.renderEnrollmentQrStep = function (enrollData) {
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.1); border-radius:14px; padding:1.2rem;">
+    <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.1); border-radius:14px; padding:1.2rem;">
         <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-qrcode"></i> Step 2: Scan QR Code & Confirm
         </h4>
-        <p style="font-size:0.82rem; color:#c4aa82; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#56557b; margin:0 0 1rem 0; line-height:1.4;">
             Scan this QR code using Google Authenticator, Microsoft Authenticator, Authy, or 1Password.
         </p>
 
         <!-- QR Code -->
-        <div style="text-align:center; margin-bottom:1rem; background:#f3e7ce; padding:10px; border-radius:12px; display:inline-block; margin-left:auto; margin-right:auto; box-shadow:0 8px 24px rgba(38, 25, 18, 0.5);">
+        <div style="text-align:center; margin-bottom:1rem; background:#242346; padding:10px; border-radius:12px; display:inline-block; margin-left:auto; margin-right:auto; box-shadow:0 8px 24px rgba(233, 232, 248, 0.5);">
             <img src="${enrollData.qr_code}" alt="MFA QR Code" style="width:180px; height:180px; display:block;">
         </div>
 
         <!-- Manual Key -->
         <div style="margin-bottom:1rem;">
-            <label style="display:block; font-size:0.75rem; color:#d7be8e; margin-bottom:4px;">Manual Setup Key (if camera unavailable):</label>
+            <label style="display:block; font-size:0.75rem; color:#5b7ec2; margin-bottom:4px;">Manual Setup Key (if camera unavailable):</label>
             <div style="display:flex; gap:6px;">
-                <input type="text" readonly value="${enrollData.secret}" style="flex:1; padding:0.5rem 0.8rem; background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.15); border-radius:8px; color:#e5cfa4; font-family:monospace; font-size:0.85rem; letter-spacing:1px;">
-                <button type="button" onclick="copyMfaText('${enrollData.secret}', 'Setup key copied to clipboard!')" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; padding:0 0.8rem; cursor:pointer;">
+                <input type="text" readonly value="${enrollData.secret}" style="flex:1; padding:0.5rem 0.8rem; background:rgba(233, 232, 248, 0.4); border:1px solid rgba(48, 46, 92, 0.15); border-radius:8px; color:#34335a; font-family:monospace; font-size:0.85rem; letter-spacing:1px;">
+                <button type="button" onclick="copyMfaText('${enrollData.secret}', 'Setup key copied to clipboard!')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; border-radius:8px; padding:0 0.8rem; cursor:pointer;">
                     <i class="fa-regular fa-copy"></i>
                 </button>
             </div>
@@ -2558,13 +2529,13 @@ window.renderEnrollmentQrStep = function (enrollData) {
 
         <!-- Confirm 6-digit Code -->
         <div style="margin-bottom:1rem;">
-            <label style="display:block; font-size:0.75rem; color:#d7be8e; margin-bottom:4px;">Enter the 6-digit code shown in your app:</label>
-            <input type="text" id="mfa-confirm-code" inputmode="numeric" maxlength="6" placeholder="000000" style="width:100%; padding:0.75rem; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); border-radius:8px; color:#f3e7ce; text-align:center; font-size:1.3rem; letter-spacing:6px; font-weight:700; outline:none;">
+            <label style="display:block; font-size:0.75rem; color:#5b7ec2; margin-bottom:4px;">Enter the 6-digit code shown in your app:</label>
+            <input type="text" id="mfa-confirm-code" inputmode="numeric" maxlength="6" placeholder="000000" style="width:100%; padding:0.75rem; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); border-radius:8px; color:#242346; text-align:center; font-size:1.3rem; letter-spacing:6px; font-weight:700; outline:none;">
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitEnrollmentConfirmation()" id="mfa-confirm-btn" style="background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:#f3e7ce; padding:0.6rem 1.4rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitEnrollmentConfirmation()" id="mfa-confirm-btn" style="background:linear-gradient(135deg, var(--primary), var(--accent)); border:none; color:#242346; padding:0.6rem 1.4rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 <i class="fa-solid fa-check"></i> Activate MFA
             </button>
         </div>
@@ -2622,14 +2593,14 @@ window.renderRecoveryCodesDisplay = function (codes, isInitial = false) {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
 
-    const codesFormatted = (codes || []).map(c => `<div style="background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.1); padding:0.5rem; border-radius:6px; font-family:monospace; font-size:0.95rem; font-weight:700; color:#d7be8e; text-align:center; letter-spacing:1px;">${c}</div>`).join('');
+    const codesFormatted = (codes || []).map(c => `<div style="background:rgba(233, 232, 248, 0.4); border:1px solid rgba(48, 46, 92, 0.1); padding:0.5rem; border-radius:6px; font-family:monospace; font-size:0.95rem; font-weight:700; color:#5b7ec2; text-align:center; letter-spacing:1px;">${c}</div>`).join('');
 
     container.innerHTML = `
-    <div style="background:rgba(143, 66, 18, 0.08); border:1px solid rgba(143, 66, 18, 0.3); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.5rem 0; font-size:1rem; color:#e5cfa4; display:flex; align-items:center; gap:6px;">
+    <div style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.3); border-radius:14px; padding:1.2rem;">
+        <h4 style="margin:0 0 0.5rem 0; font-size:1rem; color:#34335a; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-shield-check"></i> ${isInitial ? 'Setup Complete: Save Recovery Codes' : 'New Recovery Codes Generated'}
         </h4>
-        <p style="font-size:0.82rem; color:#d7be8e; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#5b7ec2; margin:0 0 1rem 0; line-height:1.4;">
             <strong>Important:</strong> If you lose access to your authenticator app, each of these one-time codes can be used once to access your account. Store them securely.
         </p>
 
@@ -2640,15 +2611,15 @@ window.renderRecoveryCodesDisplay = function (codes, isInitial = false) {
 
         <!-- Copy & Download actions -->
         <div style="display:flex; gap:8px; margin-bottom:1rem;">
-            <button type="button" onclick="copyMfaText('${(codes || []).join('\\n')}', 'All 8 recovery codes copied!')" style="flex:1; padding:0.6rem; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <button type="button" onclick="copyMfaText('${(codes || []).join('\\n')}', 'All 8 recovery codes copied!')" style="flex:1; padding:0.6rem; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                 <i class="fa-regular fa-copy"></i> Copy Codes
             </button>
-            <button type="button" onclick="downloadRecoveryCodes(${JSON.stringify(codes).replace(/"/g, '&quot;')})" style="flex:1; padding:0.6rem; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <button type="button" onclick="downloadRecoveryCodes(${JSON.stringify(codes).replace(/"/g, '&quot;')})" style="flex:1; padding:0.6rem; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
                 <i class="fa-solid fa-download"></i> Download .txt
             </button>
         </div>
 
-        <button onclick="openMfaSettingsModal()" style="width:100%; padding:0.75rem; background:linear-gradient(135deg, #d7be8e, #a84e16); border:none; color:#f3e7ce; border-radius:8px; font-weight:600; cursor:pointer;">
+        <button onclick="openMfaSettingsModal()" style="width:100%; padding:0.75rem; background:linear-gradient(135deg, #5b7ec2, #302e5c); border:none; color:#242346; border-radius:8px; font-weight:600; cursor:pointer;">
             <i class="fa-solid fa-circle-check"></i> I have saved my codes
         </button>
     </div>
@@ -2661,24 +2632,24 @@ window.startDisableMfaFlow = function () {
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(168, 78, 22, 0.08); border:1px solid rgba(168, 78, 22, 0.25); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#d97a30; display:flex; align-items:center; gap:6px;">
+    <div style="background:rgba(141, 185, 240, 0.08); border:1px solid rgba(141, 185, 240, 0.25); border-radius:14px; padding:1.2rem;">
+        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#e89a7e; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-triangle-exclamation"></i> Turn Off Two-Factor Authentication
         </h4>
-        <p style="font-size:0.82rem; color:#d7be8e; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#5b7ec2; margin:0 0 1rem 0; line-height:1.4;">
             This will remove the extra security protection from your account. To confirm, enter your current password and a 6-digit authenticator code (or backup code).
         </p>
         <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Current Password</label>
-            <input type="password" id="mfa-disable-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Current Password</label>
+            <input type="password" id="mfa-disable-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
         </div>
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Authenticator Code or Backup Code</label>
-            <input type="text" id="mfa-disable-code" placeholder="6-digit code or XXXX-XXXX" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Authenticator Code or Backup Code</label>
+            <input type="text" id="mfa-disable-code" placeholder="6-digit code or XXXX-XXXX" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitDisableMfa()" id="mfa-disable-btn" style="background:#b85418; border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitDisableMfa()" id="mfa-disable-btn" style="background:#e28c6f; border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 Disable Protection
             </button>
         </div>
@@ -2733,24 +2704,24 @@ window.startRegenerateCodesFlow = function () {
     if (!container) return;
 
     container.innerHTML = `
-    <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.1); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#d7be8e; display:flex; align-items:center; gap:6px;">
+    <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.1); border-radius:14px; padding:1.2rem;">
+        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#5b7ec2; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-rotate"></i> Regenerate Backup Recovery Codes
         </h4>
-        <p style="font-size:0.82rem; color:#d7be8e; margin:0 0 1rem 0; line-height:1.4;">
+        <p style="font-size:0.82rem; color:#5b7ec2; margin:0 0 1rem 0; line-height:1.4;">
             Generating new recovery codes will instantly invalidate all previous codes. Enter your password to continue.
         </p>
         <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Current Password</label>
-            <input type="password" id="mfa-regen-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Current Password</label>
+            <input type="password" id="mfa-regen-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
         </div>
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.75rem; color:#c4aa82; display:block; margin-bottom:4px;">Authenticator 6-Digit Code (Optional verification)</label>
-            <input type="text" id="mfa-regen-code" placeholder="000000" maxlength="6" inputmode="numeric" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Authenticator 6-Digit Code (Optional verification)</label>
+            <input type="text" id="mfa-regen-code" placeholder="000000" maxlength="6" inputmode="numeric" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(243, 231, 206, 0.2); color:#d7be8e; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitRegenerateCodes()" id="mfa-regen-btn" style="background:#a84e16; border:none; color:#f3e7ce; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button onclick="submitRegenerateCodes()" id="mfa-regen-btn" style="background:#302e5c; border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
                 Generate New Codes
             </button>
         </div>
@@ -2811,7 +2782,7 @@ window.loadMfaAuditLogs = async function () {
     }
 
     container.style.display = 'block';
-    container.innerHTML = '<div style="text-align:center; color:#c4aa82; font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching audit logs...</div>';
+    container.innerHTML = '<div style="text-align:center; color:#56557b; font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching audit logs...</div>';
 
     const token = localStorage.getItem('token');
     try {
@@ -2822,7 +2793,7 @@ window.loadMfaAuditLogs = async function () {
         const logs = data.audit_logs || [];
 
         if (logs.length === 0) {
-            container.innerHTML = '<div style="color:#c4aa82; font-size:0.8rem; text-align:center;">No recent security events recorded.</div>';
+            container.innerHTML = '<div style="color:#56557b; font-size:0.8rem; text-align:center;">No recent security events recorded.</div>';
             return;
         }
 
@@ -2830,22 +2801,22 @@ window.loadMfaAuditLogs = async function () {
             const dateStr = new Date(l.created_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
             const isSuccess = l.status === 'SUCCESS';
             return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(243, 231, 206, 0.06); font-size:0.78rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(48, 46, 92, 0.06); font-size:0.78rem;">
                 <div>
-                    <span style="color:${isSuccess ? '#e5cfa4' : '#cc6a24'}; font-weight:600;">${l.event.replace(/_/g, ' ')}</span>
+                    <span style="color:${isSuccess ? '#34335a' : '#df8a6c'}; font-weight:600;">${l.event.replace(/_/g, ' ')}</span>
                     <span style="color:#a88e66; margin-left:6px;">(${l.ip_address || 'local'})</span>
                 </div>
-                <span style="color:#c4aa82;">${dateStr}</span>
+                <span style="color:#56557b;">${dateStr}</span>
             </div>
             `;
         }).join('');
 
         container.innerHTML = `
-        <div style="font-size:0.75rem; color:#c4aa82; margin-bottom:6px; font-weight:600;">Recent Security Activity</div>
+        <div style="font-size:0.75rem; color:#56557b; margin-bottom:6px; font-weight:600;">Recent Security Activity</div>
         ${logRows}
         `;
     } catch (e) {
-        container.innerHTML = '<div style="color:#d97a30; font-size:0.8rem;">Failed to load audit logs.</div>';
+        container.innerHTML = '<div style="color:#e89a7e; font-size:0.8rem;">Failed to load audit logs.</div>';
     }
 };
 
@@ -2956,21 +2927,21 @@ window.openReferEarnModal = async function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:500px; text-align:center;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-gift" style="color:#e5cfa4"></i> Refer & Earn
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-gift" style="color:#34335a"></i> Refer & Earn
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <div class="refer-earn-box">
             <div style="font-size:2.4rem; margin-bottom:0.4rem;">🎁</div>
-            <h4 style="margin:0; font-size:1.2rem; color:#f3e7ce;">Invite Friends, Travel for Free</h4>
-            <p style="margin:6px 0; color:#d7be8e; font-size:0.85rem;">
+            <h4 style="margin:0; font-size:1.2rem; color:#242346;">Invite Friends, Travel for Free</h4>
+            <p style="margin:6px 0; color:#5b7ec2; font-size:0.85rem;">
                 Share your personal code. You both receive <strong>₹250</strong> when your buddy signs up and explores!
             </p>
             
@@ -2983,20 +2954,20 @@ window.openReferEarnModal = async function () {
                 <button onclick="copyReferralCode('${data.referral_code}')" class="btn-small btn-primary" style="flex:1;">
                     <i class="fa-solid fa-copy"></i> Copy Code
                 </button>
-                <button onclick="shareReferralLink('${data.referral_code}')" class="btn-small" style="flex:1; background:linear-gradient(135deg, #a84e16, #a84e16); color:#f3e7ce; border:none;">
+                <button onclick="shareReferralLink('${data.referral_code}')" class="btn-small" style="flex:1; background:linear-gradient(135deg, #302e5c, #302e5c); color:#242346; border:none;">
                     <i class="fa-solid fa-share-nodes"></i> Share Link
                 </button>
             </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-top:1rem;">
-            <div style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:12px; padding:0.8rem;">
-                <div style="font-size:0.75rem; color:#c4aa82;">Wallet Credits</div>
-                <div style="font-size:1.4rem; font-weight:800; color:#d7be8e;">₹${data.referral_credits}</div>
+            <div style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:12px; padding:0.8rem;">
+                <div style="font-size:0.75rem; color:#56557b;">Wallet Credits</div>
+                <div style="font-size:1.4rem; font-weight:800; color:#5b7ec2;">₹${data.referral_credits}</div>
             </div>
-            <div style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:12px; padding:0.8rem;">
-                <div style="font-size:0.75rem; color:#c4aa82;">Buddies Invited</div>
-                <div style="font-size:1.4rem; font-weight:800; color:#d7be8e;">${data.friends_invited || 2}</div>
+            <div style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:12px; padding:0.8rem;">
+                <div style="font-size:0.75rem; color:#56557b;">Buddies Invited</div>
+                <div style="font-size:1.4rem; font-weight:800; color:#5b7ec2;">${data.friends_invited || 2}</div>
             </div>
         </div>
     </div>
@@ -3035,18 +3006,18 @@ window.openFeedbackModal = function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-star" style="color:#d7be8e"></i> Feedback & Rating
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-star" style="color:#5b7ec2"></i> Feedback & Rating
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
-        <p style="margin:0 0 1rem 0; color:#d7be8e; font-size:0.85rem; text-align:center;">
+        <p style="margin:0 0 1rem 0; color:#5b7ec2; font-size:0.85rem; text-align:center;">
             Your feedback shapes TripoNext! How has your travel planning experience been?
         </p>
 
@@ -3058,14 +3029,14 @@ window.openFeedbackModal = function () {
             <span class="rating-star-icon active" onclick="setStarRating(4)">★</span>
             <span class="rating-star-icon active" onclick="setStarRating(5)">★</span>
         </div>
-        <div id="star-desc" style="text-align:center; color:#d7be8e; font-size:0.85rem; font-weight:600; margin-bottom:1rem;">
+        <div id="star-desc" style="text-align:center; color:#5b7ec2; font-size:0.85rem; font-weight:600; margin-bottom:1rem;">
             Excellent! (5/5)
         </div>
 
         <!-- Feedback Category -->
         <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.78rem; color:#d7be8e; display:block; margin-bottom:4px;">Category</label>
-            <select id="feedback-cat" style="width:100%; padding:0.65rem 0.8rem; border-radius:10px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+            <label style="font-size:0.78rem; color:#5b7ec2; display:block; margin-bottom:4px;">Category</label>
+            <select id="feedback-cat" style="width:100%; padding:0.65rem 0.8rem; border-radius:10px; background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 <option value="Overall App Experience">Overall App Experience</option>
                 <option value="AI Itinerary Generator">AI Itinerary Generator</option>
                 <option value="Hotel & Cab Bookings">Hotel & Cab Bookings</option>
@@ -3077,8 +3048,8 @@ window.openFeedbackModal = function () {
 
         <!-- Comments Textarea -->
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.78rem; color:#d7be8e; display:block; margin-bottom:4px;">Your Comments & Suggestions</label>
-            <textarea id="feedback-comments" rows="3" placeholder="Tell us what you loved or what we can improve..." style="width:100%; padding:0.7rem; border-radius:10px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none; resize:none; font-family:inherit;"></textarea>
+            <label style="font-size:0.78rem; color:#5b7ec2; display:block; margin-bottom:4px;">Your Comments & Suggestions</label>
+            <textarea id="feedback-comments" rows="3" placeholder="Tell us what you loved or what we can improve..." style="width:100%; padding:0.7rem; border-radius:10px; background:rgba(48, 46, 92, 0.06); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none; resize:none; font-family:inherit;"></textarea>
         </div>
 
         <button onclick="submitUserFeedback()" class="btn-primary" style="width:100%; padding:0.75rem; border-radius:12px; font-weight:700; border:none; cursor:pointer;">
@@ -3150,15 +3121,15 @@ window.openOffersModal = async function () {
         cardsHTML += `
         <div class="offer-coupon-card">
             <div>
-                <div style="font-weight:700; color:#f3e7ce; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+                <div style="font-weight:700; color:#242346; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
                     <i class="fa-solid ${icon}" style="color:var(--primary)"></i> ${o.title}
                 </div>
-                <div style="font-size:0.78rem; color:#c4aa82; margin:3px 0;">${o.desc}</div>
-                <span style="background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.12); padding:2px 8px; border-radius:6px; font-family:monospace; font-weight:700; color:#d7be8e; font-size:0.8rem;">
+                <div style="font-size:0.78rem; color:#56557b; margin:3px 0;">${o.desc}</div>
+                <span style="background:rgba(48, 46, 92, 0.06); border:1px solid rgba(48, 46, 92, 0.12); padding:2px 8px; border-radius:6px; font-family:monospace; font-weight:700; color:#5b7ec2; font-size:0.8rem;">
                     ${o.code}
                 </span>
             </div>
-            <button onclick="copyOfferCode('${o.code}')" style="background:var(--primary); color:#f3e7ce; border:none; padding:0.45rem 0.9rem; border-radius:8px; font-weight:600; font-size:0.75rem; cursor:pointer;">
+            <button onclick="copyOfferCode('${o.code}')" style="background:var(--primary); color:#242346; border:none; padding:0.45rem 0.9rem; border-radius:8px; font-weight:600; font-size:0.75rem; cursor:pointer;">
                 Copy Code
             </button>
         </div>
@@ -3168,17 +3139,17 @@ window.openOffersModal = async function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:520px; max-height:85vh; overflow-y:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-percent" style="color:#d7be8e"></i> Exclusive Travel Deals & Coupons
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-percent" style="color:#5b7ec2"></i> Exclusive Travel Deals & Coupons
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div style="margin-bottom:0.8rem; font-size:0.82rem; color:#d7be8e;">
+        <div style="margin-bottom:0.8rem; font-size:0.82rem; color:#5b7ec2;">
             Apply these verified coupon codes during checkout in our Bookings Hub to save big!
         </div>
         ${cardsHTML}
@@ -3223,12 +3194,12 @@ window.openHelpSupportModal = async function () {
     let faqHTML = '';
     faqs.forEach((f, idx) => {
         faqHTML += `
-        <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.8rem 1rem; margin-bottom:0.6rem;">
-            <div style="font-weight:600; color:#f3e7ce; font-size:0.88rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.8rem 1rem; margin-bottom:0.6rem;">
+            <div style="font-weight:600; color:#242346; font-size:0.88rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
                 <span>❓ ${f.q}</span>
-                <i class="fa-solid fa-chevron-down" style="font-size:0.75rem; color:#c4aa82;"></i>
+                <i class="fa-solid fa-chevron-down" style="font-size:0.75rem; color:#56557b;"></i>
             </div>
-            <div style="display:none; margin-top:0.5rem; font-size:0.8rem; color:#d7be8e; line-height:1.45; border-top:1px solid rgba(243, 231, 206, 0.06); padding-top:0.4rem;">
+            <div style="display:none; margin-top:0.5rem; font-size:0.8rem; color:#5b7ec2; line-height:1.45; border-top:1px solid rgba(48, 46, 92, 0.06); padding-top:0.4rem;">
                 ${f.a}
             </div>
         </div>
@@ -3238,39 +3209,39 @@ window.openHelpSupportModal = async function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:540px; max-height:85vh; overflow-y:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-headset" style="color:#e5cfa4"></i> Help & Support Center
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-headset" style="color:#34335a"></i> Help & Support Center
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <!-- 24/7 Support Channels -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1.2rem;">
-            <div onclick="closeSubFeatureModal(); toggleChatbot();" style="background:rgba(143, 66, 18, 0.1); border:1px solid rgba(143, 66, 18, 0.25); border-radius:14px; padding:1rem; text-align:center; cursor:pointer;">
-                <i class="fa-solid fa-robot" style="font-size:1.6rem; color:#d7be8e; margin-bottom:6px;"></i>
-                <div style="font-weight:700; color:#f3e7ce; font-size:0.9rem;">AI Travel Assistant</div>
-                <div style="font-size:0.75rem; color:#c4aa82;">Instant 24x7 Answers</div>
+            <div onclick="closeSubFeatureModal(); toggleChatbot();" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.25); border-radius:14px; padding:1rem; text-align:center; cursor:pointer;">
+                <i class="fa-solid fa-robot" style="font-size:1.6rem; color:#5b7ec2; margin-bottom:6px;"></i>
+                <div style="font-weight:700; color:#242346; font-size:0.9rem;">AI Travel Assistant</div>
+                <div style="font-size:0.75rem; color:#56557b;">Instant 24x7 Answers</div>
             </div>
-            <a href="mailto:support@triponext.com?subject=TripoNext%20Support%20Request" style="background:rgba(143, 66, 18, 0.1); border:1px solid rgba(143, 66, 18, 0.25); border-radius:14px; padding:1rem; text-align:center; text-decoration:none; cursor:pointer;">
-                <i class="fa-regular fa-envelope" style="font-size:1.6rem; color:#e5cfa4; margin-bottom:6px;"></i>
-                <div style="font-weight:700; color:#f3e7ce; font-size:0.9rem;">Email Support</div>
-                <div style="font-size:0.75rem; color:#c4aa82;">support@triponext.com</div>
+            <a href="mailto:support@triponext.com?subject=TripoNext%20Support%20Request" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.25); border-radius:14px; padding:1rem; text-align:center; text-decoration:none; cursor:pointer;">
+                <i class="fa-regular fa-envelope" style="font-size:1.6rem; color:#34335a; margin-bottom:6px;"></i>
+                <div style="font-weight:700; color:#242346; font-size:0.9rem;">Email Support</div>
+                <div style="font-size:0.75rem; color:#56557b;">support@triponext.com</div>
             </a>
         </div>
 
-        <h4 style="margin:0 0 0.6rem 0; font-size:0.95rem; color:#f3e7ce;">Frequently Asked Questions</h4>
+        <h4 style="margin:0 0 0.6rem 0; font-size:0.95rem; color:#242346;">Frequently Asked Questions</h4>
         ${faqHTML}
 
         <!-- Quick Ticket Form -->
-        <div style="margin-top:1.2rem; background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:14px; padding:1rem;">
-            <div style="font-weight:700; color:#f3e7ce; font-size:0.9rem; margin-bottom:0.6rem;">Send Support Message</div>
-            <input type="text" id="ticket-subject" placeholder="Issue Subject (e.g., Booking problem)" style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.12); color:#f3e7ce; margin-bottom:0.6rem; outline:none; font-size:0.85rem;">
-            <textarea id="ticket-message" rows="2" placeholder="Describe how we can help you..." style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.12); color:#f3e7ce; outline:none; resize:none; font-family:inherit; font-size:0.85rem; margin-bottom:0.6rem;"></textarea>
+        <div style="margin-top:1.2rem; background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:14px; padding:1rem;">
+            <div style="font-weight:700; color:#242346; font-size:0.9rem; margin-bottom:0.6rem;">Send Support Message</div>
+            <input type="text" id="ticket-subject" placeholder="Issue Subject (e.g., Booking problem)" style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(48, 46, 92, 0.06); border:1px solid rgba(48, 46, 92, 0.12); color:#242346; margin-bottom:0.6rem; outline:none; font-size:0.85rem;">
+            <textarea id="ticket-message" rows="2" placeholder="Describe how we can help you..." style="width:100%; padding:0.6rem; border-radius:8px; background:rgba(48, 46, 92, 0.06); border:1px solid rgba(48, 46, 92, 0.12); color:#242346; outline:none; resize:none; font-family:inherit; font-size:0.85rem; margin-bottom:0.6rem;"></textarea>
             <button onclick="submitSupportTicket()" class="btn-small btn-primary" style="width:100%;">
                 <i class="fa-solid fa-paper-plane"></i> Submit Support Ticket
             </button>
@@ -3307,34 +3278,34 @@ window.submitSupportTicket = async function () {
 window.openPrivacyModal = function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:560px; max-height:85vh; overflow-y:auto; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(243, 231, 206, 0.08); padding-bottom:0.8rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(48, 46, 92, 0.08); padding-bottom:0.8rem;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
-                <i class="fa-solid fa-shield-halved" style="color:#d7be8e"></i> TripoNext Privacy Policy
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
+                <i class="fa-solid fa-shield-halved" style="color:#5b7ec2"></i> TripoNext Privacy Policy
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div style="font-size:0.88rem; color:#d7be8e; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
+        <div style="font-size:0.88rem; color:#5b7ec2; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
             <p style="margin:0;"><strong>Last Updated:</strong> October 2026</p>
-            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#d7be8e;"><i class="fa-solid fa-lock" style="margin-right:6px;"></i> 1. Your Personal Data Stays Yours</h4>
+            <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#5b7ec2;"><i class="fa-solid fa-lock" style="margin-right:6px;"></i> 1. Your Personal Data Stays Yours</h4>
                 <p style="margin:0;">TripoNext never sells your personal travel information or location data to third parties. All your saved trips, budget sheets, and packing preferences are stored locally in your browser and synchronized securely with encrypted SQLite servers.</p>
             </div>
-            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#e5cfa4;"><i class="fa-solid fa-wifi" style="margin-right:6px;"></i> 2. Offline Mode & Local Storage</h4>
+            <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#34335a;"><i class="fa-solid fa-wifi" style="margin-right:6px;"></i> 2. Offline Mode & Local Storage</h4>
                 <p style="margin:0;">To provide offline travel access during airplane rides and remote mountain areas, the app stores itineraries in your browser's IndexedDB and localStorage cache. You can wipe this data anytime from Profile &gt; Offline Cache Manager.</p>
             </div>
-            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#cc6a24;"><i class="fa-solid fa-handshake" style="margin-right:6px;"></i> 3. Community & Buddy Chat Privacy</h4>
+            <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#df8a6c;"><i class="fa-solid fa-handshake" style="margin-right:6px;"></i> 3. Community & Buddy Chat Privacy</h4>
                 <p style="margin:0;">Public posts on the Community feed are visible to fellow travelers. Private buddy chat messages are direct and protected with authenticated session tokens.</p>
             </div>
         </div>
         <div style="margin-top:1.2rem; text-align:right;">
-            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:#f3e7ce; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
+            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:#242346; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
                 <i class="fa-solid fa-check"></i> Got It
             </button>
         </div>
@@ -3346,34 +3317,34 @@ window.openPrivacyModal = function () {
 window.openTermsModal = function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:560px; max-height:85vh; overflow-y:auto; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(243, 231, 206, 0.08); padding-bottom:0.8rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(48, 46, 92, 0.08); padding-bottom:0.8rem;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
-                <i class="fa-solid fa-file-contract" style="color:#cc6a24"></i> TripoNext Terms of Service
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
+                <i class="fa-solid fa-file-contract" style="color:#df8a6c"></i> TripoNext Terms of Service
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <div style="font-size:0.88rem; color:#d7be8e; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
+        <div style="font-size:0.88rem; color:#5b7ec2; line-height:1.6; display:flex; flex-direction:column; gap:0.9rem;">
             <p style="margin:0;"><strong>Effective Date:</strong> October 2026</p>
-            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#cc6a24;"><i class="fa-solid fa-ticket" style="margin-right:6px;"></i> 1. Smart Bookings & Vouchers</h4>
+            <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#df8a6c;"><i class="fa-solid fa-ticket" style="margin-right:6px;"></i> 1. Smart Bookings & Vouchers</h4>
                 <p style="margin:0;">Bookings made via the in-app Bookings Hub generate digital confirmation vouchers and e-tickets. Cancellations and refunds adhere to partner operator rules and can be managed directly in the My Trips portal.</p>
             </div>
-            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#d7be8e;"><i class="fa-solid fa-robot" style="margin-right:6px;"></i> 2. AI Travel Plan Disclaimers</h4>
+            <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#5b7ec2;"><i class="fa-solid fa-robot" style="margin-right:6px;"></i> 2. AI Travel Plan Disclaimers</h4>
                 <p style="margin:0;">The AI Magic Trip Planner suggests real routes, local attractions, and estimated costs. Travelers are encouraged to verify seasonal opening hours and weather warnings before departing.</p>
             </div>
-            <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.8rem;">
-                <h4 style="margin:0 0 0.4rem 0; color:#d7be8e;"><i class="fa-solid fa-users" style="margin-right:6px;"></i> 3. Community Safety & Verification</h4>
+            <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.8rem;">
+                <h4 style="margin:0 0 0.4rem 0; color:#5b7ec2;"><i class="fa-solid fa-users" style="margin-right:6px;"></i> 3. Community Safety & Verification</h4>
                 <p style="margin:0;">When connecting with travel buddies, verify member badges and coordinate group meetups in public hubs. Disrespectful behavior or spam will result in immediate suspension.</p>
             </div>
         </div>
         <div style="margin-top:1.2rem; text-align:right;">
-            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:#f3e7ce; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
+            <button onclick="closeSubFeatureModal()" class="btn" style="background:linear-gradient(135deg,var(--primary),var(--primary-hover)); color:#242346; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; font-weight:600;">
                 <i class="fa-solid fa-check"></i> Accept & Continue
             </button>
         </div>
@@ -3393,44 +3364,44 @@ window.openOfflineManager = function () {
     const content = `
     <div class="modal-content glassmorphism" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <button onclick="closeSubFeatureModal()" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <button onclick="closeSubFeatureModal()" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-wifi" style="color:var(--primary)"></i> Offline Mode & Cache Manager
             </h3>
-            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <div class="offline-status-card ${isOnline ? 'is-online' : ''}">
             <div style="display:flex; align-items:center; gap:10px;">
-                <i class="fa-solid ${isOnline ? 'fa-signal' : 'fa-plane-slash'}" style="font-size:1.4rem; color:${isOnline ? '#e5cfa4' : '#a84e16'};"></i>
+                <i class="fa-solid ${isOnline ? 'fa-signal' : 'fa-plane-slash'}" style="font-size:1.4rem; color:${isOnline ? '#34335a' : '#302e5c'};"></i>
                 <div>
-                    <div style="font-weight:700; color:#f3e7ce;">Network Status: ${isOnline ? 'Connected (Online)' : 'No Internet (Offline)'}</div>
-                    <div style="font-size:0.75rem; color:#c4aa82;">${isOnline ? 'Live cloud sync active with servers' : 'Serving only explicitly saved itineraries'}</div>
+                    <div style="font-weight:700; color:#242346;">Network Status: ${isOnline ? 'Connected (Online)' : 'No Internet (Offline)'}</div>
+                    <div style="font-size:0.75rem; color:#56557b;">${isOnline ? 'Live cloud sync active with servers' : 'Serving only explicitly saved itineraries'}</div>
                 </div>
             </div>
         </div>
 
-        <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:14px; padding:1rem; margin-bottom:1rem;">
+        <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:14px; padding:1rem; margin-bottom:1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                <span style="font-size:0.85rem; color:#d7be8e;">Cached Offline Trips</span>
-                <span style="background:rgba(168, 78, 22, 0.2); color:var(--primary); font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.8rem;">
+                <span style="font-size:0.85rem; color:#5b7ec2;">Cached Offline Trips</span>
+                <span style="background:rgba(141, 185, 240, 0.2); color:var(--primary); font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.8rem;">
                     ${localTrips.length} Saved
                 </span>
             </div>
-            <p style="margin:0; font-size:0.78rem; color:#c4aa82; line-height:1.4;">
+            <p style="margin:0; font-size:0.78rem; color:#56557b; line-height:1.4;">
                 TripoNext allows viewing saved itineraries without cellular connectivity. If old test trips or stale data are displaying, purge the offline cache below.
             </p>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
-            <button onclick="clearOfflineCache()" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.35); color:#d97a30; padding:0.75rem; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <button onclick="clearOfflineCache()" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.35); color:#e89a7e; padding:0.75rem; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                 <i class="fa-solid fa-trash-can"></i> Clear All Offline Cached Data
             </button>
-            <button onclick="closeSubFeatureModal()" class="btn-small" style="background:rgba(243, 231, 206, 0.1); color:#f3e7ce; border:none; padding:0.7rem; border-radius:12px; cursor:pointer;">
+            <button onclick="closeSubFeatureModal()" class="btn-small" style="background:rgba(48, 46, 92, 0.1); color:#242346; border:none; padding:0.7rem; border-radius:12px; cursor:pointer;">
                 Done
             </button>
         </div>
@@ -3484,10 +3455,10 @@ window.openBookingsHub = function (activeTab = 'hotels') {
     <div class="booking-modal-content">
         <!-- Header -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-plane-departure" style="color:var(--primary)"></i> Travel & Bookings Hub
             </h3>
-            <button onclick="closeBookingsHub()" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="closeBookingsHub()" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -3511,14 +3482,14 @@ window.openBookingsHub = function (activeTab = 'hotels') {
                 <span>Buses</span>
             </button>
             <button class="booking-tab-btn ${_currentBookingTab === 'my-bookings' ? 'active' : ''}" onclick="switchBookingTab('my-bookings')">
-                <i class="fa-solid fa-ticket" style="color: #d7be8e;"></i>
+                <i class="fa-solid fa-ticket" style="color: #5b7ec2;"></i>
                 <span>My Bookings</span>
             </button>
         </div>
 
         <!-- Tab Content Container -->
         <div id="booking-tab-content">
-            <div style="text-align:center; padding:2rem; color:#c4aa82;">
+            <div style="text-align:center; padding:2rem; color:#56557b;">
                 <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:var(--primary);"></i>
                 <div style="margin-top:8px;">Fetching best travel fares...</div>
             </div>
@@ -3551,17 +3522,17 @@ async function renderBookingTabContent(tab) {
         container.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
             <div>
-                <h4 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
-                    <i class="fa-solid fa-receipt" style="color:#d7be8e;"></i> My Confirmed Tickets & Boarding Passes
+                <h4 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-receipt" style="color:#5b7ec2;"></i> My Confirmed Tickets & Boarding Passes
                 </h4>
-                <span style="font-size:0.8rem; color:#c4aa82;">Instant digital verification & QR boarding passes</span>
+                <span style="font-size:0.8rem; color:#56557b;">Instant digital verification & QR boarding passes</span>
             </div>
             <button onclick="switchBookingTab('hotels')" class="btn-small btn-primary" style="padding:0.4rem 0.8rem; border-radius:8px; font-size:0.8rem;">
                 <i class="fa-solid fa-plus"></i> New Booking
             </button>
         </div>
         <div id="hub-my-bookings-list" class="active-bookings-grid">
-            <div style="text-align:center; padding:2rem; color:#c4aa82;">
+            <div style="text-align:center; padding:2rem; color:#56557b;">
                 <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
                 <p style="margin-top:8px;">Loading your active bookings...</p>
             </div>
@@ -3585,7 +3556,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="hotels-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Loading hotels...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Loading hotels...</div>
         </div>
         `;
         fetchHotelResults();
@@ -3600,7 +3571,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="cabs-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Finding nearby drivers...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Finding nearby drivers...</div>
         </div>
         `;
         fetchCabResults();
@@ -3615,7 +3586,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="flights-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Searching best airline rates...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Searching best airline rates...</div>
         </div>
         `;
         fetchFlightResults();
@@ -3630,7 +3601,7 @@ async function renderBookingTabContent(tab) {
             </button>
         </div>
         <div id="buses-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#c4aa82;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching Volvo & Sleeper buses...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching Volvo & Sleeper buses...</div>
         </div>
         `;
         fetchBusResults();
@@ -3700,10 +3671,10 @@ function getFallbackHotels(city = 'Manali') {
 
 function getFallbackCabs(pickup = 'Airport', drop = 'City Center') {
     return [
-        { id: 'cab-mini', category: 'Economy Go', vehicle: 'Maruti WagonR / Swift', icon: 'fa-taxi', badgeColor: '#e5cfa4', capacity: '4 Seats (Small Bag)', eta: '3-5 mins away', perKm: 14, estimatedFare: 449, tag: 'Most Affordable' },
-        { id: 'cab-sedan', category: 'Comfort Sedan', vehicle: 'Maruti Dzire / Honda Amaze', icon: 'fa-car-side', badgeColor: '#e5cfa4', capacity: '4 Seats (2 Large Bags)', eta: '4 mins away', perKm: 18, estimatedFare: 689, tag: 'Top Comfort' },
-        { id: 'cab-suv', category: 'Prime SUV', vehicle: 'Toyota Innova Crysta / Ertiga', icon: 'fa-van-shuttle', badgeColor: '#a84e16', capacity: '6-7 Seats (4 Bags)', eta: '7 mins away', perKm: 24, estimatedFare: 1199, tag: 'Group & Luggage' },
-        { id: 'cab-luxury', category: 'Executive Luxury', vehicle: 'Mercedes-Benz C-Class / Audi A4', icon: 'fa-crown', badgeColor: '#e5cfa4', capacity: '4 Seats (VIP Chauffeur)', eta: '12 mins away', perKm: 45, estimatedFare: 2899, tag: 'VIP Experience' }
+        { id: 'cab-mini', category: 'Economy Go', vehicle: 'Maruti WagonR / Swift', icon: 'fa-taxi', badgeColor: '#34335a', capacity: '4 Seats (Small Bag)', eta: '3-5 mins away', perKm: 14, estimatedFare: 449, tag: 'Most Affordable' },
+        { id: 'cab-sedan', category: 'Comfort Sedan', vehicle: 'Maruti Dzire / Honda Amaze', icon: 'fa-car-side', badgeColor: '#34335a', capacity: '4 Seats (2 Large Bags)', eta: '4 mins away', perKm: 18, estimatedFare: 689, tag: 'Top Comfort' },
+        { id: 'cab-suv', category: 'Prime SUV', vehicle: 'Toyota Innova Crysta / Ertiga', icon: 'fa-van-shuttle', badgeColor: '#302e5c', capacity: '6-7 Seats (4 Bags)', eta: '7 mins away', perKm: 24, estimatedFare: 1199, tag: 'Group & Luggage' },
+        { id: 'cab-luxury', category: 'Executive Luxury', vehicle: 'Mercedes-Benz C-Class / Audi A4', icon: 'fa-crown', badgeColor: '#34335a', capacity: '4 Seats (VIP Chauffeur)', eta: '12 mins away', perKm: 45, estimatedFare: 2899, tag: 'VIP Experience' }
     ];
 }
 
@@ -3749,32 +3720,32 @@ window.fetchHotelResults = async function () {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-shield-halved" style="color:#d7be8e; margin-right:4px;"></i> Guaranteed Instant Digital Boarding Pass • Zero Cancellation Fee</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-shield-halved" style="color:#5b7ec2; margin-right:4px;"></i> Guaranteed Instant Digital Boarding Pass • Zero Cancellation Fee</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#d7be8e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Booking.com <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.makemytrip.com/hotels/" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">MakeMyTrip <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Booking.com <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.makemytrip.com/hotels/" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">MakeMyTrip <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
     let html = partnerBar;
     hotels.forEach(h => {
-        const amenitiesPills = (h.amenities || []).slice(0, 3).map(a => `<span style="background:rgba(243, 231, 206, 0.06); padding:2px 8px; border-radius:6px; font-size:0.72rem; color:#d7be8e;">✓ ${a}</span>`).join('');
+        const amenitiesPills = (h.amenities || []).slice(0, 3).map(a => `<span style="background:rgba(48, 46, 92, 0.06); padding:2px 8px; border-radius:6px; font-size:0.72rem; color:#5b7ec2;">✓ ${a}</span>`).join('');
         const safeName = (h.name || 'Hotel').replace(/'/g, "\\'");
         const safeAddr = (h.address || city).replace(/'/g, "\\'");
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
-                    <div style="font-weight:700; color:#f3e7ce; font-size:1rem;">${h.name}</div>
-                    <div style="font-size:0.78rem; color:#c4aa82; margin:2px 0;">📍 ${h.address}</div>
+                    <div style="font-weight:700; color:#242346; font-size:1rem;">${h.name}</div>
+                    <div style="font-size:0.78rem; color:#56557b; margin:2px 0;">📍 ${h.address}</div>
                     <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
-                        <span style="background:#d7be8e; color:#1c120c; padding:1px 6px; border-radius:4px; font-size:0.75rem; font-weight:700;">★ ${h.rating}</span>
+                        <span style="background:#5b7ec2; color:#242346; padding:1px 6px; border-radius:4px; font-size:0.75rem; font-weight:700;">★ ${h.rating}</span>
                         <span style="font-size:0.75rem; color:#a88e66;">(${h.reviewsCount} verified reviews)</span>
                     </div>
                 </div>
-                <span style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#e5cfa4; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                <span style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#34335a; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
                     ${h.tag}
                 </span>
             </div>
@@ -3784,10 +3755,10 @@ window.fetchHotelResults = async function () {
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(h.pricePerNight).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#c4aa82;"> / night</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> / night</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.name + ' ' + city)}" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.16); border:1px solid rgba(143, 66, 18, 0.35); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.name + ' ' + city)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.16); border:1px solid rgba(48, 46, 92, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
                     <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'hotel', title: '${safeName}', subtitle: 'Deluxe Room for 2 Guests', price: ${h.pricePerNight}, destination: '${city}', details: '${safeAddr}' })">
                         <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Room
                     </button>
@@ -3822,11 +3793,11 @@ window.fetchCabResults = async function () {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-clock-rotate-left" style="color:#d7be8e; margin-right:4px;"></i> Verified Commercial Drivers • Free cancellation before pickup</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-clock-rotate-left" style="color:#5b7ec2; margin-right:4px;"></i> Verified Commercial Drivers • Free cancellation before pickup</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://m.uber.com/looking" target="_blank" rel="noopener" style="background:rgba(243, 231, 206, 0.1); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.olacabs.com" target="_blank" rel="noopener" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#e5cfa4; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Ola <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://m.uber.com/looking" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.olacabs.com" target="_blank" rel="noopener" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#34335a; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Ola <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
@@ -3837,7 +3808,7 @@ window.fetchCabResults = async function () {
         const veh = c.vehicle || c.model || 'AC Sedan';
         const fare = c.estimatedFare || c.price || 999;
         const cap = c.capacity || `${c.seats || 4} Seats • AC`;
-        const bColor = c.badgeColor || '#d7be8e';
+        const bColor = c.badgeColor || '#5b7ec2';
         const iconCls = c.icon || 'fa-taxi';
         const tag = c.tag || 'Verified Ride';
         const perKm = c.perKm || 16;
@@ -3846,12 +3817,12 @@ window.fetchCabResults = async function () {
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div style="display:flex; gap:12px; align-items:center;">
-                    <div style="width:42px; height:42px; border-radius:12px; background:rgba(243, 231, 206, 0.06); display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:${bColor};">
+                    <div style="width:42px; height:42px; border-radius:12px; background:rgba(48, 46, 92, 0.06); display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:${bColor};">
                         <i class="fa-solid ${iconCls}"></i>
                     </div>
                     <div>
-                        <div style="font-weight:700; color:#f3e7ce; font-size:1rem;">${cat} • <span style="font-size:0.85rem; color:#c4aa82; font-weight:normal;">${veh}</span></div>
-                        <div style="font-size:0.75rem; color:#c4aa82;">${cap} • <i class="fa-solid fa-clock" style="color:#d7be8e;"></i> ${c.eta || '5 mins'}</div>
+                        <div style="font-weight:700; color:#242346; font-size:1rem;">${cat} • <span style="font-size:0.85rem; color:#56557b; font-weight:normal;">${veh}</span></div>
+                        <div style="font-size:0.75rem; color:#56557b;">${cap} • <i class="fa-solid fa-clock" style="color:#5b7ec2;"></i> ${c.eta || '5 mins'}</div>
                     </div>
                 </div>
                 <span style="background:${bColor}22; border:1px solid ${bColor}55; color:${bColor}; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
@@ -3861,10 +3832,10 @@ window.fetchCabResults = async function () {
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(fare).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#c4aa82;"> (₹${perKm}/km)</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> (₹${perKm}/km)</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(drop)}" target="_blank" rel="noopener" style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <a href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(drop)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
                     <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'cab', title: '${safeTitle}', subtitle: '${pickup} to ${drop}', price: ${fare}, destination: '${drop}', origin: '${pickup}', details: '${cap} • ${c.eta || '5 mins'}' })">
                         <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Cab
                     </button>
@@ -3899,11 +3870,11 @@ window.fetchFlightResults = async function () {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-plane" style="color:#d7be8e; margin-right:4px;"></i> Live airline tariffs • Official DGCA verified airlines</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-plane" style="color:#5b7ec2; margin-right:4px;"></i> Live airline tariffs • Official DGCA verified airlines</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.skyscanner.co.in" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#d7be8e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Skyscanner <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.google.com/travel/flights" target="_blank" rel="noopener" style="background:rgba(243, 231, 206, 0.1); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Google Flights <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.skyscanner.co.in" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Skyscanner <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.google.com/travel/flights" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Google Flights <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
@@ -3917,25 +3888,25 @@ window.fetchFlightResults = async function () {
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
-                    <div style="font-weight:700; color:#f3e7ce; font-size:1rem; display:flex; align-items:center; gap:8px;">
-                        <i class="fa-solid fa-plane" style="color:#d7be8e"></i> ${f.airline} • <span style="font-size:0.8rem; color:#c4aa82;">${f.flightNumber}</span>
+                    <div style="font-weight:700; color:#242346; font-size:1rem; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-plane" style="color:#5b7ec2"></i> ${f.airline} • <span style="font-size:0.8rem; color:#56557b;">${f.flightNumber}</span>
                     </div>
-                    <div style="font-size:0.85rem; color:#d7be8e; margin-top:4px; font-weight:600;">
+                    <div style="font-size:0.85rem; color:#5b7ec2; margin-top:4px; font-weight:600;">
                         ${f.departureTime} (${f.origin}) ➔ ${f.arrivalTime} (${f.destination})
                     </div>
-                    <div style="font-size:0.75rem; color:#c4aa82;">${f.duration} • ${f.stops} • ${baggage}</div>
+                    <div style="font-size:0.75rem; color:#56557b;">${f.duration} • ${f.stops} • ${baggage}</div>
                 </div>
-                <span style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#d7be8e; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                <span style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
                     ${tag}
                 </span>
             </div>
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(f.price).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#c4aa82;"> / passenger</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> / passenger</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://www.google.com/travel/flights?q=Flights%20from%20${encodeURIComponent(f.origin)}%20to%20${encodeURIComponent(f.destination)}" target="_blank" rel="noopener" style="background:rgba(143, 66, 18, 0.14); border:1px solid rgba(143, 66, 18, 0.35); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <a href="https://www.google.com/travel/flights?q=Flights%20from%20${encodeURIComponent(f.origin)}%20to%20${encodeURIComponent(f.destination)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.14); border:1px solid rgba(48, 46, 92, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
                     <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'flight', title: '${safeTitle}', subtitle: '${f.origin} to ${f.destination} (${f.departureTime})', price: ${f.price}, destination: '${to}', origin: '${from}', details: '${f.duration} • ${baggage}' })">
                         <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Flight
                     </button>
@@ -3970,11 +3941,11 @@ window.fetchBusResults = async function () {
     }
 
     let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#c4aa82;"><i class="fa-solid fa-bus" style="color:#a84e16; margin-right:4px;"></i> AC Volvo & Multi-Axle Operators • Live GPS tracking</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-bus" style="color:#302e5c; margin-right:4px;"></i> AC Volvo & Multi-Axle Operators • Live GPS tracking</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.redbus.in" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#d97a30; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.abhibus.com" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">AbhiBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.redbus.in" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.abhibus.com" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">AbhiBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
@@ -3991,26 +3962,26 @@ window.fetchBusResults = async function () {
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
-                    <div style="font-weight:700; color:#f3e7ce; font-size:1rem; display:flex; align-items:center; gap:8px;">
+                    <div style="font-weight:700; color:#242346; font-size:1rem; display:flex; align-items:center; gap:8px;">
                         <i class="fa-solid fa-bus" style="color:var(--primary)"></i> ${b.operator}
                     </div>
-                    <div style="font-size:0.78rem; color:#c4aa82; margin:2px 0;">${bType}</div>
-                    <div style="font-size:0.85rem; color:#d7be8e; font-weight:600;">
+                    <div style="font-size:0.78rem; color:#56557b; margin:2px 0;">${bType}</div>
+                    <div style="font-size:0.85rem; color:#5b7ec2; font-weight:600;">
                         ${dep} (${from}) ➔ ${arr} (${to})
                     </div>
-                    <div style="font-size:0.75rem; color:#c4aa82;">${b.duration} • 💺 ${seatsLeft} seats left • ★ ${b.rating || 4.7}</div>
+                    <div style="font-size:0.75rem; color:#56557b;">${b.duration} • 💺 ${seatsLeft} seats left • ★ ${b.rating || 4.7}</div>
                 </div>
-                <span style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
+                <span style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
                     ${bTag}
                 </span>
             </div>
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(b.price).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#c4aa82;"> / seat</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> / seat</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://www.redbus.in/bus-tickets/${encodeURIComponent(from.toLowerCase())}-to-${encodeURIComponent(to.toLowerCase())}" target="_blank" rel="noopener" style="background:rgba(168, 78, 22, 0.14); border:1px solid rgba(168, 78, 22, 0.35); color:#e5cfa4; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <a href="https://www.redbus.in/bus-tickets/${encodeURIComponent(from.toLowerCase())}-to-${encodeURIComponent(to.toLowerCase())}" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.14); border:1px solid rgba(141, 185, 240, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
                     <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'bus', title: '${safeOperator}', subtitle: '${from} to ${to} (${dep})', price: ${b.price}, destination: '${to}', origin: '${from}', details: '${bType} • ${b.duration}' })">
                         <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Seat
                     </button>
@@ -4135,69 +4106,69 @@ function renderPaymentGatewayModalContent() {
     modal.innerHTML = `
     <div class="payment-gateway-dialog">
         <!-- Header -->
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(243, 231, 206, 0.1); padding-bottom:0.8rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(48, 46, 92, 0.1); padding-bottom:0.8rem;">
             <div style="display:flex; align-items:center; gap:10px;">
-                <div style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#e5cfa4; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                <div style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <div>
-                    <h3 style="margin:0; font-size:1.15rem; color:#f3e7ce;">TripoNext Secure Checkout</h3>
-                    <div style="font-size:0.75rem; color:#c4aa82;"><i class="fa-solid fa-shield-halved" style="color:#d7be8e;"></i> 256-bit Bank Grade SSL Encryption • Instant Digital E-Ticket</div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#242346;">TripoNext Secure Checkout</h3>
+                    <div style="font-size:0.75rem; color:#56557b;"><i class="fa-solid fa-shield-halved" style="color:#5b7ec2;"></i> 256-bit Bank Grade SSL Encryption • Instant Digital E-Ticket</div>
                 </div>
             </div>
-            <button onclick="closePaymentGatewayModal()" style="background:none; border:none; color:#c4aa82; font-size:1.4rem; cursor:pointer;">
+            <button onclick="closePaymentGatewayModal()" style="background:none; border:none; color:#56557b; font-size:1.4rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <div class="payment-grid-layout">
             <!-- Left Column: Item Summary & Price Breakdown -->
-            <div style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.08); border-radius:18px; padding:1.2rem; display:flex; flex-direction:column; gap:1rem;">
+            <div style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.08); border-radius:18px; padding:1.2rem; display:flex; flex-direction:column; gap:1rem;">
                 <!-- Item Card -->
                 <div>
-                    <span style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">
+                    <span style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">
                         ${item.type} Booking
                     </span>
-                    <h4 style="margin:6px 0 2px 0; font-size:1.15rem; color:#f3e7ce; display:flex; align-items:center; gap:6px;">
+                    <h4 style="margin:6px 0 2px 0; font-size:1.15rem; color:#242346; display:flex; align-items:center; gap:6px;">
                         ${typeEmoji} ${item.title}
                     </h4>
-                    <p style="margin:0; font-size:0.82rem; color:#c4aa82;">${item.subtitle || item.details}</p>
+                    <p style="margin:0; font-size:0.82rem; color:#56557b;">${item.subtitle || item.details}</p>
                 </div>
 
                 <div class="ticket-tear-line"></div>
 
                 <!-- Price Breakdown Table -->
                 <div style="display:flex; flex-direction:column; gap:8px; font-size:0.85rem;">
-                    <div style="display:flex; justify-content:space-between; color:#d7be8e;">
+                    <div style="display:flex; justify-content:space-between; color:#5b7ec2;">
                         <span>Base Tariff</span>
                         <span style="font-weight:600;">₹${baseFare.toLocaleString()}</span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; color:#d7be8e;">
+                    <div style="display:flex; justify-content:space-between; color:#5b7ec2;">
                         <span>Govt. GST & Taxes (5%)</span>
                         <span style="font-weight:600;">₹${taxes.toLocaleString()}</span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; color:#e5cfa4;">
+                    <div style="display:flex; justify-content:space-between; color:#34335a;">
                         <span>Convenience & Booking Fee</span>
                         <span style="font-weight:700;">FREE (₹0)</span>
                     </div>
-                    <div id="checkout-discount-row" style="display:none; justify-content:space-between; color:#d7be8e;">
+                    <div id="checkout-discount-row" style="display:none; justify-content:space-between; color:#5b7ec2;">
                         <span>Promo Code Discount</span>
                         <span id="checkout-discount-val" style="font-weight:700;">-₹0</span>
                     </div>
                     <div class="ticket-tear-line"></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; color:#f3e7ce; font-size:1.1rem; font-weight:800;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; color:#242346; font-size:1.1rem; font-weight:800;">
                         <span>Total Payable</span>
-                        <span id="checkout-net-total" style="color:#d7be8e; font-size:1.3rem;">₹${netTotal.toLocaleString()}</span>
+                        <span id="checkout-net-total" style="color:#5b7ec2; font-size:1.3rem;">₹${netTotal.toLocaleString()}</span>
                     </div>
                 </div>
 
                 <!-- Promo Coupons -->
-                <div style="background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.06); border-radius:12px; padding:0.8rem;">
-                    <div style="font-size:0.78rem; color:#d7be8e; font-weight:600; margin-bottom:6px;">
+                <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.06); border-radius:12px; padding:0.8rem;">
+                    <div style="font-size:0.78rem; color:#5b7ec2; font-weight:600; margin-bottom:6px;">
                         <i class="fa-solid fa-tag" style="color:var(--primary); margin-right:4px;"></i> Have a Promo Code?
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <input type="text" id="payment-coupon-input" placeholder="e.g. TRIPNEXT500" style="background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.82rem; flex:1; outline:none; text-transform:uppercase;">
+                        <input type="text" id="payment-coupon-input" placeholder="e.g. TRIPNEXT500" style="background:rgba(233, 232, 248, 0.4); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.82rem; flex:1; outline:none; text-transform:uppercase;">
                         <button onclick="applyPaymentCoupon()" class="btn-small btn-primary" style="padding:0.45rem 0.9rem; border-radius:8px; font-size:0.8rem; cursor:pointer;">
                             Apply
                         </button>
@@ -4213,12 +4184,12 @@ function renderPaymentGatewayModalContent() {
             <div>
                 <!-- Traveler Details -->
                 <div style="margin-bottom:1rem;">
-                    <div style="font-size:0.85rem; color:#d7be8e; font-weight:700; margin-bottom:8px;">
-                        <i class="fa-solid fa-user-check" style="color:#d7be8e; margin-right:4px;"></i> Passenger / Guest Details
+                    <div style="font-size:0.85rem; color:#5b7ec2; font-weight:700; margin-bottom:8px;">
+                        <i class="fa-solid fa-user-check" style="color:#5b7ec2; margin-right:4px;"></i> Passenger / Guest Details
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <input type="text" id="checkout-guest-name" value="${user.name}" placeholder="Full Name" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                        <input type="text" id="checkout-guest-phone" value="${user.phone || '+91 98765 43210'}" placeholder="Mobile Number" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-guest-name" value="${user.name}" placeholder="Full Name" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-guest-phone" value="${user.phone || '+91 98765 43210'}" placeholder="Mobile Number" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
                     </div>
                 </div>
 
@@ -4243,24 +4214,24 @@ function renderPaymentGatewayModalContent() {
                     <div class="upi-qr-box">
                         <div class="upi-scan-radar"></div>
                         <div style="display:flex; justify-content:center; margin-bottom:8px;">
-                            <div style="background:#f3e7ce; padding:8px; border-radius:12px; display:inline-block; box-shadow:0 6px 20px rgba(38, 25, 18, 0.4);">
+                            <div style="background:#242346; padding:8px; border-radius:12px; display:inline-block; box-shadow:0 6px 20px rgba(233, 232, 248, 0.4);">
                                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=triponext@axisbank%26pn=TripoNext%26am=${netTotal}%26cu=INR" alt="UPI QR" style="width:130px; height:130px; display:block;">
                             </div>
                         </div>
-                        <div style="font-size:0.85rem; font-weight:700; color:#f3e7ce;">Scan with any UPI App</div>
-                        <div style="display:flex; justify-content:center; gap:8px; margin:6px 0; font-size:0.75rem; color:#c4aa82;">
+                        <div style="font-size:0.85rem; font-weight:700; color:#242346;">Scan with any UPI App</div>
+                        <div style="display:flex; justify-content:center; gap:8px; margin:6px 0; font-size:0.75rem; color:#56557b;">
                             <span>GPay</span> • <span>PhonePe</span> • <span>Paytm</span> • <span>BHIM</span> • <span>CRED</span>
                         </div>
-                        <div style="font-size:0.75rem; color:#d7be8e; font-weight:600;">
+                        <div style="font-size:0.75rem; color:#5b7ec2; font-weight:600;">
                             <i class="fa-solid fa-clock"></i> Live QR expires in <span id="upi-qr-timer">04:59</span>
                         </div>
                     </div>
 
                     <div style="margin-top:10px;">
-                        <label style="display:block; font-size:0.78rem; color:#d7be8e; margin-bottom:4px;">Or Pay via UPI ID / VPA</label>
+                        <label style="display:block; font-size:0.78rem; color:#5b7ec2; margin-bottom:4px;">Or Pay via UPI ID / VPA</label>
                         <div style="display:flex; gap:6px;">
-                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="rahul@oksbi" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
-                            <button type="button" onclick="showAppToast('VPA verified: rahul@oksbi ✓', 'success')" class="btn-small" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#e5cfa4; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
+                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="rahul@oksbi" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
+                            <button type="button" onclick="showAppToast('VPA verified: rahul@oksbi ✓', 'success')" class="btn-small" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
                                 Verify
                             </button>
                         </div>
@@ -4290,28 +4261,28 @@ function renderPaymentGatewayModalContent() {
                     </div>
 
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <input type="text" id="checkout-card-number" placeholder="Card Number (XXXX XXXX XXXX XXXX)" value="4532 8920 1824 4242" maxlength="19" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-card-number" placeholder="Card Number (XXXX XXXX XXXX XXXX)" value="4532 8920 1824 4242" maxlength="19" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                            <input type="text" id="checkout-card-exp" placeholder="MM/YY" value="08/29" maxlength="5" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                            <input type="password" id="checkout-card-cvv" placeholder="CVV (3 digits)" value="894" maxlength="4" style="background:rgba(38, 25, 18, 0.3); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                            <input type="text" id="checkout-card-exp" placeholder="MM/YY" value="08/29" maxlength="5" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                            <input type="password" id="checkout-card-cvv" placeholder="CVV (3 digits)" value="894" maxlength="4" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
                         </div>
                     </div>
                 </div>
 
                 <!-- 3. NetBanking Tab Content -->
                 <div id="pay-content-netbanking" style="display:none;">
-                    <div style="font-size:0.8rem; color:#d7be8e; margin-bottom:8px;">Select Your Preferred Bank</div>
+                    <div style="font-size:0.8rem; color:#5b7ec2; margin-bottom:8px;">Select Your Preferred Bank</div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice" checked> <span>HDFC Bank</span>
                         </label>
-                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice"> <span>State Bank of India</span>
                         </label>
-                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice"> <span>ICICI Bank</span>
                         </label>
-                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
+                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
                             <input type="radio" name="bank-choice"> <span>Axis Bank</span>
                         </label>
                     </div>
@@ -4319,33 +4290,33 @@ function renderPaymentGatewayModalContent() {
 
                 <!-- 4. Wallet Tab Content -->
                 <div id="pay-content-wallet" style="display:none;">
-                    <div style="font-size:0.8rem; color:#d7be8e; margin-bottom:8px;">Linked Digital Wallets</div>
+                    <div style="font-size:0.8rem; color:#5b7ec2; margin-bottom:8px;">Linked Digital Wallets</div>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
+                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <input type="radio" name="wallet-choice" checked>
                                 <strong>Amazon Pay Balance</strong>
                             </div>
-                            <span style="color:#d7be8e; font-weight:700;">₹5,420 Available</span>
+                            <span style="color:#5b7ec2; font-weight:700;">₹5,420 Available</span>
                         </label>
-                        <label style="background:rgba(243, 231, 206, 0.05); border:1px solid rgba(243, 231, 206, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
+                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <input type="radio" name="wallet-choice">
                                 <strong>Paytm Wallet</strong>
                             </div>
-                            <span style="color:#d7be8e;">Linked (Auto-debit)</span>
+                            <span style="color:#5b7ec2;">Linked (Auto-debit)</span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Live Status & Payment Button -->
-                <div id="payment-processing-banner" style="display:none; background:rgba(143, 66, 18, 0.12); border:1px solid rgba(143, 66, 18, 0.3); border-radius:12px; padding:0.8rem; margin:1rem 0; text-align:center; font-size:0.85rem; color:#e5cfa4;">
+                <div id="payment-processing-banner" style="display:none; background:rgba(48, 46, 92, 0.12); border:1px solid rgba(48, 46, 92, 0.3); border-radius:12px; padding:0.8rem; margin:1rem 0; text-align:center; font-size:0.85rem; color:#34335a;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>
                     <span id="payment-processing-text">Connecting to secure banking gateway...</span>
                 </div>
 
                 <div style="margin-top:1.2rem;">
-                    <button type="button" id="execute-pay-btn" onclick="processPaymentTransaction()" class="btn-primary" style="width:100%; padding:0.9rem; border-radius:12px; font-weight:700; font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 25px rgba(168, 78, 22, 0.4);">
+                    <button type="button" id="execute-pay-btn" onclick="processPaymentTransaction()" class="btn-primary" style="width:100%; padding:0.9rem; border-radius:12px; font-weight:700; font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 25px rgba(141, 185, 240, 0.4);">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span id="pay-now-btn-text">Pay ₹${netTotal.toLocaleString()} Securely</span>
                     </button>
@@ -4394,7 +4365,7 @@ window.processPaymentTransaction = async function () {
     await new Promise(r => setTimeout(r, 1100));
 
     // Step 3: Approved
-    if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#d7be8e;"></i> Payment Approved! Issuing digital boarding pass & PNR...';
+    if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#5b7ec2;"></i> Payment Approved! Issuing digital boarding pass & PNR...';
     await new Promise(r => setTimeout(r, 800));
 
     // Backend save
@@ -4511,27 +4482,27 @@ window.showDigitalVoucher = function (b) {
 
     ticketModal.innerHTML = `
     <div class="payment-gateway-dialog" style="max-width: 520px; text-align: center; padding: 2rem;">
-        <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'" style="position: absolute; right: 18px; top: 18px; background: none; border: none; color: #c4aa82; font-size: 1.4rem; cursor: pointer;">
+        <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'" style="position: absolute; right: 18px; top: 18px; background: none; border: none; color: #56557b; font-size: 1.4rem; cursor: pointer;">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(143, 66, 18, 0.2); border: 2px solid #d7be8e; color: #d7be8e; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 0.8rem; animation: bounce 0.6s ease;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(48, 46, 92, 0.2); border: 2px solid #5b7ec2; color: #5b7ec2; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 0.8rem; animation: bounce 0.6s ease;">
             <i class="fa-solid fa-check"></i>
         </div>
-        <h3 style="margin: 0; font-size: 1.4rem; color: #f3e7ce;">Official Digital E-Ticket</h3>
-        <p style="margin: 4px 0 1.2rem 0; color: #e5cfa4; font-size: 0.88rem; font-weight: 600;">
+        <h3 style="margin: 0; font-size: 1.4rem; color: #242346;">Official Digital E-Ticket</h3>
+        <p style="margin: 4px 0 1.2rem 0; color: #34335a; font-size: 0.88rem; font-weight: 600;">
             <i class="fa-solid fa-shield-halved"></i> Confirmed & Verified by TripoNext
         </p>
 
         <!-- Digital Boarding Pass Ticket -->
-        <div id="printable-e-ticket" style="background: rgba(38, 25, 18, 0.95); border: 1px solid rgba(243, 231, 206, 0.15); border-radius: 18px; padding: 1.4rem; text-align: left; margin-bottom: 1.2rem; box-shadow: inset 0 0 20px rgba(38, 25, 18, 0.5);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(243, 231, 206, 0.2); padding-bottom: 0.75rem; margin-bottom: 0.9rem;">
+        <div id="printable-e-ticket" style="background: rgba(233, 232, 248, 0.95); border: 1px solid rgba(48, 46, 92, 0.15); border-radius: 18px; padding: 1.4rem; text-align: left; margin-bottom: 1.2rem; box-shadow: inset 0 0 20px rgba(233, 232, 248, 0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(48, 46, 92, 0.2); padding-bottom: 0.75rem; margin-bottom: 0.9rem;">
                 <div>
                     <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 800;">TRIPONEXT VERIFIED TICKET</span>
-                    <div style="font-size: 0.82rem; color: #d7be8e; font-weight: 700;">${typeLabel} RESERVATION</div>
+                    <div style="font-size: 0.82rem; color: #5b7ec2; font-weight: 700;">${typeLabel} RESERVATION</div>
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-size: 0.7rem; color: #c4aa82;">BOOKING PNR</div>
+                    <div style="font-size: 0.7rem; color: #56557b;">BOOKING PNR</div>
                     <span class="pnr-copy-chip" onclick="navigator.clipboard.writeText('${pnr}'); showAppToast('PNR Copied: ${pnr}', 'info');">
                         ${pnr} <i class="fa-regular fa-copy" style="font-size: 0.7rem;"></i>
                     </span>
@@ -4539,47 +4510,47 @@ window.showDigitalVoucher = function (b) {
             </div>
 
             <div style="margin-bottom: 0.9rem;">
-                <div style="font-size: 1.15rem; font-weight: 700; color: #f3e7ce; display: flex; align-items: center; gap: 8px;">
+                <div style="font-size: 1.15rem; font-weight: 700; color: #242346; display: flex; align-items: center; gap: 8px;">
                     <span>${typeEmoji}</span> <span>${b.title || b.item_name}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #c4aa82; margin-top: 3px;">
+                <div style="font-size: 0.85rem; color: #56557b; margin-top: 3px;">
                     ${b.subtitle || b.details || 'Confirmed Reservation'}
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.06); padding: 0.8rem; border-radius: 12px; margin-bottom: 0.9rem; font-size: 0.82rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.06); padding: 0.8rem; border-radius: 12px; margin-bottom: 0.9rem; font-size: 0.82rem;">
                 <div>
-                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">PASSENGER / GUEST</span>
-                    <strong style="color: #f3e7ce;">${b.guest_name || 'Traveler'}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.72rem;">PASSENGER / GUEST</span>
+                    <strong style="color: #242346;">${b.guest_name || 'Traveler'}</strong>
                 </div>
                 <div>
-                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">TRAVEL DATE</span>
-                    <strong style="color: #f3e7ce;">${b.travel_date || b.date || 'Today / Upcoming'}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.72rem;">TRAVEL DATE</span>
+                    <strong style="color: #242346;">${b.travel_date || b.date || 'Today / Upcoming'}</strong>
                 </div>
                 <div>
-                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">AMOUNT PAID</span>
-                    <strong style="color: #e5cfa4; font-size: 0.95rem;">₹${priceFormatted}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.72rem;">AMOUNT PAID</span>
+                    <strong style="color: #34335a; font-size: 0.95rem;">₹${priceFormatted}</strong>
                 </div>
                 <div>
-                    <span style="color: #c4aa82; display: block; font-size: 0.72rem;">PAYMENT METHOD</span>
-                    <strong style="color: #d7be8e;">${b.payment_method || 'UPI / Instant Pay'}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.72rem;">PAYMENT METHOD</span>
+                    <strong style="color: #5b7ec2;">${b.payment_method || 'UPI / Instant Pay'}</strong>
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px dashed rgba(243, 231, 206, 0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px dashed rgba(48, 46, 92, 0.2);">
                 <div>
                     <span style="font-size: 0.7rem; color: #a88e66; display: block;">TRANSACTION REF</span>
-                    <span style="font-family: monospace; font-size: 0.75rem; color: #d7be8e;">${txn}</span>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: #5b7ec2;">${txn}</span>
                 </div>
                 <!-- Simulated QR barcode representation -->
-                <div style="text-align: right; background: #f3e7ce; padding: 4px; border-radius: 6px; display: inline-block;">
+                <div style="text-align: right; background: #242346; padding: 4px; border-radius: 6px; display: inline-block;">
                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=55x55&data=TRIPONEXT_${encodeURIComponent(pnr)}" alt="QR" style="width: 48px; height: 48px; display: block;">
                 </div>
             </div>
         </div>
 
         <div style="display: flex; gap: 8px;">
-            <button onclick="window.print()" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; border: 1px solid rgba(243, 231, 206, 0.2); padding: 0.6rem 1rem; border-radius: 10px; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <button onclick="window.print()" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; border: 1px solid rgba(48, 46, 92, 0.2); padding: 0.6rem 1rem; border-radius: 10px; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;">
                 <i class="fa-solid fa-print"></i> Print / Save PDF
             </button>
             <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'; if(typeof closeBookingsHub === 'function') closeBookingsHub(); if(document.getElementById('active-bookings-section')) document.getElementById('active-bookings-section').scrollIntoView({behavior:'smooth'});" class="btn-small btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 10px; cursor: pointer; flex: 1.2;">
@@ -4676,15 +4647,15 @@ window.renderActiveBookings = async function (targetContainerId) {
                 return;
             }
             container.innerHTML = `
-            <div style="text-align: center; padding: 2.5rem 1.5rem; background: rgba(38, 25, 18, 0.4); border: 2px dashed rgba(243, 231, 206, 0.1); border-radius: 16px; grid-column: 1 / -1;">
+            <div style="text-align: center; padding: 2.5rem 1.5rem; background: rgba(233, 232, 248, 0.4); border: 2px dashed rgba(48, 46, 92, 0.1); border-radius: 16px; grid-column: 1 / -1;">
                 <div style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #a88e66;"><i class="fa-solid fa-ticket"></i></div>
-                <h4 style="margin: 0; color: #f3e7ce; font-size: 1.1rem;">No Active Bookings Yet</h4>
-                <p style="margin: 4px 0 1.2rem 0; color: #c4aa82; font-size: 0.85rem;">Book verified hotel suites, flight passes, cabs or buses with instant PNR tickets!</p>
+                <h4 style="margin: 0; color: #242346; font-size: 1.1rem;">No Active Bookings Yet</h4>
+                <p style="margin: 4px 0 1.2rem 0; color: #56557b; font-size: 0.85rem;">Book verified hotel suites, flight passes, cabs or buses with instant PNR tickets!</p>
                 <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
                     <button onclick="openBookingsHub('hotels')" class="btn-small btn-primary" style="padding: 0.5rem 1rem; border-radius: 8px;"><i class="fa-solid fa-hotel"></i> Book Hotel</button>
-                    <button onclick="openBookingsHub('flights')" class="btn-small" style="background:#a84e16; color:#f3e7ce; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-plane"></i> Book Flight</button>
-                    <button onclick="openBookingsHub('cabs')" class="btn-small" style="background:#a84e16; color:#f3e7ce; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-taxi"></i> Book Cab</button>
-                    <button onclick="openBookingsHub('buses')" class="btn-small" style="background:#a84e16; color:#f3e7ce; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-bus"></i> Book Bus</button>
+                    <button onclick="openBookingsHub('flights')" class="btn-small" style="background:#302e5c; color:#242346; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-plane"></i> Book Flight</button>
+                    <button onclick="openBookingsHub('cabs')" class="btn-small" style="background:#302e5c; color:#242346; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-taxi"></i> Book Cab</button>
+                    <button onclick="openBookingsHub('buses')" class="btn-small" style="background:#302e5c; color:#242346; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-bus"></i> Book Bus</button>
                 </div>
             </div>
             `;
@@ -4699,7 +4670,7 @@ window.renderActiveBookings = async function (targetContainerId) {
         let html = '';
         activeBookings.forEach(b => {
             const icon = b.type === 'flight' ? 'fa-plane-departure' : b.type === 'hotel' ? 'fa-hotel' : b.type === 'cab' ? 'fa-taxi' : 'fa-bus';
-            const typeColor = b.type === 'flight' ? '#d7be8e' : b.type === 'hotel' ? '#d7be8e' : b.type === 'cab' ? '#e5cfa4' : '#cc6a24';
+            const typeColor = b.type === 'flight' ? '#5b7ec2' : b.type === 'hotel' ? '#5b7ec2' : b.type === 'cab' ? '#34335a' : '#df8a6c';
             const typeEmoji = b.type === 'flight' ? '✈️' : b.type === 'hotel' ? '🏨' : b.type === 'cab' ? '🚕' : '🚌';
             const priceFormatted = Number(b.price || 0).toLocaleString();
 
@@ -4715,28 +4686,28 @@ window.renderActiveBookings = async function (targetContainerId) {
                 </div>
 
                 <div>
-                    <h3 style="margin: 0; color: #f3e7ce; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
+                    <h3 style="margin: 0; color: #242346; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
                         ${typeEmoji} ${b.title || b.item_name}
                     </h3>
-                    <div style="font-size: 0.8rem; color: #c4aa82; margin-top: 3px;">
+                    <div style="font-size: 0.8rem; color: #56557b; margin-top: 3px;">
                         ${b.subtitle || b.details || 'Confirmed Booking'}
                     </div>
                 </div>
 
                 <div class="ticket-tear-line"></div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #d7be8e;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #5b7ec2;">
                     <div>
                         <i class="fa-regular fa-calendar" style="color: var(--primary); margin-right: 4px;"></i> 
                         ${b.travel_date || b.date || 'Upcoming'}
                     </div>
-                    <div style="color: #e5cfa4; font-weight: 700; font-size: 1rem;">
+                    <div style="color: #34335a; font-weight: 700; font-size: 1rem;">
                         ₹${priceFormatted}
                     </div>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #a88e66;">
-                    <span><i class="fa-solid fa-circle-check" style="color: #d7be8e;"></i> Paid via ${b.payment_method || 'UPI'}</span>
+                    <span><i class="fa-solid fa-circle-check" style="color: #5b7ec2;"></i> Paid via ${b.payment_method || 'UPI'}</span>
                     <span>${b.seat_or_room || 'Confirmed'}</span>
                 </div>
 
@@ -4744,7 +4715,7 @@ window.renderActiveBookings = async function (targetContainerId) {
                     <button onclick="showDigitalVoucherById('${b.booking_ref}')" class="btn-small btn-primary" style="flex: 1; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 6px;">
                         <i class="fa-solid fa-qrcode"></i> View E-Ticket
                     </button>
-                    <button onclick="cancelBookingAction('${b.id}', '${b.booking_ref}', '${(b.title || b.item_name || 'Booking').replace(/'/g, "\\'")}', ${b.price})" class="btn-small" style="background: rgba(168, 78, 22, 0.12); border: 1px solid rgba(168, 78, 22, 0.25); color: #d97a30; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; cursor: pointer;">
+                    <button onclick="cancelBookingAction('${b.id}', '${b.booking_ref}', '${(b.title || b.item_name || 'Booking').replace(/'/g, "\\'")}', ${b.price})" class="btn-small" style="background: rgba(141, 185, 240, 0.12); border: 1px solid rgba(141, 185, 240, 0.25); color: #e89a7e; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; cursor: pointer;">
                         Cancel
                     </button>
                 </div>
@@ -4766,12 +4737,12 @@ window.dispatchRealNotification = function (notif) {
     const notifs = getStoredNotifications();
     const id = 'notif-' + Date.now();
     const iconMap = {
-        booking: { icon: 'fa-ticket', color: '#e5cfa4', tag: 'Booking Confirmed' },
-        plan: { icon: 'fa-wand-magic-sparkles', color: '#8f4212', tag: 'Trip Planned' },
-        magic_plan: { icon: 'fa-compass', color: '#e5cfa4', tag: 'AI Magic Itinerary' },
-        save_trip: { icon: 'fa-bookmark', color: '#a84e16', tag: 'Saved Trip' },
-        surprise: { icon: 'fa-dice', color: '#e5cfa4', tag: 'Surprise Unlocked' },
-        cancel: { icon: 'fa-ban', color: '#a84e16', tag: 'Cancelled' }
+        booking: { icon: 'fa-ticket', color: '#34335a', tag: 'Booking Confirmed' },
+        plan: { icon: 'fa-wand-magic-sparkles', color: '#3e3c72', tag: 'Trip Planned' },
+        magic_plan: { icon: 'fa-compass', color: '#34335a', tag: 'AI Magic Itinerary' },
+        save_trip: { icon: 'fa-bookmark', color: '#302e5c', tag: 'Saved Trip' },
+        surprise: { icon: 'fa-dice', color: '#34335a', tag: 'Surprise Unlocked' },
+        cancel: { icon: 'fa-ban', color: '#302e5c', tag: 'Cancelled' }
     };
     const meta = iconMap[notif.type] || { icon: 'fa-bell', color: 'var(--primary)', tag: 'Update' };
     const newNotif = {
@@ -4829,7 +4800,7 @@ function triggerCrazyMode() {
     canvas.style.overflow = 'hidden';
     document.body.appendChild(canvas);
 
-    const colors = ['var(--primary)', '#d7be8e', '#cc6a24', '#b85418', '#a84e16'];
+    const colors = ['var(--primary)', '#5b7ec2', '#df8a6c', '#e28c6f', '#302e5c'];
     for (let i = 0; i < 80; i++) {
         const p = document.createElement('div');
         p.style.position = 'absolute';
@@ -4938,7 +4909,7 @@ window.applyVoiceQuery = function (queryText) {
             if (!badge) {
                 badge = document.createElement('span');
                 badge.id = 'days-badge';
-                badge.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--primary);color:#f3e7ce;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:bold;pointer-events:none;';
+                badge.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--primary);color:#242346;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:bold;pointer-events:none;';
                 datesEl.parentElement.style.position = 'relative';
                 datesEl.parentElement.appendChild(badge);
             }
@@ -4957,7 +4928,7 @@ window.applyVoiceQuery = function (queryText) {
 
     if (toastMsg) {
         const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(52, 35, 25, 0.95);color:#f3e7ce;padding:0.8rem 1.5rem;border-radius:20px;font-size:0.9rem;z-index:99999;border:1px solid var(--primary);backdrop-filter:blur(10px);box-shadow:0 8px 25px rgba(38, 25, 18, 0.4);';
+        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(52, 35, 25, 0.95);color:#242346;padding:0.8rem 1.5rem;border-radius:20px;font-size:0.9rem;z-index:99999;border:1px solid var(--primary);backdrop-filter:blur(10px);box-shadow:0 8px 25px rgba(233, 232, 248, 0.4);';
         t.innerHTML = `<i class="fa-solid fa-microphone" style="color:var(--primary);margin-right:8px;"></i>${toastMsg}`;
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3500);
@@ -4974,38 +4945,38 @@ window.openVoiceAssistantModal = function () {
     }
     subModal.innerHTML = `
     <div class="modal-content glassmorphism" style="max-width:520px; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(243, 231, 206, 0.08); padding-bottom:0.8rem;">
-            <h3 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(48, 46, 92, 0.08); padding-bottom:0.8rem;">
+            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
                 <i class="fa-solid fa-microphone-lines" style="color:var(--primary)"></i> Smart Trip Voice & Command Assistant
             </h3>
-            <button onclick="document.getElementById('sub-feature-modal').style.display='none'" style="background:none; border:none; color:#c4aa82; font-size:1.3rem; cursor:pointer;">
+            <button onclick="document.getElementById('sub-feature-modal').style.display='none'" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <p style="color:#c4aa82; font-size:0.88rem; margin-bottom:1rem; line-height:1.45;">
+        <p style="color:#56557b; font-size:0.88rem; margin-bottom:1rem; line-height:1.45;">
             Choose a quick travel command below or type your custom itinerary prompt:
         </p>
         <div style="display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.2rem;">
-            <button onclick="applyVoiceQuery('Trip to Goa for 3 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('Trip to Goa for 3 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>🏖️ <strong>Goa Getaway:</strong> "Trip to Goa for 3 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
-            <button onclick="applyVoiceQuery('From Delhi to Manali for 5 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('From Delhi to Manali for 5 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>🏔️ <strong>Mountain Roadtrip:</strong> "From Delhi to Manali for 5 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
-            <button onclick="applyVoiceQuery('Trip to Paris for 4 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('Trip to Paris for 4 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>🗼 <strong>European City:</strong> "Trip to Paris for 4 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
-            <button onclick="applyVoiceQuery('Trip to Dubai for 3 days')" style="text-align:left; background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#f3e7ce; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="applyVoiceQuery('Trip to Dubai for 3 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                 <span>✨ <strong>Desert & Skyline:</strong> "Trip to Dubai for 3 days"</span>
                 <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
             </button>
         </div>
         <div style="display:flex; gap:0.5rem;">
             <input type="text" id="voice-custom-query" placeholder="Type prompt (e.g. Plan trip to Ladakh for 6 days)..." class="glass-select" style="flex:1;" onkeypress="if(event.key==='Enter') applyVoiceQuery(this.value)">
-            <button onclick="applyVoiceQuery(document.getElementById('voice-custom-query').value)" class="btn" style="background:var(--primary); color:#f3e7ce; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;">
+            <button onclick="applyVoiceQuery(document.getElementById('voice-custom-query').value)" class="btn" style="background:var(--primary); color:#242346; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;">
                 Apply
             </button>
         </div>
@@ -5106,23 +5077,23 @@ function renderLinearRoutePDFHTML(plan) {
     ];
 
     return `
-        <div id="linear-route-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #261912; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
+        <div id="linear-route-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #242346; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
             <style>
                 * { box-sizing: border-box !important; margin: 0; padding: 0; word-break: break-word; }
                 body { background: #ffffff !important; }
             </style>
 
             <!-- Linear Route Blueprint Cover Header -->
-            <div style="background: linear-gradient(135deg, #261912 0%, #342319 40%, #8f4212 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(38, 25, 18, 0.15);">
+            <div style="background: linear-gradient(135deg, #8db9f0 0%, #dce4f6 40%, #3e3c72 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(233, 232, 248, 0.15);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                     <div>
-                        <div style="display: inline-flex; align-items: center; gap: 5px; background: rgba(143, 66, 18, 0.25); border: 1px solid rgba(143, 66, 18, 0.5); padding: 3px 10px; border-radius: 16px; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #d7be8e; margin-bottom: 6px;">
+                        <div style="display: inline-flex; align-items: center; gap: 5px; background: rgba(48, 46, 92, 0.25); border: 1px solid rgba(48, 46, 92, 0.5); padding: 3px 10px; border-radius: 16px; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #5b7ec2; margin-bottom: 6px;">
                             🧭 TRIPONEXT LINEAR ROUTE & EXPEDITION BLUEPRINT
                         </div>
                         <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; color: #ffffff;">
                             ${destName.toUpperCase()} ROUTE BLUEPRINT
                         </div>
-                        <div style="font-size: 11px; color: #f3e7ce; margin-top: 4px; font-weight: 500;">
+                        <div style="font-size: 11px; color: #242346; margin-top: 4px; font-weight: 500;">
                             Corridor Route Plan &bull; ${numDays} Days &bull; Generated ${dateStr}
                         </div>
                     </div>
@@ -5133,54 +5104,54 @@ function renderLinearRoutePDFHTML(plan) {
                 </div>
 
                 <!-- 4-Stat Corridor Strip -->
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(38, 25, 18, 0.25); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(233, 232, 248, 0.25); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);">
                     <div style="text-align: center;">
-                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Expedition Mode</div>
+                        <div style="font-size: 8px; color: #56557b; text-transform: uppercase; font-weight: 700;">Expedition Mode</div>
                         <div style="font-size: 11px; font-weight: 800; color: #ffffff; margin-top: 2px;">${numDays} Days / ${destName}</div>
                     </div>
                     <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
-                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Allocated Budget</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #d7be8e; margin-top: 2px;">${budgetVal}</div>
+                        <div style="font-size: 8px; color: #56557b; text-transform: uppercase; font-weight: 700;">Allocated Budget</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #5b7ec2; margin-top: 2px;">${budgetVal}</div>
                     </div>
                     <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
-                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Weather Advisory</div>
+                        <div style="font-size: 8px; color: #56557b; text-transform: uppercase; font-weight: 700;">Weather Advisory</div>
                         <div style="font-size: 11px; font-weight: 800; color: #ffffff; margin-top: 2px;">${weatherText.split('•')[0].trim()}</div>
                     </div>
                     <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
-                        <div style="font-size: 8px; color: #c4aa82; text-transform: uppercase; font-weight: 700;">Transit Logistics</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #d7be8e; margin-top: 2px;">${distanceText ? distanceText : 'Verified Route'}</div>
+                        <div style="font-size: 8px; color: #56557b; text-transform: uppercase; font-weight: 700;">Transit Logistics</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #5b7ec2; margin-top: 2px;">${distanceText ? distanceText : 'Verified Route'}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Recommended Route & Transit Banner -->
-            <div style="background: #f7f0e2; border: 1px solid #e5cfa4; border-left: 4px solid #8f4212; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="background: #f7f0e2; border: 1px solid #34335a; border-left: 4px solid #3e3c72; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                    <div style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #8f4212; letter-spacing: 0.6px;">Primary Transit Corridor & Recommendation</div>
-                    <div style="font-size: 12px; font-weight: 800; color: #342319; margin-top: 2px;">${transportRec}</div>
+                    <div style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #3e3c72; letter-spacing: 0.6px;">Primary Transit Corridor & Recommendation</div>
+                    <div style="font-size: 12px; font-weight: 800; color: #dce4f6; margin-top: 2px;">${transportRec}</div>
                 </div>
-                <div style="font-size: 10px; color: #8f4212; font-weight: 700; background: #f3e7ce; padding: 4px 10px; border-radius: 20px;">
+                <div style="font-size: 10px; color: #3e3c72; font-weight: 700; background: #242346; padding: 4px 10px; border-radius: 20px;">
                     Express Route Corridor
                 </div>
             </div>
 
             <!-- Linear Route Timeline (CORRIDOR MILESTONES) -->
             <div style="margin-bottom: 14px;">
-                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #261912; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #242346; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                     🛣️ Linear Route Milestones & Waypoint Sequence
                 </div>
 
                 <!-- Waypoint 01: Departure -->
                 <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #8f4212; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
+                    <div style="background: #3e3c72; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(48, 46, 92, 0.3);">
                         01
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Departure & Route Initiation</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #8f4212; padding: 2px 8px; border-radius: 10px;">TRANSIT START</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #242346;">Departure & Route Initiation</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #3e3c72; padding: 2px 8px; border-radius: 10px;">TRANSIT START</span>
                         </div>
-                        <div style="font-size: 11px; color: #8f4212; margin-top: 3px;">
+                        <div style="font-size: 11px; color: #3e3c72; margin-top: 3px;">
                             Embark along the prime transit corridor towards ${destName}. Ensure vehicle fluids and tire pressures are inspected or check in at the departure terminal 90 minutes ahead.
                         </div>
                         <div style="font-size: 10px; color: #624533; margin-top: 4px; display: flex; gap: 12px;">
@@ -5192,15 +5163,15 @@ function renderLinearRoutePDFHTML(plan) {
 
                 <!-- Waypoint 02: Arrival & Base Setup -->
                 <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #a84e16; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
+                    <div style="background: #302e5c; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(48, 46, 92, 0.3);">
                         02
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Arrival at ${destName} & Base Camp Setup</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #f3e7ce; color: #8f4212; padding: 2px 8px; border-radius: 10px;">CHECK-IN & HUB</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #242346;">Arrival at ${destName} & Base Camp Setup</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #242346; color: #3e3c72; padding: 2px 8px; border-radius: 10px;">CHECK-IN & HUB</span>
                         </div>
-                        <div style="font-size: 11px; color: #8f4212; margin-top: 3px;">
+                        <div style="font-size: 11px; color: #3e3c72; margin-top: 3px;">
                             Check into accommodations, unpack essential gear, and calibrate local SIM/network connectivity. Confirm transport options for regional explorations.
                         </div>
                         <div style="font-size: 10px; color: #624533; margin-top: 4px;">
@@ -5211,18 +5182,18 @@ function renderLinearRoutePDFHTML(plan) {
 
                 <!-- Waypoint 03: Primary Sightseeing Milestones -->
                 <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #a84e16; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
+                    <div style="background: #302e5c; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(48, 46, 92, 0.3);">
                         03
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Primary Attraction Corridors & Landmarks</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #a84e16; padding: 2px 8px; border-radius: 10px;">HIGHLIGHTS</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #242346;">Primary Attraction Corridors & Landmarks</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #302e5c; padding: 2px 8px; border-radius: 10px;">HIGHLIGHTS</span>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
                             ${attractions.slice(0, 4).map((att, idx) => `
                                 <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 6px; padding: 6px 8px;">
-                                    <div style="font-size: 10px; font-weight: 800; color: #261912;">📍 ${att.name || 'Key Landmark'}</div>
+                                    <div style="font-size: 10px; font-weight: 800; color: #242346;">📍 ${att.name || 'Key Landmark'}</div>
                                     <div style="font-size: 9px; color: #624533; margin-top: 2px;">Waymark #${idx + 1} &bull; Sightseeing Corridor</div>
                                 </div>
                             `).join('')}
@@ -5232,18 +5203,18 @@ function renderLinearRoutePDFHTML(plan) {
 
                 <!-- Waypoint 04: Culinary Route & Dining -->
                 <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #8f4212; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
+                    <div style="background: #3e3c72; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(48, 46, 92, 0.3);">
                         04
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Regional Gastronomy & Dining Waypoints</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #8f4212; padding: 2px 8px; border-radius: 10px;">CULINARY STOPS</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #242346;">Regional Gastronomy & Dining Waypoints</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #ede2cc; color: #3e3c72; padding: 2px 8px; border-radius: 10px;">CULINARY STOPS</span>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
                             ${restaurants.slice(0, 2).map((rst) => `
                                 <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 6px; padding: 6px 8px;">
-                                    <div style="font-size: 10px; font-weight: 800; color: #261912;">🥘 ${rst.name || 'Local Specialty Restaurant'}</div>
+                                    <div style="font-size: 10px; font-weight: 800; color: #242346;">🥘 ${rst.name || 'Local Specialty Restaurant'}</div>
                                     <div style="font-size: 9px; color: #624533; margin-top: 2px;">Authentic flavors & regional recipes</div>
                                 </div>
                             `).join('')}
@@ -5253,15 +5224,15 @@ function renderLinearRoutePDFHTML(plan) {
 
                 <!-- Waypoint 05: Journey Wrap-up & Return -->
                 <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 9px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; page-break-inside: avoid !important;">
-                    <div style="background: #a84e16; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(143, 66, 18, 0.3);">
+                    <div style="background: #302e5c; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(48, 46, 92, 0.3);">
                         05
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-size: 12px; font-weight: 800; color: #261912;">Expedition Conclusion & Return Transit Leg</div>
-                            <span style="font-size: 9px; font-weight: 700; background: #f7f0e2; color: #a84e16; padding: 2px 8px; border-radius: 10px;">RETURN LEG</span>
+                            <div style="font-size: 12px; font-weight: 800; color: #242346;">Expedition Conclusion & Return Transit Leg</div>
+                            <span style="font-size: 9px; font-weight: 700; background: #f7f0e2; color: #302e5c; padding: 2px 8px; border-radius: 10px;">RETURN LEG</span>
                         </div>
-                        <div style="font-size: 11px; color: #8f4212; margin-top: 3px;">
+                        <div style="font-size: 11px; color: #3e3c72; margin-top: 3px;">
                             Souvenir shopping in local craft bazaars, hotel checkout settlement, and embarkation on return journey back to home base.
                         </div>
                     </div>
@@ -5272,39 +5243,39 @@ function renderLinearRoutePDFHTML(plan) {
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; page-break-inside: avoid !important;">
                 <!-- Financial Matrix -->
                 <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #261912; margin-bottom: 6px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #242346; margin-bottom: 6px;">
                         📊 Budget Allocation Blueprint
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
                         <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
                             <div style="font-size: 9px; color: #624533;">🏨 Lodging (40%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
                         </div>
                         <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
                             <div style="font-size: 9px; color: #624533;">🥘 Meals (25%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
                         </div>
                         <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
                             <div style="font-size: 9px; color: #624533;">🎟️ Entry (20%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
                         </div>
                         <div style="background: #ffffff; border: 1px solid #ede2cc; padding: 6px; border-radius: 6px; text-align: center;">
                             <div style="font-size: 9px; color: #624533;">🚕 Transit (15%)</div>
-                            <div style="font-size: 10px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
+                            <div style="font-size: 10px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Live Weather Summary -->
                 <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #261912; margin-bottom: 6px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #242346; margin-bottom: 6px;">
                         🌤️ Destination Climate & Attire Guide
                     </div>
-                    <div style="font-size: 11px; color: #8f4212; line-height: 1.45;">
+                    <div style="font-size: 11px; color: #3e3c72; line-height: 1.45;">
                         <div><strong>Condition:</strong> ${weatherText}</div>
                         <div><strong>Feels Like:</strong> ${feelsLikeText} &bull; <strong>Humidity:</strong> ${humidityText}</div>
                         <div><strong>Wind:</strong> ${windText}</div>
-                        <div style="font-size: 9px; color: #a84e16; margin-top: 4px; font-weight: 600;">
+                        <div style="font-size: 9px; color: #302e5c; margin-top: 4px; font-weight: 600;">
                             Tip: Dress in breathable, climate-adaptive layers suitable for all-day navigation.
                         </div>
                     </div>
@@ -5315,36 +5286,36 @@ function renderLinearRoutePDFHTML(plan) {
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; page-break-inside: avoid !important;">
                 <!-- Packing -->
                 <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #3e3c72; margin-bottom: 6px;">
                         🎒 Route Packing Checklist
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #3e3c72; display: flex; flex-direction: column; gap: 3px;">
                         ${packing.map(item => `<li>✅ ${item}</li>`).join('')}
                     </ul>
                 </div>
 
                 <!-- Route Hacks -->
-                <div style="background: #f7f0e2; border: 1px solid #e5cfa4; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #34335a; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #3e3c72; margin-bottom: 6px;">
                         💡 Corridor & Navigation Hacks
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 9.5px; color: #3e3c72; display: flex; flex-direction: column; gap: 3px;">
                         ${insiderTips.map(tip => `<li>🔹 ${tip}</li>`).join('')}
                     </ul>
                 </div>
             </div>
 
             <!-- Emergency Helpline Banner -->
-            <div style="background: #f7f0e2; border: 1px solid #d97a30; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+            <div style="background: #f7f0e2; border: 1px solid #e89a7e; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
                 <div>
-                    <strong style="color: #a84e16;">🚨 24/7 Universal Emergency & Highway SOS:</strong>
-                    <span style="color: #8f4212; margin-left: 6px;">Police & Fire: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108 &bull; Highway: 1033</span>
+                    <strong style="color: #302e5c;">🚨 24/7 Universal Emergency & Highway SOS:</strong>
+                    <span style="color: #3e3c72; margin-left: 6px;">Police & Fire: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108 &bull; Highway: 1033</span>
                 </div>
-                <div style="color: #a84e16; font-weight: 700;">TripoNext SOS Ready</div>
+                <div style="color: #302e5c; font-weight: 700;">TripoNext SOS Ready</div>
             </div>
 
             <!-- Official Footer -->
-            <div style="padding-top: 8px; border-top: 1px solid #ede2cc; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #c4aa82; font-weight: 600;">
+            <div style="padding-top: 8px; border-top: 1px solid #ede2cc; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #56557b; font-weight: 600;">
                 <div>TripoNext Linear Route Technologies &bull; www.triponext.com</div>
                 <div>Blueprint ID: RT-${Date.now().toString().slice(-6)} &bull; Official Traveler Route Blueprint</div>
             </div>
@@ -5391,56 +5362,56 @@ function renderExecutiveDossierHTML(plan) {
 
     dailyPlan.forEach(d => {
         daysHTML += `
-            <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 10px; margin-bottom: 14px; overflow: hidden; page-break-inside: avoid !important; break-inside: avoid !important; box-shadow: 0 2px 6px rgba(38, 25, 18, 0.03);">
+            <div style="background: #ffffff; border: 1px solid #ede2cc; border-radius: 10px; margin-bottom: 14px; overflow: hidden; page-break-inside: avoid !important; break-inside: avoid !important; box-shadow: 0 2px 6px rgba(233, 232, 248, 0.03);">
                 <!-- Day Banner -->
-                <div style="background: linear-gradient(90deg, #261912 0%, #342319 100%); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: linear-gradient(90deg, #8db9f0 0%, #dce4f6 100%); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;">
                     <div style="font-weight: 800; font-size: 12px; color: #ffffff; letter-spacing: 0.5px;">
-                        <span style="background: #cc6a24; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-size: 10px; margin-right: 6px;">DAY ${d.day}</span>
+                        <span style="background: #df8a6c; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-size: 10px; margin-right: 6px;">DAY ${d.day}</span>
                         ${(d.theme || 'EXPLORATION & SIGHTSEEING').toUpperCase()}
                     </div>
-                    <div style="font-size: 10px; color: #c4aa82; font-weight: 600;">Verified Route</div>
+                    <div style="font-size: 10px; color: #56557b; font-weight: 600;">Verified Route</div>
                 </div>
 
                 <!-- Schedule Segments -->
                 <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
                     <!-- Morning -->
                     <div style="display: flex; gap: 10px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px dashed #ede2cc;">
-                        <div style="background: #f3e7ce; color: #8f4212; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
+                        <div style="background: #242346; color: #3e3c72; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
                             🌅 ${d.morning?.time || 'Morning'}
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 12px; font-weight: 700; color: #261912; margin-bottom: 2px;">${d.morning?.act || d.morning?.activity || 'Morning Sightseeing'}</div>
+                            <div style="font-size: 12px; font-weight: 700; color: #242346; margin-bottom: 2px;">${d.morning?.act || d.morning?.activity || 'Morning Sightseeing'}</div>
                             <div style="font-size: 10px; color: #483124; display: flex; flex-wrap: wrap; gap: 8px;">
                                 ${d.morning?.loc ? `<span>📍 ${d.morning.loc}</span>` : ''}
-                                ${d.morning?.tip ? `<span style="color: #a84e16;">💡 ${d.morning.tip}</span>` : ''}
+                                ${d.morning?.tip ? `<span style="color: #302e5c;">💡 ${d.morning.tip}</span>` : ''}
                             </div>
                         </div>
                     </div>
 
                     <!-- Afternoon -->
                     <div style="display: flex; gap: 10px; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px dashed #ede2cc;">
-                        <div style="background: #ede2cc; color: #a84e16; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
+                        <div style="background: #ede2cc; color: #302e5c; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
                             ☀️ ${d.afternoon?.time || 'Afternoon'}
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 12px; font-weight: 700; color: #261912; margin-bottom: 2px;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Cultural Discovery'}</div>
+                            <div style="font-size: 12px; font-weight: 700; color: #242346; margin-bottom: 2px;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Cultural Discovery'}</div>
                             <div style="font-size: 10px; color: #483124; display: flex; flex-wrap: wrap; gap: 8px;">
                                 ${d.afternoon?.loc ? `<span>📍 ${d.afternoon.loc}</span>` : ''}
-                                ${d.afternoon?.tip ? `<span style="color: #a84e16;">💡 ${d.afternoon.tip}</span>` : ''}
+                                ${d.afternoon?.tip ? `<span style="color: #302e5c;">💡 ${d.afternoon.tip}</span>` : ''}
                             </div>
                         </div>
                     </div>
 
                     <!-- Evening -->
                     <div style="display: flex; gap: 10px; align-items: flex-start;">
-                        <div style="background: #f7f0e2; color: #a84e16; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
+                        <div style="background: #f7f0e2; color: #302e5c; padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; min-width: 76px; text-align: center; flex-shrink: 0;">
                             🌙 ${d.evening?.time || 'Evening'}
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 12px; font-weight: 700; color: #261912; margin-bottom: 2px;">${d.evening?.act || d.evening?.activity || 'Twilight Dinner & Sunset'}</div>
+                            <div style="font-size: 12px; font-weight: 700; color: #242346; margin-bottom: 2px;">${d.evening?.act || d.evening?.activity || 'Twilight Dinner & Sunset'}</div>
                             <div style="font-size: 10px; color: #483124; display: flex; flex-wrap: wrap; gap: 8px;">
                                 ${d.evening?.loc ? `<span>📍 ${d.evening.loc}</span>` : ''}
-                                ${d.evening?.tip ? `<span style="color: #a84e16;">💡 ${d.evening.tip}</span>` : ''}
+                                ${d.evening?.tip ? `<span style="color: #302e5c;">💡 ${d.evening.tip}</span>` : ''}
                             </div>
                         </div>
                     </div>
@@ -5463,17 +5434,17 @@ function renderExecutiveDossierHTML(plan) {
     ];
 
     return `
-        <div id="executive-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #261912; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
+        <div id="executive-pdf-root" style="width: 660px; max-width: 660px; margin: 0 auto; padding: 0; background: #ffffff; color: #242346; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow: hidden;">
             <style>
                 * { box-sizing: border-box !important; margin: 0; padding: 0; word-break: break-word; }
                 body { background: #ffffff !important; }
             </style>
 
             <!-- Luxury Cover Header -->
-            <div style="background: linear-gradient(135deg, #261912 0%, #8f4212 50%, #a84e16 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(38, 25, 18, 0.12);">
+            <div style="background: linear-gradient(135deg, #8db9f0 0%, #3e3c72 50%, #302e5c 100%); border-radius: 12px; padding: 18px 20px; color: #ffffff; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(233, 232, 248, 0.12);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                     <div>
-                        <div style="display: inline-block; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); padding: 3px 8px; border-radius: 16px; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #d97a30; margin-bottom: 5px;">
+                        <div style="display: inline-block; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); padding: 3px 8px; border-radius: 16px; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #e89a7e; margin-bottom: 5px;">
                             ✈️ TRIPONEXT OFFICIAL TRAVEL DOSSIER
                         </div>
                         <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; color: #ffffff;">
@@ -5490,21 +5461,21 @@ function renderExecutiveDossierHTML(plan) {
                 </div>
 
                 <!-- 4-Stat Strip inside header -->
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(38, 25, 18, 0.22); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(233, 232, 248, 0.22); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
                     <div style="text-align: center;">
-                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Duration</div>
+                        <div style="font-size: 8px; color: #242346; text-transform: uppercase; font-weight: 600;">Duration</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${numDays} Days</div>
                     </div>
                     <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
-                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Est. Budget</div>
+                        <div style="font-size: 8px; color: #242346; text-transform: uppercase; font-weight: 600;">Est. Budget</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${budgetVal}</div>
                     </div>
                     <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
-                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Weather</div>
+                        <div style="font-size: 8px; color: #242346; text-transform: uppercase; font-weight: 600;">Weather</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${weatherText.split('•')[0].trim()}</div>
                     </div>
                     <div style="text-align: center; border-left: 1px solid rgba(255, 255, 255, 0.15);">
-                        <div style="font-size: 8px; color: #f3e7ce; text-transform: uppercase; font-weight: 600;">Timezone</div>
+                        <div style="font-size: 8px; color: #242346; text-transform: uppercase; font-weight: 600;">Timezone</div>
                         <div style="font-size: 12px; font-weight: 800; color: #ffffff;">${timezoneText.split('/')[1] || timezoneText}</div>
                     </div>
                 </div>
@@ -5516,28 +5487,28 @@ function renderExecutiveDossierHTML(plan) {
                     📊 Estimated Financial & Budget Breakdown
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
-                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #a84e16; border-radius: 6px; padding: 6px; text-align: center;">
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #302e5c; border-radius: 6px; padding: 6px; text-align: center;">
                         <div style="font-size: 9px; color: #624533;">🏨 Stay / Hotel</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.stay || '40%'}</div>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #a84e16; border-radius: 6px; padding: 6px; text-align: center;">
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #302e5c; border-radius: 6px; padding: 6px; text-align: center;">
                         <div style="font-size: 9px; color: #624533;">🥘 Dining</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.food || '25%'}</div>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #cc6a24; border-radius: 6px; padding: 6px; text-align: center;">
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #df8a6c; border-radius: 6px; padding: 6px; text-align: center;">
                         <div style="font-size: 9px; color: #624533;">🎟️ Activities</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.activities || '20%'}</div>
                     </div>
-                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #d7be8e; border-radius: 6px; padding: 6px; text-align: center;">
+                    <div style="background: #ffffff; border: 1px solid #ede2cc; border-top: 3px solid #5b7ec2; border-radius: 6px; padding: 6px; text-align: center;">
                         <div style="font-size: 9px; color: #624533;">🚕 Transit</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #261912; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #242346; margin-top: 2px;">${plan.budgetBreakdown?.transport || '15%'}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Day-by-Day Master Schedule -->
             <div style="margin-bottom: 14px;">
-                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #261912; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #242346; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                     📅 Day-by-Day Curated Schedule
                 </div>
                 ${daysHTML}
@@ -5547,36 +5518,36 @@ function renderExecutiveDossierHTML(plan) {
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; page-break-inside: avoid !important;">
                 <!-- Packing Checklist -->
                 <div style="background: #f7f0e2; border: 1px solid #ede2cc; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #3e3c72; margin-bottom: 6px;">
                         🎒 Essential Packing Checklist
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #3e3c72; display: flex; flex-direction: column; gap: 3px;">
                         ${packing.map(item => `<li>✅ ${item}</li>`).join('')}
                     </ul>
                 </div>
 
                 <!-- Local Insider Hacks -->
-                <div style="background: #f7f0e2; border: 1px solid #f3e7ce; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8f4212; margin-bottom: 6px;">
+                <div style="background: #f7f0e2; border: 1px solid #242346; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #3e3c72; margin-bottom: 6px;">
                         💡 Local Insider Hacks
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #8f4212; display: flex; flex-direction: column; gap: 3px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 10px; color: #3e3c72; display: flex; flex-direction: column; gap: 3px;">
                         ${tips.map(tip => `<li>🔹 ${tip}</li>`).join('')}
                     </ul>
                 </div>
             </div>
 
             <!-- Emergency Helpline Callout -->
-            <div style="background: #f7f0e2; border: 1px solid #d97a30; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+            <div style="background: #f7f0e2; border: 1px solid #e89a7e; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; page-break-inside: avoid !important; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
                 <div>
-                    <strong style="color: #a84e16;">🚨 24/7 Emergency & Tourist Helpline:</strong>
-                    <span style="color: #8f4212; margin-left: 6px;">Universal: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108</span>
+                    <strong style="color: #302e5c;">🚨 24/7 Emergency & Tourist Helpline:</strong>
+                    <span style="color: #3e3c72; margin-left: 6px;">Universal: 112 &bull; Tourist Helpline: 1363 &bull; Medical: 108</span>
                 </div>
-                <div style="color: #a84e16; font-weight: 700;">TripoNext SOS Ready</div>
+                <div style="color: #302e5c; font-weight: 700;">TripoNext SOS Ready</div>
             </div>
 
             <!-- Official Footer -->
-            <div style="padding-top: 8px; border-top: 1px solid #ede2cc; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #c4aa82; font-weight: 600;">
+            <div style="padding-top: 8px; border-top: 1px solid #ede2cc; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #56557b; font-weight: 600;">
                 <div>TripoNext Travel Technologies &bull; www.triponext.com</div>
                 <div>Doc ID: TN-${Date.now().toString().slice(-6)} &bull; Official Traveler Dossier</div>
             </div>
@@ -5671,7 +5642,7 @@ window.exportItineraryPDF = async function (explicitSource) {
         // Off-screen left container (avoid z-index:-9999 which causes blank renders in Chromium/WebView)
         container = document.createElement('div');
         container.id = 'pdf-render-scratch-container';
-        container.style.cssText = 'position:fixed;top:0;left:-10000px;width:660px;z-index:99999;pointer-events:none;background:#ffffff;color:#261912;overflow:visible;opacity:1;';
+        container.style.cssText = 'position:fixed;top:0;left:-10000px;width:660px;z-index:99999;pointer-events:none;background:#ffffff;color:#242346;overflow:visible;opacity:1;';
         container.innerHTML = pdfContentHTML;
         document.body.appendChild(container);
 
@@ -5695,7 +5666,7 @@ window.exportItineraryPDF = async function (explicitSource) {
                 scale: 2,
                 useCORS: true,
                 allowTaint: false,
-                backgroundColor: '#f3e7ce',
+                backgroundColor: '#242346',
                 windowWidth: 700,
                 scrollX: 0,
                 scrollY: 0
@@ -5737,9 +5708,9 @@ window.exportItineraryPDF = async function (explicitSource) {
 
         // High-end success toast
         const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:84px;right:16px;left:16px;max-width:420px;margin-left:auto;background:#1c120c;border:1px solid #a84e16;color:#f3e7ce;padding:1rem 1.4rem;border-radius:14px;font-size:0.9rem;z-index:999999;box-shadow:0 8px 30px rgba(38, 25, 18, 0.6);font-weight:bold;display:flex;align-items:center;gap:10px;';
+        t.style.cssText = 'position:fixed;bottom:84px;right:16px;left:16px;max-width:420px;margin-left:auto;background:#242346;border:1px solid #302e5c;color:#242346;padding:1rem 1.4rem;border-radius:14px;font-size:0.9rem;z-index:999999;box-shadow:0 8px 30px rgba(233, 232, 248, 0.6);font-weight:bold;display:flex;align-items:center;gap:10px;';
         const docLabel = isLinear ? 'Linear Route & Expedition Blueprint downloaded' : 'Executive Travel Dossier downloaded';
-        t.innerHTML = `<i class="fa-solid fa-file-pdf" style="color: #d7be8e; font-size: 1.3rem;"></i> <div><div>${cleanFilename}</div><div style="font-size: 0.75rem; color: #c4aa82; font-weight: normal;">${docLabel}</div></div>`;
+        t.innerHTML = `<i class="fa-solid fa-file-pdf" style="color: #5b7ec2; font-size: 1.3rem;"></i> <div><div>${cleanFilename}</div><div style="font-size: 0.75rem; color: #56557b; font-weight: normal;">${docLabel}</div></div>`;
         document.body.appendChild(t);
         setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 4500);
 
@@ -5789,9 +5760,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-1',
         icon: 'fa-plane-departure',
-        iconColor: '#e5cfa4',
+        iconColor: '#34335a',
         tag: 'Flight Drop',
-        badgeColor: '#e5cfa4',
+        badgeColor: '#34335a',
         title: 'Flight Price Drop: Delhi ➔ Goa ✈️',
         message: 'Non-stop IndiGo flight dropped to ₹3,999 for this weekend! Only 4 seats left at this price.',
         time: '10m ago',
@@ -5802,9 +5773,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-2',
         icon: 'fa-user-group',
-        iconColor: '#a84e16',
+        iconColor: '#302e5c',
         tag: 'Buddy Request',
-        badgeColor: '#a84e16',
+        badgeColor: '#302e5c',
         title: 'Rahul S. Joined Your Manali Trip 🎒',
         message: 'Rahul accepted your travel buddy request for the Manali Expedition! Coordinate in Find Buddies.',
         time: '35m ago',
@@ -5815,9 +5786,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-3',
         icon: 'fa-hotel',
-        iconColor: '#e5cfa4',
+        iconColor: '#34335a',
         tag: 'Stay Deal',
-        badgeColor: '#e5cfa4',
+        badgeColor: '#34335a',
         title: '15% Off Snow Valley Resort & Spa 🏨',
         message: 'Limited flash deal: Save ₹1,500 on luxury mountain suites with complimentary organic breakfast.',
         time: '2h ago',
@@ -5828,9 +5799,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-4',
         icon: 'fa-suitcase-rolling',
-        iconColor: '#a84e16',
+        iconColor: '#302e5c',
         tag: 'Packing Tip',
-        badgeColor: '#a84e16',
+        badgeColor: '#302e5c',
         title: 'Smart Packing Checklist Reminder 🧳',
         message: 'Traveling to high altitudes in 3 days? Ensure you have thermal windcheater & power banks checked.',
         time: '5h ago',
@@ -5841,9 +5812,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-5',
         icon: 'fa-sun',
-        iconColor: '#e5cfa4',
+        iconColor: '#34335a',
         tag: 'Live Weather',
-        badgeColor: '#e5cfa4',
+        badgeColor: '#34335a',
         title: 'Clear Skies & 21°C in Himachal ☀️',
         message: 'Ideal trekking weather expected across Manali and Solang Valley for the next 48 hours.',
         time: 'Yesterday',
@@ -5854,9 +5825,9 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     {
         id: 'notif-6',
         icon: 'fa-gift',
-        iconColor: '#e5cfa4',
+        iconColor: '#34335a',
         tag: 'Bonus Credit',
-        badgeColor: '#e5cfa4',
+        badgeColor: '#34335a',
         title: '₹250 Referral Credit Received 🎁',
         message: 'Your friend Priya joined with your code TRIP-7492. ₹250 travel credits added to your wallet!',
         time: '2d ago',
@@ -5999,7 +5970,7 @@ window.setupOfflineDetection = function () {
             banner.innerHTML = '<i class="fa-solid fa-wifi-slash"></i> <span>Offline Mode: Using cached itineraries & plans</span>';
         } else {
             if (banner.classList.contains('active')) {
-                banner.innerHTML = '<i class="fa-solid fa-check-circle" style="color:#d7be8e"></i> <span>Back Online! Changes synchronized.</span>';
+                banner.innerHTML = '<i class="fa-solid fa-check-circle" style="color:#5b7ec2"></i> <span>Back Online! Changes synchronized.</span>';
                 setTimeout(() => { banner.classList.remove('active'); }, 3000);
             }
         }
@@ -6065,10 +6036,10 @@ window.injectFloatingToolbox = function () {
     modal.className = 'toolbox-modal';
     modal.innerHTML = `
         <div class="toolbox-header">
-            <h4 style="margin:0; color:#f3e7ce; display:flex; align-items:center; gap:8px;">
+            <h4 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-toolbox" style="color:var(--primary)"></i> Travel Toolbox
             </h4>
-            <button onclick="toggleToolbox()" style="background:none; border:none; color:#c4aa82; font-size:1.1rem; cursor:pointer;" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="toggleToolbox()" style="background:none; border:none; color:#56557b; font-size:1.1rem; cursor:pointer;" title="Close"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="toolbox-tabs">
             <button class="toolbox-tab-btn active" id="tb-tab-ai" onclick="switchToolboxTab('ai', this)"><i class="fa-solid fa-compass"></i> Assistant</button>
@@ -6181,7 +6152,7 @@ window.handleToolboxAiSubmit = async function (e) {
     const thinkingEl = document.createElement('div');
     thinkingEl.className = 'tb-ai-msg bot';
     thinkingEl.id = 'tb-ai-thinking';
-    thinkingEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; color:#a84e16;"></i> TripoNext AI is thinking...';
+    thinkingEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; color:#302e5c;"></i> TripoNext AI is thinking...';
     if (list) {
         list.appendChild(thinkingEl);
         list.scrollTop = list.scrollHeight;
@@ -6266,10 +6237,10 @@ function renderCurrencyTab() {
     if (!body) return;
     body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:0.8rem;">
-            <label style="font-size:0.8rem; color:#c4aa82; margin-bottom:-4px;">Convert Amount</label>
+            <label style="font-size:0.8rem; color:#56557b; margin-bottom:-4px;">Convert Amount</label>
             <div style="display:flex; gap:0.5rem;">
-                <input type="number" id="tb-amount" value="1000" min="1" oninput="runToolboxConversion()" style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(38, 25, 18, 0.4); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
-                <select id="tb-from" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                <input type="number" id="tb-amount" value="1000" min="1" oninput="runToolboxConversion()" style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(233, 232, 248, 0.4); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                <select id="tb-from" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                     <option value="INR">₹ INR</option>
                     <option value="USD">$ USD</option>
                     <option value="EUR">€ EUR</option>
@@ -6279,12 +6250,12 @@ function renderCurrencyTab() {
                     <option value="JPY">¥ JPY</option>
                 </select>
             </div>
-            <div style="text-align:center; color:#c4aa82; font-size:0.9rem;">
+            <div style="text-align:center; color:#56557b; font-size:0.9rem;">
                 <i class="fa-solid fa-arrow-down"></i>
             </div>
             <div style="display:flex; gap:0.5rem;">
-                <input type="text" id="tb-result" readonly style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(243, 231, 206, 0.06); border:1px solid rgba(243, 231, 206, 0.1); color:#e5cfa4; font-weight:700; outline:none;">
-                <select id="tb-to" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#342319; border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; outline:none;">
+                <input type="text" id="tb-result" readonly style="flex:1; padding:0.6rem; border-radius:8px; background:rgba(48, 46, 92, 0.06); border:1px solid rgba(48, 46, 92, 0.1); color:#34335a; font-weight:700; outline:none;">
+                <select id="tb-to" onchange="runToolboxConversion()" style="padding:0.6rem; border-radius:8px; background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                     <option value="USD">$ USD</option>
                     <option value="INR">₹ INR</option>
                     <option value="EUR">€ EUR</option>
@@ -6294,7 +6265,7 @@ function renderCurrencyTab() {
                     <option value="JPY">¥ JPY</option>
                 </select>
             </div>
-            <div id="tb-rate-hint" style="font-size:0.75rem; color:#c4aa82; text-align:center; margin-top:4px;">Live conversion calculator</div>
+            <div id="tb-rate-hint" style="font-size:0.75rem; color:#56557b; text-align:center; margin-top:4px;">Live conversion calculator</div>
         </div>
     `;
     runToolboxConversion();
@@ -6323,8 +6294,8 @@ function renderPhrasesTab() {
     body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <span style="font-size:0.8rem; color:#c4aa82;">Select Language:</span>
-                <select id="phrase-lang" onchange="renderPhraseList()" style="padding:0.3rem 0.6rem; border-radius:6px; background:#342319; border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; font-size:0.8rem; outline:none;">
+                <span style="font-size:0.8rem; color:#56557b;">Select Language:</span>
+                <select id="phrase-lang" onchange="renderPhraseList()" style="padding:0.3rem 0.6rem; border-radius:6px; background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.2); color:#242346; font-size:0.8rem; outline:none;">
                     <option value="es">🇪🇸 Spanish</option>
                     <option value="fr">🇫🇷 French</option>
                     <option value="ja">🇯🇵 Japanese</option>
@@ -6347,12 +6318,12 @@ window.renderPhraseList = function () {
     container.innerHTML = TRAVEL_PHRASES.map(p => {
         const trans = p[lang] || p.es;
         return `
-            <div style="background:rgba(243, 231, 206, 0.04); border:1px solid rgba(243, 231, 206, 0.08); border-radius:8px; padding:0.6rem 0.8rem; display:flex; justify-content:space-between; align-items:center;">
+            <div style="background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:8px; padding:0.6rem 0.8rem; display:flex; justify-content:space-between; align-items:center;">
                 <div>
-                    <div style="font-size:0.75rem; color:#c4aa82;">${p.text}</div>
-                    <div style="font-size:0.88rem; font-weight:600; color:#f3e7ce; margin-top:2px;">${trans}</div>
+                    <div style="font-size:0.75rem; color:#56557b;">${p.text}</div>
+                    <div style="font-size:0.88rem; font-weight:600; color:#242346; margin-top:2px;">${trans}</div>
                 </div>
-                <button onclick="speakPhrase('${trans.replace(/'/g, "\\'")}', '${lang}')" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:var(--primary); width:32px; height:32px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Listen Pronunciation">
+                <button onclick="speakPhrase('${trans.replace(/'/g, "\\'")}', '${lang}')" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); width:32px; height:32px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Listen Pronunciation">
                     <i class="fa-solid fa-volume-high"></i>
                 </button>
             </div>
@@ -6377,29 +6348,29 @@ function renderSOSTab() {
     if (!body) return;
     body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
-            <p style="font-size:0.8rem; color:#d7be8e; margin-bottom:4px;">Direct emergency speed-dial services:</p>
-            <a href="tel:112" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#d97a30; text-decoration:none;">
+            <p style="font-size:0.8rem; color:#5b7ec2; margin-bottom:4px;">Direct emergency speed-dial services:</p>
+            <a href="tel:112" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#e89a7e; text-decoration:none;">
                 <div>
                     <strong style="display:block; font-size:0.95rem;"><i class="fa-solid fa-shield-halved"></i> Universal Emergency / Police</strong>
-                    <span style="font-size:0.75rem; color:#e5cfa4;">Dial 112 (India, EU, Global)</span>
+                    <span style="font-size:0.75rem; color:#34335a;">Dial 112 (India, EU, Global)</span>
                 </div>
                 <i class="fa-solid fa-phone"></i>
             </a>
-            <a href="tel:102" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#d7be8e; text-decoration:none;">
+            <a href="tel:102" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#5b7ec2; text-decoration:none;">
                 <div>
                     <strong style="display:block; font-size:0.95rem;"><i class="fa-solid fa-truck-medical"></i> Ambulance Service</strong>
-                    <span style="font-size:0.75rem; color:#e5cfa4;">Dial 102 / 108</span>
+                    <span style="font-size:0.75rem; color:#34335a;">Dial 102 / 108</span>
                 </div>
                 <i class="fa-solid fa-phone"></i>
             </a>
-            <a href="tel:1363" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#e5cfa4; text-decoration:none;">
+            <a href="tel:1363" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.35); border-radius:10px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; color:#34335a; text-decoration:none;">
                 <div>
                     <strong style="display:block; font-size:0.95rem;"><i class="fa-solid fa-circle-info"></i> Tourist Helpline (24/7)</strong>
-                    <span style="font-size:0.75rem; color:#e5cfa4;">Dial 1363 (Multi-lingual)</span>
+                    <span style="font-size:0.75rem; color:#34335a;">Dial 1363 (Multi-lingual)</span>
                 </div>
                 <i class="fa-solid fa-phone"></i>
             </a>
-            <button onclick="shareEmergencyLocation()" style="margin-top:4px; background:linear-gradient(135deg, #b85418 0%, #8f4212 100%); color:#f3e7ce; border:none; padding:0.75rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <button onclick="shareEmergencyLocation()" style="margin-top:4px; background:linear-gradient(135deg, #e28c6f 0%, #3e3c72 100%); color:#242346; border:none; padding:0.75rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
                 <i class="fa-solid fa-location-crosshairs"></i> Share My Live GPS with Emergency Contact
             </button>
         </div>
@@ -6478,36 +6449,36 @@ window.openMagicPlanner = function (destination, days, budget, currency = "INR")
         modal = document.createElement('div');
         modal.id = 'magic-itinerary-modal';
         modal.className = 'modal-overlay';
-        modal.style.cssText = "position: fixed; inset: 0; background: rgba(38, 25, 18, 0.8); backdrop-filter: blur(10px); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 12px;";
+        modal.style.cssText = "position: fixed; inset: 0; background: rgba(233, 232, 248, 0.8); backdrop-filter: blur(10px); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 12px;";
         modal.innerHTML = `
-            <div class="modal-card" style="max-width: 760px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; background: rgba(38, 25, 18, 0.98); border: 1px solid rgba(243, 231, 206, 0.18); border-radius: 20px; box-shadow: 0 25px 60px rgba(38, 25, 18, 0.8); overflow: hidden; padding: 0;">
+            <div class="modal-card" style="max-width: 760px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; background: rgba(233, 232, 248, 0.98); border: 1px solid rgba(48, 46, 92, 0.18); border-radius: 20px; box-shadow: 0 25px 60px rgba(233, 232, 248, 0.8); overflow: hidden; padding: 0;">
                 
                 <!-- Modal Top Header -->
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.4rem; background: rgba(243, 231, 206, 0.04); border-bottom: 1px solid rgba(243, 231, 206, 0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.4rem; background: rgba(48, 46, 92, 0.04); border-bottom: 1px solid rgba(48, 46, 92, 0.1);">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <div style="background: linear-gradient(135deg, #a84e16, #a84e16); width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #f3e7ce;">
+                        <div style="background: linear-gradient(135deg, #302e5c, #302e5c); width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #242346;">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                         </div>
                         <div>
-                            <h2 style="margin: 0; color: #f3e7ce; font-size: 1.25rem; font-family: 'Outfit', sans-serif;">TripoNext AI Day-by-Day Planner</h2>
-                            <span style="color: #c4aa82; font-size: 0.78rem;">Smart, authentic morning-to-night travel itineraries</span>
+                            <h2 style="margin: 0; color: #242346; font-size: 1.25rem; font-family: 'Outfit', sans-serif;">TripoNext AI Day-by-Day Planner</h2>
+                            <span style="color: #56557b; font-size: 0.78rem;">Smart, authentic morning-to-night travel itineraries</span>
                         </div>
                     </div>
-                    <button onclick="closeMagicPlanner()" style="background: none; border: none; color: #c4aa82; font-size: 1.3rem; cursor: pointer; padding: 4px 8px;"><i class="fa-solid fa-xmark"></i></button>
+                    <button onclick="closeMagicPlanner()" style="background: none; border: none; color: #56557b; font-size: 1.3rem; cursor: pointer; padding: 4px 8px;"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
                 <!-- Scrollable Body Content -->
                 <div id="magic-modal-scroll" style="flex: 1; overflow-y: auto; padding: 1.2rem 1.4rem;">
                     
                     <!-- Trip Config Input Form Bar -->
-                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem;">
+                    <div style="background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem;">
                         <div class="magic-input-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
                             <div>
-                                <label style="font-size: 0.75rem; color: #c4aa82; display: block; margin-bottom: 4px; font-weight: 600;">Destination</label>
+                                <label style="font-size: 0.75rem; color: #56557b; display: block; margin-bottom: 4px; font-weight: 600;">Destination</label>
                                 <input type="text" id="magic-input-dest" placeholder="e.g. Goa, Manali, Paris, Jaipur" class="glass-select" style="width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.9rem;">
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: #c4aa82; display: block; margin-bottom: 4px; font-weight: 600;">Days (1-7)</label>
+                                <label style="font-size: 0.75rem; color: #56557b; display: block; margin-bottom: 4px; font-weight: 600;">Days (1-7)</label>
                                 <select id="magic-input-days" class="glass-select" style="width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.9rem;">
                                     <option value="1">1 Day</option>
                                     <option value="2">2 Days</option>
@@ -6519,7 +6490,7 @@ window.openMagicPlanner = function (destination, days, budget, currency = "INR")
                                 </select>
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: #c4aa82; display: block; margin-bottom: 4px; font-weight: 600;">Currency</label>
+                                <label style="font-size: 0.75rem; color: #56557b; display: block; margin-bottom: 4px; font-weight: 600;">Currency</label>
                                 <select id="magic-input-curr" class="glass-select" style="width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.9rem;">
                                     <option value="INR">₹ INR</option>
                                     <option value="USD">$ USD</option>
@@ -6533,13 +6504,13 @@ window.openMagicPlanner = function (destination, days, budget, currency = "INR")
                         <div style="margin-bottom: 0.9rem;">
                             <span style="font-size: 0.72rem; color: #a88e66; margin-right: 6px; font-weight: 600;">Quick Pick:</span>
                             <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
-                                <button type="button" onclick="selectMagicChip('Goa')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏖️ Goa</button>
-                                <button type="button" onclick="selectMagicChip('Manali')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">❄️ Manali</button>
-                                <button type="button" onclick="selectMagicChip('Jaipur')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏰 Jaipur</button>
-                                <button type="button" onclick="selectMagicChip('Paris')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🗼 Paris</button>
-                                <button type="button" onclick="selectMagicChip('Tokyo')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">⛩️ Tokyo</button>
-                                <button type="button" onclick="selectMagicChip('Bali')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🌴 Bali</button>
-                                <button type="button" onclick="selectMagicChip('Dubai')" style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.12); color: #e5cfa4; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏜️ Dubai</button>
+                                <button type="button" onclick="selectMagicChip('Goa')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏖️ Goa</button>
+                                <button type="button" onclick="selectMagicChip('Manali')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">❄️ Manali</button>
+                                <button type="button" onclick="selectMagicChip('Jaipur')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏰 Jaipur</button>
+                                <button type="button" onclick="selectMagicChip('Paris')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🗼 Paris</button>
+                                <button type="button" onclick="selectMagicChip('Tokyo')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">⛩️ Tokyo</button>
+                                <button type="button" onclick="selectMagicChip('Bali')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🌴 Bali</button>
+                                <button type="button" onclick="selectMagicChip('Dubai')" style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.12); color: #34335a; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer;">🏜️ Dubai</button>
                             </div>
                         </div>
 
@@ -6551,7 +6522,7 @@ window.openMagicPlanner = function (destination, days, budget, currency = "INR")
 
                     <!-- Output Container -->
                     <div id="magic-plan-output">
-                        <div style="text-align: center; padding: 2.5rem 1rem; color: #c4aa82;">
+                        <div style="text-align: center; padding: 2.5rem 1rem; color: #56557b;">
                             <i class="fa-solid fa-compass fa-2x" style="color: var(--primary); margin-bottom: 0.75rem;"></i>
                             <p style="margin: 0; font-size: 0.95rem;">Enter your destination above and hit generate to see a realistic morning-to-night itinerary!</p>
                         </div>
@@ -6559,12 +6530,12 @@ window.openMagicPlanner = function (destination, days, budget, currency = "INR")
                 </div>
 
                 <!-- Modal Sticky Footer Actions -->
-                <div id="magic-modal-footer" style="display: none; padding: 1rem 1.4rem; background: rgba(38, 25, 18, 0.5); border-top: 1px solid rgba(243, 231, 206, 0.1); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
-                    <button type="button" onclick="exportItineraryPDF('magic')" class="btn-small" style="background: rgba(243, 231, 206, 0.1); color: #f3e7ce; border: 1px solid rgba(243, 231, 206, 0.2); border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-file-pdf" style="color: #b85418;"></i> Export PDF
+                <div id="magic-modal-footer" style="display: none; padding: 1rem 1.4rem; background: rgba(233, 232, 248, 0.5); border-top: 1px solid rgba(48, 46, 92, 0.1); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+                    <button type="button" onclick="exportItineraryPDF('magic')" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; border: 1px solid rgba(48, 46, 92, 0.2); border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-file-pdf" style="color: #e28c6f;"></i> Export PDF
                     </button>
                     <div style="display: flex; gap: 0.6rem;">
-                        <button type="button" onclick="closeMagicPlanner()" class="btn-small" style="background: transparent; border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer;">Close</button>
+                        <button type="button" onclick="closeMagicPlanner()" class="btn-small" style="background: transparent; border: 1px solid rgba(48, 46, 92, 0.15); color: #5b7ec2; border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer;">Close</button>
                         <button type="button" id="save-magic-trip-btn" class="btn-small btn-primary" style="border-radius: 8px; padding: 0.55rem 1.3rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
                             <i class="fa-solid fa-bookmark"></i> Save to My Trips
                         </button>
@@ -6625,8 +6596,8 @@ window.executeMagicPlannerGeneration = async function () {
     output.innerHTML = `
         <div style="text-align: center; padding: 3rem 1rem;">
             <i class="fa-solid fa-compass fa-spin fa-3x" style="color: var(--primary);"></i>
-            <p style="color: #e5cfa4; margin-top: 1rem; font-weight: 500;">TripoNext AI is curating your ${numDays}-day journey in ${destination}...</p>
-            <p style="color: #c4aa82; font-size: 0.8rem;">Gathering genuine landmarks, authentic eateries & scenic viewpoints...</p>
+            <p style="color: #34335a; margin-top: 1rem; font-weight: 500;">TripoNext AI is curating your ${numDays}-day journey in ${destination}...</p>
+            <p style="color: #56557b; font-size: 0.8rem;">Gathering genuine landmarks, authentic eateries & scenic viewpoints...</p>
         </div>
     `;
 
@@ -6659,7 +6630,7 @@ window.executeMagicPlannerGeneration = async function () {
         renderMagicPlanUI(planData);
     } catch (renderErr) {
         console.error('Error rendering magic plan UI:', renderErr);
-        output.innerHTML = `<div style="padding:1.5rem; color:#d97a30;">Could not display itinerary: ${renderErr.message}</div>`;
+        output.innerHTML = `<div style="padding:1.5rem; color:#e89a7e;">Could not display itinerary: ${renderErr.message}</div>`;
     }
 
     // Dispatch real notification for AI Magic Plan
@@ -6706,68 +6677,68 @@ function renderMagicPlanUI(plan) {
     let html = `
         <div id="printable-itinerary">
             <!-- Vibe & Summary Header Card -->
-            <div style="background: rgba(168, 78, 22, 0.1); border: 1px solid rgba(168, 78, 22, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1.2rem;">
+            <div style="background: rgba(141, 185, 240, 0.1); border: 1px solid rgba(141, 185, 240, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1.2rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
                     <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 700;">${plan.destination} Itinerary</span>
-                    <span style="background: var(--primary); color: #f3e7ce; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">${plan.vibe || 'Curated Tour'}</span>
+                    <span style="background: var(--primary); color: #242346; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">${plan.vibe || 'Curated Tour'}</span>
                 </div>
-                <p style="margin: 0; color: #f3e7ce; font-size: 0.95rem; line-height: 1.45;">${plan.summary}</p>
+                <p style="margin: 0; color: #242346; font-size: 0.95rem; line-height: 1.45;">${plan.summary}</p>
             </div>
 
             <!-- Budget Breakdown Pills -->
             <div style="margin-bottom: 1.2rem;">
-                <div style="font-size: 0.85rem; color: #d7be8e; font-weight: 600; margin-bottom: 0.5rem;"><i class="fa-solid fa-wallet" style="color: #d7be8e; margin-right: 6px;"></i> Estimated Budget Allocation</div>
+                <div style="font-size: 0.85rem; color: #5b7ec2; font-weight: 600; margin-bottom: 0.5rem;"><i class="fa-solid fa-wallet" style="color: #5b7ec2; margin-right: 6px;"></i> Estimated Budget Allocation</div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem;">
-                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #c4aa82;">🏨 Stay / Hotel</div>
-                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.stay || '40%'}</div>
+                    <div style="background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #56557b;">🏨 Stay / Hotel</div>
+                        <div style="font-weight: 700; color: #242346; font-size: 0.95rem;">${plan.budgetBreakdown?.stay || '40%'}</div>
                     </div>
-                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #c4aa82;">🥘 Food & Dining</div>
-                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.food || '25%'}</div>
+                    <div style="background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #56557b;">🥘 Food & Dining</div>
+                        <div style="font-weight: 700; color: #242346; font-size: 0.95rem;">${plan.budgetBreakdown?.food || '25%'}</div>
                     </div>
-                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #c4aa82;">🎟️ Activities / Passes</div>
-                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.activities || '20%'}</div>
+                    <div style="background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #56557b;">🎟️ Activities / Passes</div>
+                        <div style="font-weight: 700; color: #242346; font-size: 0.95rem;">${plan.budgetBreakdown?.activities || '20%'}</div>
                     </div>
-                    <div style="background: rgba(243, 231, 206, 0.03); border: 1px solid rgba(243, 231, 206, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #c4aa82;">🚕 Local Transit</div>
-                        <div style="font-weight: 700; color: #f3e7ce; font-size: 0.95rem;">${plan.budgetBreakdown?.transport || '15%'}</div>
+                    <div style="background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.08); padding: 0.6rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #56557b;">🚕 Local Transit</div>
+                        <div style="font-weight: 700; color: #242346; font-size: 0.95rem;">${plan.budgetBreakdown?.transport || '15%'}</div>
                     </div>
                 </div>
             </div>
 
             <!-- Daily Schedule Cards -->
-            <div style="font-size: 0.85rem; color: #d7be8e; font-weight: 600; margin-bottom: 0.75rem;"><i class="fa-solid fa-calendar-days" style="color: #d7be8e; margin-right: 6px;"></i> Day-by-Day Detailed Schedule</div>
+            <div style="font-size: 0.85rem; color: #5b7ec2; font-weight: 600; margin-bottom: 0.75rem;"><i class="fa-solid fa-calendar-days" style="color: #5b7ec2; margin-right: 6px;"></i> Day-by-Day Detailed Schedule</div>
             <div style="display: flex; flex-direction: column; gap: 0.9rem;">
     `;
 
     (plan.dailyPlan || []).forEach(d => {
         html += `
-            <div style="background: rgba(38, 25, 18, 0.7); border: 1px solid rgba(243, 231, 206, 0.1); border-radius: 12px; padding: 1rem;">
-                <div style="border-bottom: 1px solid rgba(243, 231, 206, 0.08); padding-bottom: 0.4rem; margin-bottom: 0.7rem; font-weight: 700; color: var(--primary); font-size: 0.95rem;">
+            <div style="background: rgba(233, 232, 248, 0.7); border: 1px solid rgba(48, 46, 92, 0.1); border-radius: 12px; padding: 1rem;">
+                <div style="border-bottom: 1px solid rgba(48, 46, 92, 0.08); padding-bottom: 0.4rem; margin-bottom: 0.7rem; font-weight: 700; color: var(--primary); font-size: 0.95rem;">
                     Day ${d.day}: ${d.theme}
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                     <div style="display: flex; gap: 8px; align-items: flex-start;">
-                        <span style="background: rgba(229, 207, 164, 0.2); color: #e5cfa4; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌅 Morning</span>
+                        <span style="background: rgba(229, 207, 164, 0.2); color: #34335a; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌅 Morning</span>
                         <div>
-                            <strong style="color: #f3e7ce; font-size: 0.88rem;">${d.morning?.act || d.morning?.activity || 'Morning Discovery'}</strong>
-                            <div style="color: #c4aa82; font-size: 0.8rem; margin-top: 2px;">📍 ${d.morning?.loc || d.morning?.location || ''} • 💡 ${d.morning?.tip || ''}</div>
+                            <strong style="color: #242346; font-size: 0.88rem;">${d.morning?.act || d.morning?.activity || 'Morning Discovery'}</strong>
+                            <div style="color: #56557b; font-size: 0.8rem; margin-top: 2px;">📍 ${d.morning?.loc || d.morning?.location || ''} • 💡 ${d.morning?.tip || ''}</div>
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: flex-start;">
-                        <span style="background: rgba(143, 66, 18, 0.2); color: #d7be8e; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">☀️ Afternoon</span>
+                        <span style="background: rgba(48, 46, 92, 0.2); color: #5b7ec2; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">☀️ Afternoon</span>
                         <div>
-                            <strong style="color: #f3e7ce; font-size: 0.88rem;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Food & Culture'}</strong>
-                            <div style="color: #c4aa82; font-size: 0.8rem; margin-top: 2px;">📍 ${d.afternoon?.loc || d.afternoon?.location || ''} • 💡 ${d.afternoon?.tip || ''}</div>
+                            <strong style="color: #242346; font-size: 0.88rem;">${d.afternoon?.act || d.afternoon?.activity || 'Afternoon Food & Culture'}</strong>
+                            <div style="color: #56557b; font-size: 0.8rem; margin-top: 2px;">📍 ${d.afternoon?.loc || d.afternoon?.location || ''} • 💡 ${d.afternoon?.tip || ''}</div>
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: flex-start;">
-                        <span style="background: rgba(229, 207, 164, 0.2); color: #e5cfa4; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌙 Evening</span>
+                        <span style="background: rgba(229, 207, 164, 0.2); color: #34335a; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; min-width: 72px; text-align: center;">🌙 Evening</span>
                         <div>
-                            <strong style="color: #f3e7ce; font-size: 0.88rem;">${d.evening?.act || d.evening?.activity || 'Sunset & Night Dining'}</strong>
-                            <div style="color: #c4aa82; font-size: 0.8rem; margin-top: 2px;">📍 ${d.evening?.loc || d.evening?.location || ''} • 💡 ${d.evening?.tip || ''}</div>
+                            <strong style="color: #242346; font-size: 0.88rem;">${d.evening?.act || d.evening?.activity || 'Sunset & Night Dining'}</strong>
+                            <div style="color: #56557b; font-size: 0.8rem; margin-top: 2px;">📍 ${d.evening?.loc || d.evening?.location || ''} • 💡 ${d.evening?.tip || ''}</div>
                         </div>
                     </div>
                 </div>
@@ -6778,9 +6749,9 @@ function renderMagicPlanUI(plan) {
     if (plan.packingList && plan.packingList.length > 0) {
         html += `
             <div style="margin-top: 1rem;">
-                <div style="font-size: 0.85rem; color: #d7be8e; font-weight: 600; margin-bottom: 0.4rem;"><i class="fa-solid fa-suitcase" style="color: #e5cfa4; margin-right: 6px;"></i> Smart Packing Checklist</div>
+                <div style="font-size: 0.85rem; color: #5b7ec2; font-weight: 600; margin-bottom: 0.4rem;"><i class="fa-solid fa-suitcase" style="color: #34335a; margin-right: 6px;"></i> Smart Packing Checklist</div>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-                    ${plan.packingList.map(item => `<span style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.08); border-radius: 6px; padding: 3px 8px; font-size: 0.78rem; color: #e5cfa4;"><i class="fa-solid fa-check" style="color: #e5cfa4; margin-right: 4px;"></i> ${item}</span>`).join('')}
+                    ${plan.packingList.map(item => `<span style="background: rgba(48, 46, 92, 0.05); border: 1px solid rgba(48, 46, 92, 0.08); border-radius: 6px; padding: 3px 8px; font-size: 0.78rem; color: #34335a;"><i class="fa-solid fa-check" style="color: #34335a; margin-right: 4px;"></i> ${item}</span>`).join('')}
                 </div>
             </div>
         `;
@@ -6788,9 +6759,9 @@ function renderMagicPlanUI(plan) {
 
     if (plan.insiderTips && plan.insiderTips.length > 0) {
         html += `
-            <div style="margin-top: 1rem; background: rgba(143, 66, 18, 0.07); border: 1px solid rgba(143, 66, 18, 0.2); border-radius: 10px; padding: 0.8rem;">
-                <div style="font-size: 0.82rem; color: #d7be8e; font-weight: 700; margin-bottom: 0.3rem;"><i class="fa-solid fa-lightbulb"></i> Local Insider Hacks</div>
-                <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #c4aa82; line-height: 1.4;">
+            <div style="margin-top: 1rem; background: rgba(48, 46, 92, 0.07); border: 1px solid rgba(48, 46, 92, 0.2); border-radius: 10px; padding: 0.8rem;">
+                <div style="font-size: 0.82rem; color: #5b7ec2; font-weight: 700; margin-bottom: 0.3rem;"><i class="fa-solid fa-lightbulb"></i> Local Insider Hacks</div>
+                <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #56557b; line-height: 1.4;">
                     ${plan.insiderTips.map(t => `<li style="margin-bottom: 3px;">${t}</li>`).join('')}
                 </ul>
             </div>

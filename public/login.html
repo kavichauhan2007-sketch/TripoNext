@@ -11,11 +11,12 @@
     <title>Login - TripoNext</title>
     <script src="api-config.js?v=1"></script>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=41">
-    <link rel="stylesheet" href="luxury-theme.css?v=52">
+    <link rel="stylesheet" href="luxury-theme.css?v=60">
+    <link rel="stylesheet" href="luxury-redesign.css?v=8">
     <style>
         .auth-container {
             min-height: 100vh;
@@ -32,7 +33,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, rgba(28, 18, 12, 0.8) 0%, rgba(28, 18, 12, 0.3) 100%);
+            background: linear-gradient(135deg, rgba(36, 35, 70, 0.8) 0%, rgba(36, 35, 70, 0.3) 100%);
         }
 
         .auth-wrapper {
@@ -41,12 +42,12 @@
             width: 100%;
             max-width: 450px;
             margin: auto;
-            background: rgba(243, 231, 206, 0.05);
+            background: rgba(48, 46, 92, 0.05);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(243, 231, 206, 0.2);
+            border: 1px solid rgba(48, 46, 92, 0.2);
             border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(28, 18, 12, 0.5);
+            box-shadow: 0 25px 50px rgba(36, 35, 70, 0.5);
             padding: 3rem;
         }
 
@@ -79,8 +80,8 @@
         }
 
         .input-group {
-            background: rgba(243, 231, 206, 0.05);
-            border: 1px solid rgba(243, 231, 206, 0.1);
+            background: rgba(48, 46, 92, 0.05);
+            border: 1px solid rgba(48, 46, 92, 0.1);
             border-radius: 12px;
             margin-bottom: 1.2rem;
             display: flex;
@@ -91,7 +92,7 @@
 
         .input-group:focus-within {
             border-color: var(--primary);
-            background: rgba(243, 231, 206, 0.1);
+            background: rgba(48, 46, 92, 0.1);
         }
 
         .input-group i {
@@ -125,7 +126,7 @@
 
         .auth-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(204, 106, 36, 0.4);
+            box-shadow: 0 8px 25px rgba(245, 182, 158, 0.4);
         }
 
         .toggle-auth {
@@ -156,7 +157,7 @@
     </style>
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#261912">
+    <meta name="theme-color" content="#8db9f0">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="/favicon.png">
 </head>
@@ -169,8 +170,9 @@
 
                 <!-- Login Box -->
                 <div class="auth-card" id="login-box">
-                    <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">
-                        <i class="fa-solid fa-plane-departure"></i>
+                    <div class="ed-auth-brand">
+                        <i class="fa-solid fa-plane-departure" style="color: var(--primary);"></i>
+                        <span>TripoNext · Concierge</span>
                     </div>
                     <h2>Welcome Back</h2>
                     <p class="subtitle">Enter your details to access your trips.</p>
@@ -186,8 +188,8 @@
                         <button type="submit" class="auth-btn">Login to Dashboard</button>
                     </form>
                     <button type="button" onclick="loginAsGuest()" class="auth-btn"
-                        style="background: rgba(243, 231, 206, 0.08); border: 1px dashed rgba(243, 231, 206, 0.3); color: #e5cfa4; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <i class="fa-solid fa-bolt" style="color: #e5cfa4;"></i> Instant Guest / Demo Mode
+                        style="background: rgba(48, 46, 92, 0.08); border: 1px dashed rgba(48, 46, 92, 0.3); color: #34335a; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i class="fa-solid fa-bolt" style="color: #34335a;"></i> Instant Guest / Demo Mode
                     </button>
 
                     <div class="toggle-auth">
@@ -243,7 +245,7 @@
                         <!-- Standard TOTP / OTP Code Input -->
                         <div id="mfa-code-input-wrapper">
                             <label for="mfa-code" id="mfa-code-label"
-                                style="display: block; font-size: 0.82rem; color: #d7be8e; margin-bottom: 0.5rem; font-weight: 500;">
+                                style="display: block; font-size: 0.82rem; color: #5b7ec2; margin-bottom: 0.5rem; font-weight: 500;">
                                 <i class="fa-solid fa-key" style="margin-right: 5px; color: var(--primary);"></i>
                                 Authenticator 6-Digit Code
                             </label>
@@ -258,7 +260,7 @@
                         <!-- Backup Recovery Code Input -->
                         <div id="mfa-recovery-input-wrapper" style="display: none;">
                             <label for="mfa-recovery-code"
-                                style="display: block; font-size: 0.82rem; color: #d7be8e; margin-bottom: 0.5rem; font-weight: 500;">
+                                style="display: block; font-size: 0.82rem; color: #5b7ec2; margin-bottom: 0.5rem; font-weight: 500;">
                                 <i class="fa-solid fa-ticket" style="margin-right: 5px; color: var(--primary);"></i>
                                 Single-Use Recovery Code
                             </label>
@@ -273,9 +275,9 @@
                         <div
                             style="display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0 1rem; font-size: 0.82rem; color: var(--text-muted);">
                             <span><i class="fa-regular fa-clock"></i> Expires in: <strong id="mfa-timer"
-                                    style="color: #e5cfa4;">05:00</strong></span>
+                                    style="color: #34335a;">05:00</strong></span>
                             <span id="mfa-attempts-display">Attempts left: <strong id="mfa-attempts-count"
-                                    style="color: #f3e7ce;">5</strong></span>
+                                    style="color: #242346;">5</strong></span>
                         </div>
 
                         <button type="submit" id="mfa-verify-btn" class="auth-btn">
@@ -287,14 +289,14 @@
                     <!-- Alternative Verification Methods -->
                     <div style="margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
                         <button type="button" id="mfa-toggle-recovery-btn" onclick="toggleMfaRecoveryMethod()"
-                            style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            style="background: rgba(48, 46, 92, 0.05); border: 1px solid rgba(48, 46, 92, 0.15); color: #5b7ec2; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
                             <i class="fa-solid fa-life-ring" style="color: var(--primary);"></i> <span
                                 id="mfa-toggle-text">Use a backup recovery code</span>
                         </button>
 
                         <button type="button" id="mfa-send-email-btn" onclick="requestMfaEmailOtp()"
-                            style="background: rgba(243, 231, 206, 0.05); border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <i class="fa-regular fa-envelope" style="color: #d7be8e;"></i> Send code to email
+                            style="background: rgba(48, 46, 92, 0.05); border: 1px solid rgba(48, 46, 92, 0.15); color: #5b7ec2; border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-regular fa-envelope" style="color: #5b7ec2;"></i> Send code to email
                         </button>
                     </div>
 

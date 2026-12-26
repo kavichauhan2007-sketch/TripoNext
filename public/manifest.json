@@ -4,8 +4,8 @@
   "description": "Plan your dream trips, manage budgets, and find travel buddies with AI.",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#261912",
-  "theme_color": "#a84e16",
+  "background_color": "#e9e8f8",
+  "theme_color": "#8db9f0",
   "orientation": "portrait",
   "icons": [
     {

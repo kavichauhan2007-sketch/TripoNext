@@ -12,11 +12,12 @@
     <script src="api-config.js?v=1"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=41">
-    <link rel="stylesheet" href="luxury-theme.css?v=52">
+    <link rel="stylesheet" href="luxury-theme.css?v=60">
+    <link rel="stylesheet" href="luxury-redesign.css?v=8">
     <style>
         /* Mobile-First Page Styles */
         .mytrips-main {
@@ -40,22 +41,22 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            background: linear-gradient(135deg, #f3e7ce, #d7be8e);
+            background: linear-gradient(135deg, #242346, #5b7ec2);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .mytrips-title-area p {
             margin: 4px 0 0 0;
-            color: #c4aa82;
+            color: #56557b;
             font-size: 0.88rem;
         }
 
         /* Pill Tabs Switcher */
         .mytrips-tabs {
             display: flex;
-            background: rgba(243, 231, 206, 0.05);
-            border: 1px solid rgba(243, 231, 206, 0.1);
+            background: rgba(48, 46, 92, 0.05);
+            border: 1px solid rgba(48, 46, 92, 0.1);
             border-radius: 16px;
             padding: 5px;
             gap: 6px;
@@ -67,7 +68,7 @@
             padding: 0.75rem 1rem;
             border: none;
             background: transparent;
-            color: #c4aa82;
+            color: #56557b;
             border-radius: 12px;
             font-weight: 600;
             font-size: 0.9rem;
@@ -80,10 +81,10 @@
         }
 
         .mytrips-tab-btn.active {
-            background: linear-gradient(135deg, #8f4212, #cc6a24);
-            color: #f3e7ce;
-            border: 1px solid rgba(215, 190, 142, 0.38);
-            box-shadow: 0 4px 14px rgba(168, 78, 22, 0.42);
+            background: linear-gradient(135deg, #3e3c72, #df8a6c);
+            color: #242346;
+            border: 1px solid rgba(141, 185, 240, 0.38);
+            box-shadow: 0 4px 14px rgba(141, 185, 240, 0.42);
         }
 
         /* Responsive Grid */
@@ -112,8 +113,8 @@
         }
 
         .trip-card {
-            background: rgba(38, 25, 18, 0.75);
-            border: 1px solid rgba(243, 231, 206, 0.1);
+            background: rgba(233, 232, 248, 0.75);
+            border: 1px solid rgba(48, 46, 92, 0.1);
             border-radius: 18px;
             padding: 1.3rem;
             display: flex;
@@ -125,13 +126,13 @@
         }
 
         .trip-card:hover {
-            border-color: rgba(204, 106, 36, 0.4);
+            border-color: rgba(245, 182, 158, 0.4);
             transform: translateY(-2px);
         }
 
         .booking-card {
-            background: rgba(38, 25, 18, 0.75);
-            border: 1px solid rgba(243, 231, 206, 0.1);
+            background: rgba(233, 232, 248, 0.75);
+            border: 1px solid rgba(48, 46, 92, 0.1);
             border-radius: 18px;
             padding: 1.3rem;
             display: flex;
@@ -144,8 +145,8 @@
         .empty-state-box {
             text-align: center;
             padding: 3.5rem 1.5rem;
-            background: rgba(38, 25, 18, 0.5);
-            border: 2px dashed rgba(243, 231, 206, 0.12);
+            background: rgba(233, 232, 248, 0.5);
+            border: 2px dashed rgba(48, 46, 92, 0.12);
             border-radius: 20px;
             grid-column: 1 / -1;
         }
@@ -157,13 +158,13 @@
         }
 
         .empty-state-box h3 {
-            color: #f3e7ce;
+            color: #242346;
             margin: 0 0 0.5rem 0;
             font-size: 1.25rem;
         }
 
         .empty-state-box p {
-            color: #c4aa82;
+            color: #56557b;
             font-size: 0.9rem;
             max-width: 420px;
             margin: 0 auto 1.5rem auto;
@@ -171,9 +172,9 @@
 
         /* Floating buttons */
         .btn-clear-cache {
-            background: rgba(204, 106, 36, 0.15);
-            border: 1px solid rgba(204, 106, 36, 0.3);
-            color: #d97a30;
+            background: rgba(245, 182, 158, 0.15);
+            border: 1px solid rgba(245, 182, 158, 0.3);
+            color: #e89a7e;
             padding: 0.45rem 0.9rem;
             border-radius: 10px;
             font-size: 0.8rem;
@@ -186,19 +187,19 @@
         }
 
         .btn-clear-cache:hover {
-            background: rgba(204, 106, 36, 0.3);
+            background: rgba(245, 182, 158, 0.3);
         }
     </style>
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#261912">
+    <meta name="theme-color" content="#8db9f0">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="/favicon.png">
 </head>
 
 <body class="mytrips-bg page-other">
     <!-- Navbar -->
-    <nav class="navbar" style="background: rgba(38, 25, 18, 0.95); box-shadow: 0 4px 20px rgba(28, 18, 12, 0.5);">
+    <nav class="navbar" style="background: rgba(233, 232, 248, 0.95); box-shadow: 0 4px 20px rgba(36, 35, 70, 0.5);">
         <div style="display:flex; align-items:center; gap:12px;">
             <a href="index.html" class="nav-back-home-pill" title="Back to Dashboard">
                 <i class="fa-solid fa-arrow-left"></i> <span>Dashboard</span>
@@ -207,9 +208,16 @@
                 <i class="fa-solid fa-plane-departure"></i> TripoNext
             </div>
         </div>
+        <div class="ed-top-links" aria-label="Primary Navigation">
+            <a href="index.html" class="ed-top-link">Home</a>
+            <a href="explore.html" class="ed-top-link">Explore</a>
+            <a href="mytrips.html" class="ed-top-link active">My Trips</a>
+            <a href="buddies.html" class="ed-top-link">Buddies</a>
+            <a href="community.html" class="ed-top-link">Moments</a>
+        </div>
         <div class="settings-group" style="display:flex; align-items:center; gap:8px;">
             <button onclick="openGlobalSettings()" class="btn-small"
-                style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.15); color:#f3e7ce; border-radius:10px; padding:0.5rem 0.8rem; cursor:pointer;"
+                style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; border-radius:10px; padding:0.5rem 0.8rem; cursor:pointer;"
                 title="Account & Settings">
                 <i class="fa-solid fa-gear"></i>
             </button>
@@ -226,8 +234,8 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button onclick="openBookingsHub('hotels')" class="btn-small"
-                    style="background:linear-gradient(135deg, #e5cfa4, #d7be8e); color:#1c120c; border:1px solid rgba(243, 231, 206, 0.45); padding:0.6rem 1rem; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;">
-                    <i class="fa-solid fa-ticket"></i> Book Hotel / Flight
+                    style="background:rgba(255, 255, 255, 0.90); color:#242346; border:1px solid rgba(141, 185, 240, 0.48); padding:0.6rem 1rem; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(42, 58, 108, 0.14);">
+                    <i class="fa-solid fa-ticket" style="color:#C26748;"></i> Book Hotel / Flight
                 </button>
                 <button onclick="window.location.href='index.html'" class="btn-small btn-primary"
                     style="display:flex; align-items:center; gap:6px; border-radius:12px; padding:0.6rem 1rem;">
@@ -240,11 +248,11 @@
         <div class="mytrips-tabs">
             <button class="mytrips-tab-btn active" id="tab-btn-trips" onclick="switchMyTripsTab('trips')">
                 <i class="fa-solid fa-map-location-dot"></i> Planned Itineraries <span id="trips-count-badge"
-                    style="background:rgba(243, 231, 206, 0.2); padding:2px 8px; border-radius:10px; font-size:0.75rem;">0</span>
+                    style="background:rgba(48, 46, 92, 0.2); padding:2px 8px; border-radius:10px; font-size:0.75rem;">0</span>
             </button>
             <button class="mytrips-tab-btn" id="tab-btn-bookings" onclick="switchMyTripsTab('bookings')">
                 <i class="fa-solid fa-receipt"></i> Confirmed Bookings <span id="bookings-count-badge"
-                    style="background:rgba(243, 231, 206, 0.2); padding:2px 8px; border-radius:10px; font-size:0.75rem;">0</span>
+                    style="background:rgba(48, 46, 92, 0.2); padding:2px 8px; border-radius:10px; font-size:0.75rem;">0</span>
             </button>
         </div>
 
@@ -264,7 +272,7 @@
             </div>
 
             <div id="trips-container" class="trips-grid">
-                <div style="text-align:center; width:100%; grid-column:1/-1; padding:3rem; color:#c4aa82;">
+                <div style="text-align:center; width:100%; grid-column:1/-1; padding:3rem; color:#56557b;">
                     <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
                     <p style="margin-top:10px;">Loading your travel plans...</p>
                 </div>
@@ -274,7 +282,7 @@
         <!-- 2. TRAVEL BOOKINGS SECTION (HOTELS, CABS, FLIGHTS, BUSES) -->
         <div id="section-travel-bookings" style="display:none;">
             <div id="bookings-container" class="bookings-grid">
-                <div style="text-align:center; width:100%; grid-column:1/-1; padding:3rem; color:#c4aa82;">
+                <div style="text-align:center; width:100%; grid-column:1/-1; padding:3rem; color:#56557b;">
                     <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
                     <p style="margin-top:10px;">Loading your confirmed tickets & bookings...</p>
                 </div>
@@ -285,34 +293,34 @@
     <!-- Modals (Edit, Expense, Itinerary) -->
     <!-- Edit Trip Modal -->
     <div id="editTripModal" class="modal"
-        style="display:none; position: fixed; inset: 0; background: rgba(28, 18, 12, 0.7); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+        style="display:none; position: fixed; inset: 0; background: rgba(36, 35, 70, 0.7); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
         <div class="modal-content glassmorphism"
             style="width: 90%; max-width: 420px; padding: 1.8rem; border-radius: 20px; position: relative;">
             <button onclick="closeEditModal()" class="close-btn"
-                style="position: absolute; right: 18px; top: 18px; background: transparent; border: none; color: #f3e7ce; font-size: 1.4rem; cursor: pointer;">&times;</button>
+                style="position: absolute; right: 18px; top: 18px; background: transparent; border: none; color: #242346; font-size: 1.4rem; cursor: pointer;">&times;</button>
             <h2 style="margin-bottom: 1.2rem; font-size: 1.35rem; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-pen-to-square" style="color:var(--primary);"></i> Edit Trip Details
             </h2>
 
             <div style="margin-bottom: 1rem;">
                 <label
-                    style="display:block; margin-bottom: 0.4rem; color: #d7be8e; font-size:0.85rem;">Destination</label>
+                    style="display:block; margin-bottom: 0.4rem; color: #5b7ec2; font-size:0.85rem;">Destination</label>
                 <input type="text" id="edit-dest" class="glass-select"
-                    style="width: 100%; border: 1px solid rgba(243, 231, 206, 0.2); padding:0.65rem; border-radius:10px; color:#f3e7ce; background:rgba(243, 231, 206, 0.06); outline:none;">
+                    style="width: 100%; border: 1px solid rgba(48, 46, 92, 0.2); padding:0.65rem; border-radius:10px; color:#242346; background:rgba(48, 46, 92, 0.06); outline:none;">
             </div>
 
             <div style="margin-bottom: 1rem;">
-                <label style="display:block; margin-bottom: 0.4rem; color: #d7be8e; font-size:0.85rem;">Dates /
+                <label style="display:block; margin-bottom: 0.4rem; color: #5b7ec2; font-size:0.85rem;">Dates /
                     Duration</label>
                 <input type="text" id="edit-dates" class="glass-select"
-                    style="width: 100%; border: 1px solid rgba(243, 231, 206, 0.2); padding:0.65rem; border-radius:10px; color:#f3e7ce; background:rgba(243, 231, 206, 0.06); outline:none;">
+                    style="width: 100%; border: 1px solid rgba(48, 46, 92, 0.2); padding:0.65rem; border-radius:10px; color:#242346; background:rgba(48, 46, 92, 0.06); outline:none;">
             </div>
 
             <div style="margin-bottom: 1.5rem;">
-                <label style="display:block; margin-bottom: 0.4rem; color: #d7be8e; font-size:0.85rem;">Budget
+                <label style="display:block; margin-bottom: 0.4rem; color: #5b7ec2; font-size:0.85rem;">Budget
                     (INR)</label>
                 <input type="number" id="edit-budget" class="glass-select"
-                    style="width: 100%; border: 1px solid rgba(243, 231, 206, 0.2); padding:0.65rem; border-radius:10px; color:#f3e7ce; background:rgba(243, 231, 206, 0.06); outline:none;">
+                    style="width: 100%; border: 1px solid rgba(48, 46, 92, 0.2); padding:0.65rem; border-radius:10px; color:#242346; background:rgba(48, 46, 92, 0.06); outline:none;">
             </div>
 
             <div style="display: flex; gap: 0.8rem;">
@@ -326,67 +334,67 @@
 
     <!-- Expense Splitter Modal -->
     <div id="expenseModal" class="modal"
-        style="display:none; position: fixed; inset: 0; background: rgba(28, 18, 12, 0.8); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
+        style="display:none; position: fixed; inset: 0; background: rgba(36, 35, 70, 0.8); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
         <div class="modal-content glassmorphism"
             style="width: 95%; max-width: 600px; max-height: 85vh; padding: 1.6rem; border-radius: 20px; position: relative; display: flex; flex-direction: column;">
             <div
-                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(243, 231, 206, 0.1); padding-bottom: 0.8rem; margin-bottom: 1rem;">
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(48, 46, 92, 0.1); padding-bottom: 0.8rem; margin-bottom: 1rem;">
                 <div>
                     <h2
-                        style="margin: 0; font-size: 1.3rem; color: #f3e7ce; display: flex; align-items: center; gap: 8px;">
+                        style="margin: 0; font-size: 1.3rem; color: #242346; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-receipt" style="color:var(--primary);"></i> Expense Splitter
                     </h2>
-                    <span id="expense-trip-title" style="color: #c4aa82; font-size: 0.82rem;">Split costs equally with
+                    <span id="expense-trip-title" style="color: #56557b; font-size: 0.82rem;">Split costs equally with
                         travel buddies</span>
                 </div>
                 <button onclick="closeExpenseModal()" class="close-btn"
-                    style="background: transparent; border: none; color: #f3e7ce; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                    style="background: transparent; border: none; color: #242346; font-size: 1.5rem; cursor: pointer;">&times;</button>
             </div>
 
             <div style="flex: 1; overflow-y: auto; padding-right: 0.3rem;">
                 <!-- Summary Card -->
                 <div
-                    style="background: rgba(243, 231, 206, 0.04); border: 1px solid rgba(243, 231, 206, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; text-align: center;">
+                    style="background: rgba(48, 46, 92, 0.04); border: 1px solid rgba(48, 46, 92, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; text-align: center;">
                     <div>
-                        <div style="font-size: 0.72rem; color: #c4aa82; text-transform:uppercase;">Total Spent</div>
-                        <div id="expense-total-disp" style="font-size: 1.25rem; font-weight: 700; color: #e5cfa4;">₹0
+                        <div style="font-size: 0.72rem; color: #56557b; text-transform:uppercase;">Total Spent</div>
+                        <div id="expense-total-disp" style="font-size: 1.25rem; font-weight: 700; color: #34335a;">₹0
                         </div>
                     </div>
                     <div>
-                        <div style="font-size: 0.72rem; color: #c4aa82; text-transform:uppercase;">Group Size</div>
-                        <div style="font-size: 1.25rem; font-weight: 700; color: #d7be8e;" id="expense-pax-count">3
+                        <div style="font-size: 0.72rem; color: #56557b; text-transform:uppercase;">Group Size</div>
+                        <div style="font-size: 1.25rem; font-weight: 700; color: #5b7ec2;" id="expense-pax-count">3
                             Buddies</div>
                     </div>
                     <div>
-                        <div style="font-size: 0.72rem; color: #c4aa82; text-transform:uppercase;">Per Person</div>
-                        <div id="expense-per-person" style="font-size: 1.25rem; font-weight: 700; color: #e5cfa4;">₹0
+                        <div style="font-size: 0.72rem; color: #56557b; text-transform:uppercase;">Per Person</div>
+                        <div id="expense-per-person" style="font-size: 1.25rem; font-weight: 700; color: #34335a;">₹0
                         </div>
                     </div>
                 </div>
 
                 <!-- Settlement Card -->
                 <div id="expense-settlement-box"
-                    style="background: rgba(168, 78, 22, 0.08); border: 1px solid rgba(168, 78, 22, 0.2); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1.2rem; font-size: 0.85rem; color: #d7be8e;">
-                    <strong style="color: #d7be8e; display: block; margin-bottom: 4px;"><i
+                    style="background: rgba(141, 185, 240, 0.08); border: 1px solid rgba(141, 185, 240, 0.2); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1.2rem; font-size: 0.85rem; color: #5b7ec2;">
+                    <strong style="color: #5b7ec2; display: block; margin-bottom: 4px;"><i
                             class="fa-solid fa-scale-balanced"></i> Settlement Breakdown</strong>
                     <div id="settlement-details">No expenses recorded yet.</div>
                 </div>
 
                 <!-- Add Expense Form -->
                 <div
-                    style="background: rgba(28, 18, 12, 0.3); border: 1px solid rgba(243, 231, 206, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem;">
-                    <h4 style="margin: 0 0 0.8rem 0; color: #f3e7ce; font-size: 0.92rem;"><i
+                    style="background: rgba(36, 35, 70, 0.3); border: 1px solid rgba(48, 46, 92, 0.08); border-radius: 14px; padding: 1rem; margin-bottom: 1.2rem;">
+                    <h4 style="margin: 0 0 0.8rem 0; color: #242346; font-size: 0.92rem;"><i
                             class="fa-solid fa-plus-circle" style="color: var(--primary);"></i> Add New Expense</h4>
                     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; margin-bottom: 0.6rem;">
                         <input type="text" id="new-exp-desc"
                             placeholder="Expense description (e.g. Hotel deposit, Taxi)"
-                            style="padding: 0.65rem; border-radius: 8px; background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.15); color: #f3e7ce; font-size: 0.85rem; outline: none;">
+                            style="padding: 0.65rem; border-radius: 8px; background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-size: 0.85rem; outline: none;">
                         <input type="number" id="new-exp-amt" placeholder="Amount (₹)" min="1"
-                            style="padding: 0.65rem; border-radius: 8px; background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.15); color: #f3e7ce; font-size: 0.85rem; outline: none;">
+                            style="padding: 0.65rem; border-radius: 8px; background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-size: 0.85rem; outline: none;">
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.8rem;">
                         <select id="new-exp-category"
-                            style="padding: 0.65rem; border-radius: 8px; background: #342319; border: 1px solid rgba(243, 231, 206, 0.15); color: #f3e7ce; font-size: 0.85rem; outline: none;">
+                            style="padding: 0.65rem; border-radius: 8px; background: #dce4f6; border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-size: 0.85rem; outline: none;">
                             <option value="Food & Dining">🥘 Food & Dining</option>
                             <option value="Hotel & Stay">🏨 Hotel & Stay</option>
                             <option value="Cab & Fuel">🚕 Cab & Fuel</option>
@@ -394,7 +402,7 @@
                             <option value="General">🛍️ Miscellaneous</option>
                         </select>
                         <select id="new-exp-payer"
-                            style="padding: 0.65rem; border-radius: 8px; background: #342319; border: 1px solid rgba(243, 231, 206, 0.15); color: #f3e7ce; font-size: 0.85rem; outline: none;">
+                            style="padding: 0.65rem; border-radius: 8px; background: #dce4f6; border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-size: 0.85rem; outline: none;">
                             <option value="You">Paid by: You</option>
                             <option value="Rahul S.">Paid by: Rahul S.</option>
                             <option value="Ananya D.">Paid by: Ananya D.</option>
@@ -407,7 +415,7 @@
                 </div>
 
                 <!-- Expenses List -->
-                <h4 style="margin: 0 0 0.6rem 0; color: #f3e7ce; font-size: 0.92rem;">Recorded Expenses</h4>
+                <h4 style="margin: 0 0 0.6rem 0; color: #242346; font-size: 0.92rem;">Recorded Expenses</h4>
                 <div id="expenses-list-container"></div>
             </div>
         </div>
@@ -415,7 +423,7 @@
 
     <!-- Booking Ticket Details Modal -->
     <div id="booking-detail-modal" class="modal"
-        style="display:none; position: fixed; inset: 0; background: rgba(28, 18, 12, 0.85); z-index: 10001; align-items: center; justify-content: center; backdrop-filter: blur(12px);">
+        style="display:none; position: fixed; inset: 0; background: rgba(36, 35, 70, 0.85); z-index: 10001; align-items: center; justify-content: center; backdrop-filter: blur(12px);">
         <div class="modal-content glassmorphism"
             style="width: 95%; max-width: 480px; padding: 1.8rem; border-radius: 22px; position: relative;"
             id="booking-detail-body">
@@ -425,7 +433,7 @@
 
     <!-- Footer -->
     <footer
-        style="margin-top: 4rem; padding: 2rem; text-align: center; border-top: 1px solid rgba(243, 231, 206, 0.1); color: var(--text-muted); font-size: 0.9rem;">
+        style="margin-top: 4rem; padding: 2rem; text-align: center; border-top: 1px solid rgba(48, 46, 92, 0.1); color: var(--text-muted); font-size: 0.9rem;">
         <p>&copy; 2026 TripoNext. Designed for Smart Mobile Explorers.</p>
         <p style="font-size: 0.8rem; margin-top: 0.5rem;"><a href="javascript:void(0)" onclick="openPrivacyModal()"
                 style="color:var(--primary); text-decoration:none;">Privacy Policy</a> &nbsp;|&nbsp; <a
@@ -595,7 +603,7 @@
                         <button onclick="window.location.href='index.html'" class="btn-small btn-primary">
                             <i class="fa-solid fa-wand-magic-sparkles"></i> Plan Trip with AI
                         </button>
-                        <button onclick="window.location.href='explore.html'" class="btn-small" style="background:rgba(243, 231, 206, 0.1); color:#f3e7ce; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
+                        <button onclick="window.location.href='explore.html'" class="btn-small" style="background:rgba(48, 46, 92, 0.1); color:#242346; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
                             <i class="fa-solid fa-compass"></i> Explore Destinations
                         </button>
                     </div>
@@ -621,7 +629,7 @@
                         ? 'You haven\'t marked any trips as completed yet. Complete an active trip to see it listed here and reflected in your Profile achievements!'
                         : 'All your planned trips are completed! Plan a new exciting journey now.'}</p>
                     <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-                        <button onclick="filterTrips('all')" class="btn-small" style="background:rgba(243, 231, 206, 0.12); color:#f3e7ce; border:1px solid rgba(243, 231, 206, 0.2); padding:0.6rem 1.1rem; border-radius:10px; cursor:pointer; font-weight:600;">
+                        <button onclick="filterTrips('all')" class="btn-small" style="background:rgba(48, 46, 92, 0.12); color:#242346; border:1px solid rgba(48, 46, 92, 0.2); padding:0.6rem 1.1rem; border-radius:10px; cursor:pointer; font-weight:600;">
                             <i class="fa-solid fa-layer-group"></i> View All Trips
                         </button>
                         <button onclick="window.location.href='index.html'" class="btn-small btn-primary" style="padding:0.6rem 1.1rem; border-radius:10px; font-weight:600;">
@@ -648,55 +656,55 @@
                     <div class="trip-card ${isCompleted ? 'trip-completed-card' : ''}">
                         <div class="trip-header" style="display:flex; justify-content:space-between; align-items:flex-start;">
                             <div>
-                                <h3 style="margin:0; font-size:1.22rem; color:#f3e7ce; display:flex; align-items:center; gap:6px;">
+                                <h3 style="margin:0; font-size:1.22rem; color:#242346; display:flex; align-items:center; gap:6px;">
                                     <i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${trip.destination || 'Unspecified'}
                                 </h3>
                                 <div style="margin-top:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                     ${isCompleted ?
-                        '<span style="background:rgba(143, 66, 18, 0.22); color:#e5cfa4; border:1px solid rgba(143, 66, 18, 0.4); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Completed Trip</span>' :
-                        '<span style="background:rgba(143, 66, 18, 0.18); color:#e5cfa4; border:1px solid rgba(143, 66, 18, 0.3); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600;"><i class="fa-solid fa-paper-plane"></i> Planned Trip</span>'
+                        '<span style="background:rgba(48, 46, 92, 0.22); color:#34335a; border:1px solid rgba(48, 46, 92, 0.4); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Completed Trip</span>' :
+                        '<span style="background:rgba(48, 46, 92, 0.18); color:#34335a; border:1px solid rgba(48, 46, 92, 0.3); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600;"><i class="fa-solid fa-paper-plane"></i> Planned Trip</span>'
                     }
                                     ${isOfflineDraft ?
-                        '<span style="background:rgba(168, 78, 22, 0.2); color:#e5cfa4; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600;"><i class="fa-solid fa-cloud-arrow-up"></i> Offline Draft</span>' : ''
+                        '<span style="background:rgba(141, 185, 240, 0.2); color:#34335a; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600;"><i class="fa-solid fa-cloud-arrow-up"></i> Offline Draft</span>' : ''
                     }
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="color:#ffe39e; font-weight:700; font-size:1.15rem; font-variant-numeric:tabular-nums;">${formatter.format(budgetVal)}</span>
-                                <button onclick="deleteSingleTrip('${safeId}')" style="background:rgba(204, 106, 36, 0.20); border:1px solid rgba(248, 198, 108, 0.38); color:#ffbe68; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Delete Trip">
+                                <span style="color:#242346; font-weight:700; font-size:1.15rem; font-variant-numeric:tabular-nums;">${formatter.format(budgetVal)}</span>
+                                <button onclick="deleteSingleTrip('${safeId}')" style="background:rgba(245, 182, 158, 0.20); border:1px solid rgba(248, 198, 108, 0.38); color:#d67758; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Delete Trip">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <div style="color:#e5cfa4; font-size:0.88rem;">
-                            <p style="margin:4px 0;"><i class="fa-regular fa-calendar" style="color:#e5cfa4; margin-right:6px;"></i> ${trip.dates || 'Dates not specified'}</p>
+                        <div style="color:#34335a; font-size:0.88rem;">
+                            <p style="margin:4px 0;"><i class="fa-regular fa-calendar" style="color:#34335a; margin-right:6px;"></i> ${trip.dates || 'Dates not specified'}</p>
                         </div>
 
                         <!-- Mark Completed / Reopen Action Button -->
                         <div>
                             ${isCompleted ? `
-                                <button onclick="toggleTripCompletion('${safeId}')" style="background:rgba(204, 106, 36, 0.14); border:1px solid rgba(204, 106, 36, 0.3); color:#e5cfa4; padding:0.6rem 0.9rem; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%; transition:all 0.2s;" title="Restore this trip to planned itineraries">
+                                <button onclick="toggleTripCompletion('${safeId}')" style="background:rgba(245, 182, 158, 0.14); border:1px solid rgba(245, 182, 158, 0.3); color:#34335a; padding:0.6rem 0.9rem; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%; transition:all 0.2s;" title="Restore this trip to planned itineraries">
                                     <i class="fa-solid fa-rotate-left"></i> Reopen Trip (Mark as Planned)
                                 </button>
                             ` : `
-                                <button onclick="toggleTripCompletion('${safeId}')" style="background:linear-gradient(135deg, rgba(143, 66, 18, 0.22), rgba(143, 66, 18, 0.32)); border:1px solid rgba(143, 66, 18, 0.5); color:#e5cfa4; padding:0.6rem 0.9rem; border-radius:8px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%; box-shadow:0 2px 10px rgba(143, 66, 18, 0.18); transition:all 0.2s;" title="Mark this trip as completed">
-                                    <i class="fa-solid fa-circle-check"></i> Complete Trip (Mark Done)
+                                <button onclick="toggleTripCompletion('${safeId}')" style="background:rgba(141, 185, 240, 0.18); border:1px solid rgba(141, 185, 240, 0.44); color:#242346; padding:0.6rem 0.9rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%; transition:all 0.2s;" title="Mark this trip as completed">
+                                    <i class="fa-solid fa-circle-check" style="color:#4F7BC0;"></i> Complete Trip (Mark Done)
                                 </button>
                             `}
                         </div>
 
                         <div style="display:flex; gap:0.6rem; margin-top:0.1rem;">
-                            <button class="btn-small btn-primary" onclick="openEditModal('${safeId}', '${safeDest}', '${safeDates}', ${budgetVal})" style="flex:1; border-radius: 8px;">
+                            <button class="btn-small btn-primary" onclick="openEditModal('${safeId}', '${safeDest}', '${safeDates}', ${budgetVal})" style="flex:1; border-radius: 10px;">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit
                             </button>
-                            <button onclick="openExpenseModal('${safeId}', '${safeDest}')" style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#e5cfa4; padding:0.6rem 0.9rem; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;" title="Split Expenses">
+                            <button onclick="openExpenseModal('${safeId}', '${safeDest}')" style="background:rgba(233, 232, 248, 0.85); border:1px solid rgba(141, 185, 240, 0.36); color:#242346; padding:0.6rem 0.9rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;" title="Split Expenses">
                                 <i class="fa-solid fa-receipt"></i> Split Expenses
                             </button>
                         </div>
 
-                        <button onclick="viewTripItinerary('${safeId}', '${safeDest}')" style="background:rgba(212, 112, 24, 0.18); border:1px solid rgba(248, 206, 120, 0.36); color:#ffd88c; padding:0.65rem 0.9rem; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%;">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> View AI Day-by-Day Plan
+                        <button onclick="viewTripItinerary('${safeId}', '${safeDest}')" style="background:rgba(245, 182, 158, 0.24); border:1px solid rgba(226, 140, 111, 0.42); color:#2E2D58; padding:0.65rem 0.9rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%;">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color:#C26748;"></i> View AI Day-by-Day Plan
                         </button>
                     </div>
                 `;
@@ -799,13 +807,13 @@
                         <button onclick="openBookingsHub('hotels')" class="btn-small btn-primary">
                             <i class="fa-solid fa-hotel"></i> Book Hotel
                         </button>
-                        <button onclick="openBookingsHub('flights')" class="btn-small" style="background:#8f4212; color:#f3e7ce; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
+                        <button onclick="openBookingsHub('flights')" class="btn-small" style="background:#3e3c72; color:#242346; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
                             <i class="fa-solid fa-plane"></i> Book Flight
                         </button>
-                        <button onclick="openBookingsHub('cabs')" class="btn-small" style="background:#8f4212; color:#f3e7ce; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
+                        <button onclick="openBookingsHub('cabs')" class="btn-small" style="background:#3e3c72; color:#242346; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
                             <i class="fa-solid fa-taxi"></i> Book Cab
                         </button>
-                        <button onclick="openBookingsHub('buses')" class="btn-small" style="background:#8f4212; color:#f3e7ce; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
+                        <button onclick="openBookingsHub('buses')" class="btn-small" style="background:#3e3c72; color:#242346; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
                             <i class="fa-solid fa-bus"></i> Book Bus
                         </button>
                     </div>
@@ -819,42 +827,42 @@
 
             allBookingsData.slice().reverse().forEach(b => {
                 const icon = b.type === 'flight' ? 'fa-plane-departure' : b.type === 'hotel' ? 'fa-hotel' : b.type === 'cab' ? 'fa-taxi' : 'fa-bus';
-                const typeColor = b.type === 'flight' ? '#d7be8e' : b.type === 'hotel' ? '#e5cfa4' : b.type === 'cab' ? '#cc6a24' : '#c4aa82';
-                const statusColor = b.status === 'Confirmed' ? '#e5cfa4' : '#cc6a24';
+                const typeColor = b.type === 'flight' ? '#5b7ec2' : b.type === 'hotel' ? '#34335a' : b.type === 'cab' ? '#df8a6c' : '#56557b';
+                const statusColor = b.status === 'Confirmed' ? '#34335a' : '#df8a6c';
 
                 html += `
                 <div class="booking-card">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <div style="display:flex; align-items:center; gap:10px;">
-                            <div style="background:rgba(243, 231, 206, 0.08); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:${typeColor}; font-size:1.25rem;">
+                            <div style="background:rgba(48, 46, 92, 0.08); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:${typeColor}; font-size:1.25rem;">
                                 <i class="fa-solid ${icon}"></i>
                             </div>
                             <div>
-                                <h3 style="margin:0; font-size:1.1rem; color:#f3e7ce;">${b.title || b.item_name || 'Travel Booking'}</h3>
-                                <div style="font-size:0.78rem; color:#cc6a24; margin-top:2px;">
-                                    Ref: <strong style="color:#e5cfa4;">${b.booking_ref}</strong> • ${b.type.toUpperCase()}
+                                <h3 style="margin:0; font-size:1.1rem; color:#242346;">${b.title || b.item_name || 'Travel Booking'}</h3>
+                                <div style="font-size:0.78rem; color:#df8a6c; margin-top:2px;">
+                                    Ref: <strong style="color:#34335a;">${b.booking_ref}</strong> • ${b.type.toUpperCase()}
                                 </div>
                             </div>
                         </div>
-                        <span style="background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:${statusColor}; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:700;">
+                        <span style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:${statusColor}; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:700;">
                             ${b.status || 'Confirmed'}
                         </span>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.03); padding:0.6rem 0.8rem; border-radius:10px; font-size:0.85rem; color:#e5cfa4;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.03); padding:0.6rem 0.8rem; border-radius:10px; font-size:0.85rem; color:#34335a;">
                         <div>
                             <i class="fa-regular fa-calendar" style="color:var(--primary); margin-right:4px;"></i> Travel Date: <strong>${b.travel_date || b.date || 'Upcoming'}</strong>
                         </div>
-                        <div style="color:#e5cfa4; font-weight:700; font-size:1.05rem;">
+                        <div style="color:#34335a; font-weight:700; font-size:1.05rem;">
                             ${formatter.format(b.price || 0)}
                         </div>
                     </div>
 
                     <div style="display:flex; gap:8px;">
-                        <button onclick="viewBookingDetails('${b.booking_ref}')" class="btn-small" style="flex:1; background:rgba(143, 66, 18, 0.15); border:1px solid rgba(143, 66, 18, 0.3); color:#e5cfa4; padding:0.55rem; border-radius:8px; font-weight:600; cursor:pointer;">
+                        <button onclick="viewBookingDetails('${b.booking_ref}')" class="btn-small" style="flex:1; background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; padding:0.55rem; border-radius:8px; font-weight:600; cursor:pointer;">
                             <i class="fa-solid fa-receipt"></i> View Ticket
                         </button>
-                        <button onclick="cancelBooking('${b.id}', '${b.booking_ref}')" class="btn-small" style="background:rgba(168, 78, 22, 0.15); border:1px solid rgba(168, 78, 22, 0.3); color:#cc6a24; padding:0.55rem 0.8rem; border-radius:8px; font-weight:600; cursor:pointer;">
+                        <button onclick="cancelBooking('${b.id}', '${b.booking_ref}')" class="btn-small" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#df8a6c; padding:0.55rem 0.8rem; border-radius:8px; font-weight:600; cursor:pointer;">
                             <i class="fa-solid fa-ban"></i> Cancel
                         </button>
                     </div>
@@ -879,35 +887,35 @@
             const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 
             body.innerHTML = `
-            <button onclick="document.getElementById('booking-detail-modal').style.display='none'" style="position:absolute; right:18px; top:18px; background:none; border:none; color:#f3e7ce; font-size:1.4rem; cursor:pointer;">&times;</button>
+            <button onclick="document.getElementById('booking-detail-modal').style.display='none'" style="position:absolute; right:18px; top:18px; background:none; border:none; color:#242346; font-size:1.4rem; cursor:pointer;">&times;</button>
             <div style="text-align:center; margin-bottom:1.2rem;">
-                <div style="background:rgba(143, 66, 18, 0.15); color:#e5cfa4; width:54px; height:54px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.6rem; margin-bottom:0.6rem;">
+                <div style="background:rgba(48, 46, 92, 0.15); color:#34335a; width:54px; height:54px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.6rem; margin-bottom:0.6rem;">
                     <i class="fa-solid fa-circle-check"></i>
                 </div>
                 <h3 style="margin:0; font-size:1.3rem;">Digital Travel Voucher</h3>
-                <p style="margin:4px 0 0 0; color:#cc6a24; font-size:0.85rem;">PNR / Ref: <strong style="color:#f3e7ce;">${b.booking_ref}</strong></p>
+                <p style="margin:4px 0 0 0; color:#df8a6c; font-size:0.85rem;">PNR / Ref: <strong style="color:#242346;">${b.booking_ref}</strong></p>
             </div>
 
-            <div style="background:rgba(38, 25, 18, 0.3); border:1px dashed rgba(243, 231, 206, 0.2); border-radius:14px; padding:1.2rem; margin-bottom:1.2rem; font-size:0.88rem;">
+            <div style="background:rgba(233, 232, 248, 0.3); border:1px dashed rgba(48, 46, 92, 0.2); border-radius:14px; padding:1.2rem; margin-bottom:1.2rem; font-size:0.88rem;">
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                    <span style="color:#cc6a24;">Service:</span>
-                    <strong style="color:#f3e7ce;">${b.title || b.item_name || 'Travel Service'}</strong>
+                    <span style="color:#df8a6c;">Service:</span>
+                    <strong style="color:#242346;">${b.title || b.item_name || 'Travel Service'}</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                    <span style="color:#cc6a24;">Category:</span>
+                    <span style="color:#df8a6c;">Category:</span>
                     <strong style="color:var(--primary); text-transform:uppercase;">${b.type}</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                    <span style="color:#cc6a24;">Passenger:</span>
-                    <strong style="color:#f3e7ce;">${b.passenger_name || 'Primary Traveler'}</strong>
+                    <span style="color:#df8a6c;">Passenger:</span>
+                    <strong style="color:#242346;">${b.passenger_name || 'Primary Traveler'}</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                    <span style="color:#cc6a24;">Date:</span>
-                    <strong style="color:#f3e7ce;">${b.travel_date || b.date || 'Upcoming'}</strong>
+                    <span style="color:#df8a6c;">Date:</span>
+                    <strong style="color:#242346;">${b.travel_date || b.date || 'Upcoming'}</strong>
                 </div>
-                <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(243, 231, 206, 0.1); padding-top:8px; margin-top:8px;">
-                    <span style="color:#cc6a24; font-weight:600;">Amount Paid:</span>
-                    <strong style="color:#e5cfa4; font-size:1.1rem;">${formatter.format(b.price || 0)}</strong>
+                <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(48, 46, 92, 0.1); padding-top:8px; margin-top:8px;">
+                    <span style="color:#df8a6c; font-weight:600;">Amount Paid:</span>
+                    <strong style="color:#34335a; font-size:1.1rem;">${formatter.format(b.price || 0)}</strong>
                 </div>
             </div>
 
@@ -915,7 +923,7 @@
                 <button onclick="downloadTicketPDF('${b.booking_ref || 'TripoNext'}')" class="btn-small btn-primary" style="flex:1; min-width:160px; padding:0.75rem; border-radius:10px; font-weight:600; cursor:pointer;">
                     <i class="fa-solid fa-file-pdf"></i> Download Ticket PDF
                 </button>
-                <button onclick="window.print()" class="btn-small" style="background:rgba(243, 231, 206, 0.1); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; padding:0.75rem 1rem; border-radius:10px; font-weight:600; cursor:pointer;">
+                <button onclick="window.print()" class="btn-small" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:0.75rem 1rem; border-radius:10px; font-weight:600; cursor:pointer;">
                     <i class="fa-solid fa-print"></i> Print
                 </button>
             </div>
@@ -934,14 +942,14 @@
                 const btnRow = clone.querySelector('div:last-child');
                 if (btnRow) btnRow.remove();
                 const wrapper = document.createElement('div');
-                wrapper.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;background:#261912;color:#f3e7ce;padding:24px;border-radius:16px;font-family:Inter,sans-serif;';
+                wrapper.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;background:#8db9f0;color:#242346;padding:24px;border-radius:16px;font-family:Inter,sans-serif;';
                 wrapper.appendChild(clone);
                 document.body.appendChild(wrapper);
                 const blob = await html2pdf().set({
                     margin: 8,
                     filename: `${refCode}_TripoNext_Ticket.pdf`,
                     image: { type: 'jpeg', quality: 0.96 },
-                    html2canvas: { scale: 2, backgroundColor: '#261912', allowTaint: false },
+                    html2canvas: { scale: 2, backgroundColor: '#8db9f0', allowTaint: false },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 }).from(wrapper).outputPdf('blob');
                 document.body.removeChild(wrapper);
@@ -1087,7 +1095,7 @@
 
         async function loadTripExpenses(tripId) {
             const container = document.getElementById('expenses-list-container');
-            container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#cc6a24;"><i class="fa-solid fa-spinner fa-spin"></i> Loading expenses...</div>';
+            container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#df8a6c;"><i class="fa-solid fa-spinner fa-spin"></i> Loading expenses...</div>';
 
             let expenses = [];
             try {
@@ -1130,33 +1138,33 @@
             for (const [person, paid] of Object.entries(paidTotals)) {
                 const diff = paid - perPerson;
                 if (diff > 0) {
-                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${person}</strong> paid ${formatter.format(paid)}</span> <span style="color:#e5cfa4; font-weight:600;">Gets back ${formatter.format(diff)}</span></div>`;
+                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${person}</strong> paid ${formatter.format(paid)}</span> <span style="color:#34335a; font-weight:600;">Gets back ${formatter.format(diff)}</span></div>`;
                 } else if (diff < 0) {
-                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${person}</strong> paid ${formatter.format(paid)}</span> <span style="color:#cc6a24; font-weight:600;">Owes ${formatter.format(Math.abs(diff))}</span></div>`;
+                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${person}</strong> paid ${formatter.format(paid)}</span> <span style="color:#df8a6c; font-weight:600;">Owes ${formatter.format(Math.abs(diff))}</span></div>`;
                 }
             }
             if (!settlementHTML) settlementHTML = '<div>No debts outstanding. Group is settled!</div>';
             if (settlementBox) settlementBox.innerHTML = settlementHTML;
 
             if (!expenses || expenses.length === 0) {
-                container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#cc6a24;">No expenses recorded yet. Add one above!</div>';
+                container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#df8a6c;">No expenses recorded yet. Add one above!</div>';
                 return;
             }
 
             container.innerHTML = expenses.map(e => `
-                <div class="expense-item" style="display:flex; justify-content:space-between; align-items:center; background:rgba(243, 231, 206, 0.03); border:1px solid rgba(243, 231, 206, 0.08); border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.5rem;">
+                <div class="expense-item" style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.5rem;">
                     <div>
-                        <div style="font-weight:600; color:#f3e7ce; font-size:0.9rem;">
+                        <div style="font-weight:600; color:#242346; font-size:0.9rem;">
                             ${e.description}
-                            <span style="background:rgba(168, 78, 22, 0.15); color:var(--primary); padding:2px 8px; border-radius:10px; font-size:0.72rem; margin-left:6px;">${e.category || 'General'}</span>
+                            <span style="background:rgba(141, 185, 240, 0.15); color:var(--primary); padding:2px 8px; border-radius:10px; font-size:0.72rem; margin-left:6px;">${e.category || 'General'}</span>
                         </div>
-                        <div style="font-size:0.75rem; color:#cc6a24; margin-top:2px;">
+                        <div style="font-size:0.75rem; color:#df8a6c; margin-top:2px;">
                             Paid by <strong>${e.paid_by}</strong>
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-weight:700; color:#e5cfa4; font-size:0.95rem;">${formatter.format(e.amount)}</span>
-                        <button onclick="deleteExpenseItem('${e.id}')" style="background:none; border:none; color:#cc6a24; cursor:pointer; font-size:0.85rem;" title="Delete">
+                        <span style="font-weight:700; color:#34335a; font-size:0.95rem;">${formatter.format(e.amount)}</span>
+                        <button onclick="deleteExpenseItem('${e.id}')" style="background:none; border:none; color:#df8a6c; cursor:pointer; font-size:0.85rem;" title="Delete">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>

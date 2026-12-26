@@ -12,7 +12,7 @@
     <script src="api-config.js?v=1"></script>
     <!-- Google Fonts -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -30,10 +30,11 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <link rel="stylesheet" href="style.css?v=41">
-    <link rel="stylesheet" href="luxury-theme.css?v=52">
+    <link rel="stylesheet" href="luxury-theme.css?v=60">
+    <link rel="stylesheet" href="luxury-redesign.css?v=8">
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#261912">
+    <meta name="theme-color" content="#8db9f0">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="/favicon.png">
 </head>
@@ -44,7 +45,15 @@
             <i class="fa-solid fa-plane-departure"></i> TripoNext
         </div>
 
-        <div class="settings-group" style="display: flex; gap: 1rem; align-items: center;">
+        <div class="ed-top-links" aria-label="Primary Navigation">
+            <a href="index.html" class="ed-top-link active">Home</a>
+            <a href="explore.html" class="ed-top-link">Explore</a>
+            <a href="mytrips.html" class="ed-top-link">My Trips</a>
+            <a href="buddies.html" class="ed-top-link">Buddies</a>
+            <a href="community.html" class="ed-top-link">Moments</a>
+        </div>
+
+        <div class="settings-group" style="display: flex; gap: 0.75rem; align-items: center;">
             <select id="lang-selector" class="glass-select" onchange="changeLanguage()">
                 <option value="en">🇺🇸 EN</option>
                 <option value="hi">🇮🇳 हिन्दी (HI)</option>
@@ -58,36 +67,25 @@
     </nav>
 
     <header class="hero"
-        style="background-image: url('https://images.unsplash.com/photo-1503220317375-aaad61436b1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80')">
+        style="background-image: url('assets/hero-twilight-pavilion.jpg')">
         <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1 data-i18n="hero_title">Plan Your Dream Trip in Seconds</h1>
-            <p data-i18n="hero_subtitle">One smart platform for maps, weather, places, itineraries, and budget.</p>
-
-            <!-- Unified Travel Mode Tabs (Smart, Sleek Segmented Switcher) -->
-            <div class="hero-mode-dock" id="hero-mode-dock">
-                <button type="button" class="hero-mode-pill active" id="tab-mode-planner"
-                    onclick="setHeroMode('planner')">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Smart Planner</span>
-                </button>
-                <button type="button" class="hero-mode-pill" id="tab-mode-hotels" onclick="openBookingsHub('hotels')">
-                    <i class="fa-solid fa-hotel"></i> <span>Stays</span>
-                </button>
-                <button type="button" class="hero-mode-pill" id="tab-mode-flights" onclick="openBookingsHub('flights')">
-                    <i class="fa-solid fa-plane-departure"></i> <span>Flights</span>
-                </button>
-                <button type="button" class="hero-mode-pill" id="tab-mode-cabs" onclick="openBookingsHub('cabs')">
-                    <i class="fa-solid fa-taxi"></i> <span>Cabs & Buses</span>
-                </button>
-                <a href="buddies.html" class="hero-mode-pill" id="tab-mode-buddies">
-                    <i class="fa-solid fa-user-group"></i> <span>Travel Buddies</span>
-                </a>
-            </div>
-
-            <div class="search-bar">
+        <!-- Floating Left Vertical Icon Rail (Desktop only, anchored cleanly inside hero) -->
+        <aside class="tp-side-rail" aria-label="Quick App Navigation">
+            <a href="index.html" class="tp-rail-btn active" title="Home"><i class="fa-solid fa-house"></i></a>
+            <a href="explore.html" class="tp-rail-btn" title="Explore Gems"><i class="fa-solid fa-magnifying-glass"></i></a>
+            <button type="button" class="tp-rail-btn" onclick="openBookingsHub('hotels')" title="Bookings Hub"><i class="fa-solid fa-ticket"></i></button>
+            <a href="buddies.html" class="tp-rail-btn" title="Travel Buddies"><i class="fa-solid fa-user-group"></i></a>
+            <a href="community.html" class="tp-rail-btn" title="Moments"><i class="fa-solid fa-heart"></i></a>
+            <a href="mytrips.html" class="tp-rail-btn" title="My Trips"><i class="fa-solid fa-bookmark"></i></a>
+            <div class="tp-rail-spacer"></div>
+            <button type="button" class="tp-rail-btn tp-rail-peach" onclick="openMagicPlanner()" title="AI Day-by-Day Atelier"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        </aside>
+        <div class="hero-content tp-hero-layout">
+            <!-- Top Floating Search Capsule -->
+            <div class="search-bar tp-top-search">
                 <div class="input-group search-group-dest">
                     <i class="fa-solid fa-location-dot"></i>
-                    <input type="text" placeholder="Where to go? (e.g. Manali, Goa, Paris)" id="destination-input"
+                    <input type="text" placeholder="Where to go? (e.g. Kyoto, Goa)" id="destination-input"
                         autocomplete="off">
                     <button id="voice-search-btn" class="search-icon-btn" title="Voice / Prompt Assistant">
                         <i class="fa-solid fa-microphone"></i>
@@ -113,26 +111,84 @@
                 </div>
                 <div class="input-group search-group-travelers">
                     <i class="fa-solid fa-user-group"></i>
-                    <input type="number" placeholder="Travelers" id="people-input" min="1" value="1">
+                    <input type="number" placeholder="1" id="people-input" min="1" value="1">
                 </div>
                 <button class="search-btn" id="main-plan-btn" onclick="planTrip()">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_plan">Plan It</span>
                 </button>
             </div>
 
-            <!-- Sleek Feature Actions & Trending Destinations -->
-            <div class="hero-actions-container">
-                <div class="hero-smart-chips">
-                    <button type="button" onclick="openMagicPlanner()" class="hero-smart-pill magic-pill">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> ✨ Smart Day-by-Day Plan
+            <!-- Asymmetric Left Hero Title sitting over clean Powder Blue sky -->
+            <div class="tp-hero-copy">
+                <div class="ed-hero-eyebrow">Curated AI Travel Concierge</div>
+                <h1 data-i18n="hero_title">Plan Your Dream Trip in Seconds</h1>
+                <p data-i18n="hero_subtitle">One smart platform for maps, weather, places, itineraries, and budget.</p>
+
+                <div class="hero-mode-dock" id="hero-mode-dock">
+                    <button type="button" class="hero-mode-pill active" id="tab-mode-planner"
+                        onclick="setHeroMode('planner')">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Smart Planner</span>
                     </button>
-                    <button type="button" onclick="triggerSurpriseTrip()" class="hero-smart-pill surprise-pill">
-                        <i class="fa-solid fa-dice"></i> 🎲 Surprise Destination
+                    <button type="button" class="hero-mode-pill" id="tab-mode-hotels" onclick="openBookingsHub('hotels')">
+                        <i class="fa-solid fa-hotel"></i> <span>Stays</span>
                     </button>
-                    <button type="button" onclick="openToolboxWithTab('ai')" class="hero-smart-pill ai-assist-pill">
-                        <i class="fa-solid fa-compass"></i> ✨ Travel Assistant
+                    <button type="button" class="hero-mode-pill" id="tab-mode-flights" onclick="openBookingsHub('flights')">
+                        <i class="fa-solid fa-plane-departure"></i> <span>Flights</span>
+                    </button>
+                    <button type="button" class="hero-mode-pill" id="tab-mode-cabs" onclick="openBookingsHub('cabs')">
+                        <i class="fa-solid fa-taxi"></i> <span>Cabs</span>
+                    </button>
+                    <a href="buddies.html" class="hero-mode-pill" id="tab-mode-buddies">
+                        <i class="fa-solid fa-user-group"></i> <span>Buddies</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Two Signature Floating Porcelain Glass Cards (Bottom Left & Bottom Right) -->
+            <div class="tp-hero-cards">
+                <div class="tp-card-prompt">
+                    <h3>Start Your<br>Dream Journey</h3>
+                    <form class="tp-quick-form" onsubmit="event.preventDefault(); var q=document.getElementById('tp-quick-input').value.trim(); if(q){ quickFillDest(q); planTrip(); }">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="tp-quick-input" type="text" placeholder="Search destination, vibe or city">
+                        <button type="submit" aria-label="Plan destination"><i class="fa-solid fa-arrow-right"></i></button>
+                    </form>
+                    <div class="tp-thumb-stat">
+                        <div class="tp-mini-thumbs">
+                            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=120&q=70" alt="Kyoto">
+                            <img src="https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=120&q=70" alt="Udaipur">
+                            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=120&q=70" alt="Bali">
+                        </div>
+                        <div>
+                            <strong>500+</strong>
+                            <span>Curated Hidden Gems</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-card-feature">
+                    <div class="tp-feat-head">
+                        <div>
+                            <h4>Twilight Pavilion Escape</h4>
+                            <p><i class="fa-solid fa-location-dot"></i> Kyoto, Japan</p>
+                        </div>
+                        <button type="button" class="tp-feat-arrow" onclick="quickFillDest('Kyoto'); planTrip();" aria-label="Open Kyoto">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </button>
+                    </div>
+                    <div class="tp-feat-metrics">
+                        <div><i class="fa-regular fa-calendar"></i><span>4 Days</span></div>
+                        <div><i class="fa-solid fa-wallet"></i><span>₹35,000</span></div>
+                        <div><i class="fa-solid fa-star"></i><span>4.9 Rating</span></div>
+                    </div>
+                    <button type="button" class="tp-feat-btn" onclick="quickFillDest('Kyoto'); planTrip();">
+                        View Itinerary <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
+            </div>
+
+            <!-- Quiet Popular & Utility Links -->
+            <div class="hero-actions-container tp-hero-utilities">
                 <div class="hero-trending-bar">
                     <span class="trending-badge"><i class="fa-solid fa-fire"></i> Popular:</span>
                     <button type="button" class="trending-dest-chip" onclick="quickFillDest('Manali')">Manali</button>
@@ -140,6 +196,20 @@
                     <button type="button" class="trending-dest-chip" onclick="quickFillDest('Jaipur')">Jaipur</button>
                     <button type="button" class="trending-dest-chip" onclick="quickFillDest('Bali')">Bali</button>
                     <button type="button" class="trending-dest-chip" onclick="quickFillDest('Paris')">Paris</button>
+                </div>
+                <div class="hero-smart-chips">
+                    <button type="button" onclick="openMagicPlanner()" class="hero-smart-pill magic-pill">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Day-by-Day Plan
+                    </button>
+                    <button type="button" onclick="triggerSurpriseTrip()" class="hero-smart-pill surprise-pill">
+                        <i class="fa-solid fa-dice"></i> Surprise Me
+                    </button>
+                    <button type="button" onclick="openToolboxWithTab('ai')" class="hero-smart-pill ai-assist-pill">
+                        <i class="fa-solid fa-compass"></i> Concierge AI
+                    </button>
+                    <button type="button" onclick="openOffersModal()" class="hero-smart-pill">
+                        <i class="fa-solid fa-tag"></i> Curated Offers
+                    </button>
                 </div>
             </div>
         </div>
@@ -152,7 +222,7 @@
                 <span class="badge status-good"><i class="fa-solid fa-wallet"></i> <span data-i18n="badge_budget">On
                         Budget</span></span>
                 <span class="badge" id="distance-badge"
-                    style="display:none; background: var(--accent); color: #1c120c; font-weight: 700;"><i
+                    style="display:none; background: var(--accent); color: #242346; font-weight: 700;"><i
                         class="fa-solid fa-route"></i> <span id="trip-distance">Calculating...</span></span>
             </div>
         </div>
@@ -198,36 +268,36 @@
                     <div>
                         <div style="display: flex; align-items: baseline; gap: 8px;">
                             <div class="temp" id="real-weather-temp"
-                                style="font-size: 2.4rem; font-weight: 800; color: #f3e7ce;">--°C</div>
-                            <div id="real-weather-feels" style="font-size: 0.85rem; color: #c4aa82; font-weight: 500;">
+                                style="font-size: 2.4rem; font-weight: 800; color: #242346;">--°C</div>
+                            <div id="real-weather-feels" style="font-size: 0.85rem; color: #56557b; font-weight: 500;">
                                 Feels like --°C</div>
                         </div>
                         <div class="condition" id="real-weather-cond"
-                            style="color: #d7be8e; font-size: 1rem; font-weight: 600; margin-top: 2px;">Loading...</div>
+                            style="color: #5b7ec2; font-size: 1rem; font-weight: 600; margin-top: 2px;">Loading...</div>
                         <div
-                            style="margin-top: 8px; font-size: 0.88rem; color: #d7be8e; display: flex; align-items: center; gap: 6px; font-weight: 600;">
+                            style="margin-top: 8px; font-size: 0.88rem; color: #5b7ec2; display: flex; align-items: center; gap: 6px; font-weight: 600;">
                             <i class="fa-solid fa-clock"></i> Local Time:
                             <span id="dest-local-time"
-                                style="color: #f3e7ce; font-family: monospace; font-size: 0.95rem; font-weight: 700;">--:--:--</span>
+                                style="color: #242346; font-family: monospace; font-size: 0.95rem; font-weight: 700;">--:--:--</span>
                             <span id="dest-tz-abbr"
-                                style="font-size: 0.75rem; color: #c4aa82; font-weight: 500;"></span>
+                                style="font-size: 0.75rem; color: #56557b; font-weight: 500;"></span>
                         </div>
                         <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;"
                             id="weather-extra-metrics">
                             <span
-                                style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.1); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; color: #e5cfa4;">
-                                <i class="fa-solid fa-droplet" style="color: #d7be8e; margin-right: 4px;"></i> <span
+                                style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; color: #34335a;">
+                                <i class="fa-solid fa-droplet" style="color: #5b7ec2; margin-right: 4px;"></i> <span
                                     id="real-weather-humidity">--%</span>
                             </span>
                             <span
-                                style="background: rgba(243, 231, 206, 0.06); border: 1px solid rgba(243, 231, 206, 0.1); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; color: #e5cfa4;">
-                                <i class="fa-solid fa-wind" style="color: #d7be8e; margin-right: 4px;"></i> <span
+                                style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; color: #34335a;">
+                                <i class="fa-solid fa-wind" style="color: #5b7ec2; margin-right: 4px;"></i> <span
                                     id="real-weather-wind">-- km/h</span>
                             </span>
                         </div>
                     </div>
                     <div id="weather-anim-icon"
-                        style="font-size: 3.5rem; text-shadow: 0 0 20px rgba(243, 231, 206, 0.3); line-height: 1;">☁️
+                        style="font-size: 3.5rem; text-shadow: 0 0 20px rgba(48, 46, 92, 0.3); line-height: 1;">☁️
                     </div>
                 </div>
             </div>
@@ -247,23 +317,23 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                     <div
-                        style="background: rgba(243, 231, 206, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.8rem; color: #d7be8e;">USD ($)</div>
+                        style="background: rgba(48, 46, 92, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: #5b7ec2;">USD ($)</div>
                         <div id="conv-usd" style="font-weight: bold; font-size: 1.1rem; color: var(--success);">--</div>
                     </div>
                     <div
-                        style="background: rgba(243, 231, 206, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.8rem; color: #d7be8e;">EUR (€)</div>
+                        style="background: rgba(48, 46, 92, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: #5b7ec2;">EUR (€)</div>
                         <div id="conv-eur" style="font-weight: bold; font-size: 1.1rem; color: var(--success);">--</div>
                     </div>
                     <div
-                        style="background: rgba(243, 231, 206, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.8rem; color: #d7be8e;">GBP (£)</div>
+                        style="background: rgba(48, 46, 92, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: #5b7ec2;">GBP (£)</div>
                         <div id="conv-gbp" style="font-weight: bold; font-size: 1.1rem; color: var(--success);">--</div>
                     </div>
                     <div
-                        style="background: rgba(243, 231, 206, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 0.8rem; color: #d7be8e;">AED (د.إ)</div>
+                        style="background: rgba(48, 46, 92, 0.05); padding: 10px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: #5b7ec2;">AED (د.إ)</div>
                         <div id="conv-aed" style="font-weight: bold; font-size: 1.1rem; color: var(--success);">--</div>
                     </div>
                 </div>
@@ -276,45 +346,45 @@
                     <h3 style="margin:0;"><i class="fa-solid fa-ticket" style="color:var(--primary)"></i> Bookings &
                         Instant Reservations</h3>
                     <button class="btn-small" onclick="openBookingsHub('hotels')"
-                        style="background:rgba(243, 231, 206, 0.08); border:1px solid rgba(243, 231, 206, 0.2); color:#f3e7ce; border-radius:8px; padding:0.4rem 0.8rem; cursor:pointer; font-size:0.8rem;">
+                        style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; border-radius:8px; padding:0.4rem 0.8rem; cursor:pointer; font-size:0.8rem;">
                         <i class="fa-solid fa-expand"></i> Open Full Booking Hub
                     </button>
                 </div>
                 <div class="bookings-quick-grid"
                     style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem;">
                     <div class="booking-item"
-                        style="background: rgba(243, 231, 206, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
+                        style="background: rgba(48, 46, 92, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
                         onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform=''"
                         onclick="openBookingsHub('flights')">
                         <i class="fa-solid fa-plane"
-                            style="font-size: 1.8rem; color: #d7be8e; margin-bottom: 0.5rem;"></i>
+                            style="font-size: 1.8rem; color: #5b7ec2; margin-bottom: 0.5rem;"></i>
                         <h4>Flights</h4>
                         <p style="font-size: 0.78rem; color: var(--text-muted);">Compare & Book</p>
                     </div>
                     <div class="booking-item"
-                        style="background: rgba(243, 231, 206, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
+                        style="background: rgba(48, 46, 92, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
                         onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform=''"
                         onclick="openBookingsHub('hotels')">
                         <i class="fa-solid fa-hotel"
-                            style="font-size: 1.8rem; color: #d7be8e; margin-bottom: 0.5rem;"></i>
+                            style="font-size: 1.8rem; color: #5b7ec2; margin-bottom: 0.5rem;"></i>
                         <h4>Hotels</h4>
                         <p style="font-size: 0.78rem; color: var(--text-muted);">Secure Stays</p>
                     </div>
                     <div class="booking-item"
-                        style="background: rgba(243, 231, 206, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
+                        style="background: rgba(48, 46, 92, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
                         onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform=''"
                         onclick="openBookingsHub('cabs')">
                         <i class="fa-solid fa-taxi"
-                            style="font-size: 1.8rem; color: #cc6a24; margin-bottom: 0.5rem;"></i>
+                            style="font-size: 1.8rem; color: #df8a6c; margin-bottom: 0.5rem;"></i>
                         <h4>Cabs</h4>
                         <p style="font-size: 0.78rem; color: var(--text-muted);">City & Airport</p>
                     </div>
                     <div class="booking-item"
-                        style="background: rgba(243, 231, 206, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
+                        style="background: rgba(48, 46, 92, 0.05); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;"
                         onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform=''"
                         onclick="openBookingsHub('buses')">
                         <i class="fa-solid fa-bus"
-                            style="font-size: 1.8rem; color: #cc6a24; margin-bottom: 0.5rem;"></i>
+                            style="font-size: 1.8rem; color: #df8a6c; margin-bottom: 0.5rem;"></i>
                         <h4>Buses</h4>
                         <p style="font-size: 0.78rem; color: var(--text-muted);">Volvo & Sleeper</p>
                     </div>
@@ -328,7 +398,7 @@
                         Auto-Planner</h3>
                     <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                         <button class="btn-primary" onclick="openMagicPlanner()"
-                            style="background: linear-gradient(135deg, #a84e16, #a84e16); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;"><i
+                            style="background: linear-gradient(135deg, #302e5c, #302e5c); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;"><i
                                 class="fa-solid fa-wand-magic-sparkles"></i> ✨ AI Day-by-Day Modal</button>
                         <button id="generate-ai-btn" class="btn-primary" onclick="generateAIItinerary()"
                             style="background: var(--primary); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;"><i
@@ -341,7 +411,7 @@
                     <p style="color: var(--text-muted); font-family: 'Inter', sans-serif;" id="ai-status-text">Syncing
                         with local guides...</p>
                     <div
-                        style="width: 100%; background: rgba(243, 231, 206, 0.1); height: 4px; border-radius: 2px; margin-top: 1rem; overflow: hidden;">
+                        style="width: 100%; background: rgba(48, 46, 92, 0.1); height: 4px; border-radius: 2px; margin-top: 1rem; overflow: hidden;">
                         <div id="ai-progress-bar"
                             style="width: 0%; height: 100%; background: var(--primary); transition: width 0.2s;"></div>
                     </div>
@@ -358,11 +428,11 @@
                     </h3>
                     <div style="display:flex; gap:6px;">
                         <button onclick="toggleAllPackingItems()" title="Toggle check all"
-                            style="background:none; border:none; color:#d7be8e; font-size:0.75rem; cursor:pointer;">Select
+                            style="background:none; border:none; color:#5b7ec2; font-size:0.75rem; cursor:pointer;">Select
                             All</button>
-                        <span style="color:rgba(243, 231, 206, 0.2);">|</span>
+                        <span style="color:rgba(48, 46, 92, 0.2);">|</span>
                         <button onclick="resetPackingList()" title="Reset checklist"
-                            style="background:none; border:none; color:#d97a30; font-size:0.75rem; cursor:pointer;">Reset</button>
+                            style="background:none; border:none; color:#e89a7e; font-size:0.75rem; cursor:pointer;">Reset</button>
                     </div>
                 </div>
                 <ul class="packing-list" id="packing-list"
@@ -373,20 +443,20 @@
                     <input type="text" id="new-pack-item" placeholder="Add custom item..." class="glass-select"
                         style="flex:1;" onkeypress="if(event.key==='Enter') addPackingItem()">
                     <button class="btn-small" onclick="addPackingItem()"
-                        style="background: var(--primary); border:none; color:#f3e7ce; border-radius: 8px; cursor: pointer; padding:0.5rem 0.8rem;"
+                        style="background: var(--primary); border:none; color:#242346; border-radius: 8px; cursor: pointer; padding:0.5rem 0.8rem;"
                         title="Add item"><i class="fa-solid fa-plus"></i></button>
                 </div>
             </div>
 
             <!-- ✈ DESTINATION HERO PHOTO CARD — Small Size -->
             <div class="card glassmorphism" id="dest-photo-card"
-                style="padding: 0; overflow: hidden; border-radius: 20px; cursor: pointer; position: relative; border: 1px solid rgba(168, 78, 22, 0.3); transition: box-shadow 0.3s, transform 0.3s; min-height: 240px; grid-column: span 3;"
-                onmouseenter="this.style.boxShadow='0 0 0 2px #cc6a24, 0 10px 30px rgba(168, 78, 22, 0.35)';document.getElementById('real-dest-img').style.transform='scale(1.05)'"
+                style="padding: 0; overflow: hidden; border-radius: 20px; cursor: pointer; position: relative; border: 1px solid rgba(141, 185, 240, 0.3); transition: box-shadow 0.3s, transform 0.3s; min-height: 240px; grid-column: span 3;"
+                onmouseenter="this.style.boxShadow='0 0 0 2px #df8a6c, 0 10px 30px rgba(141, 185, 240, 0.35)';document.getElementById('real-dest-img').style.transform='scale(1.05)'"
                 onmouseleave="this.style.boxShadow='';document.getElementById('real-dest-img').style.transform='scale(1)'"
                 onclick="(function(){var d=document.getElementById('dest-photo-label');var dest=d?d.getAttribute('data-dest')||d.textContent.replace('📍','').trim():'Travel';window.open('https://www.google.com/search?q='+encodeURIComponent(dest+' tourist places photos')+'&tbm=isch','_blank');})()">
                 <!-- Hero Image -->
                 <div
-                    style="position:relative; width:100%; height:100%; min-height: 240px; overflow:hidden; background:#342319;">
+                    style="position:relative; width:100%; height:100%; min-height: 240px; overflow:hidden; background:#dce4f6;">
                     <img id="real-dest-img"
                         src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80"
                         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 0.6s ease;display:block;"
@@ -394,7 +464,7 @@
 
                     <!-- Gradient overlays -->
                     <div
-                        style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 10%, rgba(38, 25, 18, 0.95) 100%);pointer-events:none;">
+                        style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 10%, rgba(233, 232, 248, 0.95) 100%);pointer-events:none;">
                     </div>
 
                     <!-- Bottom info bar -->
@@ -402,31 +472,31 @@
                         style="position:absolute;bottom:0;left:0;right:0;padding:16px;display:flex;flex-direction:column;gap:12px;">
                         <div>
                             <div id="dest-photo-label" data-dest="Destination"
-                                style="font-size:1.4rem;font-weight:800;color:#f3e7ce;text-shadow:0 2px 8px rgba(28, 18, 12, 0.8);letter-spacing:-0.5px;line-height:1.2;">
+                                style="font-size:1.4rem;font-weight:800;color:#242346;text-shadow:0 2px 8px rgba(36, 35, 70, 0.8);letter-spacing:-0.5px;line-height:1.2;">
                                 📍 Destination</div>
                         </div>
                         <!-- Quick action buttons (Stacked for small card) -->
                         <div style="display:flex;flex-wrap:wrap;gap:6px;" id="photo-action-btns">
                             <button id="photo-btn-images"
                                 onclick="event.stopPropagation(); (function(){var d=document.getElementById('dest-photo-label');var dest=d?d.getAttribute('data-dest'):'Travel';window.open('https://www.google.com/search?q='+encodeURIComponent(dest+' photos')+'&tbm=isch','_blank');})()"
-                                style="flex:1;background:linear-gradient(135deg,#a84e16,#8f4212);border:1px solid rgba(215, 190, 142, 0.3);color:#f3e7ce;padding:8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 10px rgba(28, 18, 12, 0.5);transition:transform 0.2s;"
+                                style="flex:1;background:linear-gradient(135deg,#302e5c,#3e3c72);border:1px solid rgba(141, 185, 240, 0.3);color:#242346;padding:8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 10px rgba(36, 35, 70, 0.5);transition:transform 0.2s;"
                                 onmouseenter="this.style.transform='translateY(-2px)'"
                                 onmouseleave="this.style.transform=''">
                                 <i class="fa-brands fa-google"></i> Photos
                             </button>
                             <button id="photo-btn-maps"
                                 onclick="event.stopPropagation(); (function(){var d=document.getElementById('dest-photo-label');var dest=d?d.getAttribute('data-dest'):'Travel';window.open('https://www.google.com/maps/search/'+encodeURIComponent(dest),'_blank');})()"
-                                style="flex:1;background:rgba(243, 231, 206, 0.15);backdrop-filter:blur(8px);border:1px solid rgba(243, 231, 206, 0.2);color:#f3e7ce;padding:8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background 0.2s;"
-                                onmouseenter="this.style.background='rgba(215, 190, 142, 0.25)'"
-                                onmouseleave="this.style.background='rgba(215, 190, 142, 0.15)'">
-                                <i class="fa-solid fa-map-location-dot" style="color:#cc6a24;"></i> Maps
+                                style="flex:1;background:rgba(48, 46, 92, 0.15);backdrop-filter:blur(8px);border:1px solid rgba(48, 46, 92, 0.2);color:#242346;padding:8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background 0.2s;"
+                                onmouseenter="this.style.background='rgba(141, 185, 240, 0.25)'"
+                                onmouseleave="this.style.background='rgba(141, 185, 240, 0.15)'">
+                                <i class="fa-solid fa-map-location-dot" style="color:#df8a6c;"></i> Maps
                             </button>
                             <button id="photo-btn-wiki"
                                 onclick="event.stopPropagation(); (function(){var d=document.getElementById('dest-photo-label');var dest=d?d.getAttribute('data-dest'):'Travel';window.open('https://en.wikipedia.org/wiki/'+encodeURIComponent(dest),'_blank');})()"
-                                style="flex:1;background:rgba(243, 231, 206, 0.15);backdrop-filter:blur(8px);border:1px solid rgba(243, 231, 206, 0.2);color:#f3e7ce;padding:8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background 0.2s;"
-                                onmouseenter="this.style.background='rgba(215, 190, 142, 0.25)'"
-                                onmouseleave="this.style.background='rgba(215, 190, 142, 0.15)'">
-                                <i class="fa-brands fa-wikipedia-w" style="color:#e5cfa4;"></i> Wiki
+                                style="flex:1;background:rgba(48, 46, 92, 0.15);backdrop-filter:blur(8px);border:1px solid rgba(48, 46, 92, 0.2);color:#242346;padding:8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background 0.2s;"
+                                onmouseenter="this.style.background='rgba(141, 185, 240, 0.25)'"
+                                onmouseleave="this.style.background='rgba(141, 185, 240, 0.15)'">
+                                <i class="fa-brands fa-wikipedia-w" style="color:#34335a;"></i> Wiki
                             </button>
                         </div>
                     </div>
@@ -455,16 +525,16 @@
     <section class="active-bookings-section" id="active-bookings-section"
         style="display: none; max-width: 1200px; margin: 1.8rem auto 1rem auto; padding: 0 1.5rem;">
         <div
-            style="background: rgba(38, 25, 18, 0.75); border: 1px solid rgba(243, 231, 206, 0.12); border-radius: 20px; padding: 1.4rem; backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(28, 18, 12, 0.3);">
+            style="background: rgba(233, 232, 248, 0.75); border: 1px solid rgba(48, 46, 92, 0.12); border-radius: 20px; padding: 1.4rem; backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(36, 35, 70, 0.3);">
             <div
-                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; border-bottom: 1px solid rgba(243, 231, 206, 0.08); padding-bottom: 0.8rem;">
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; border-bottom: 1px solid rgba(48, 46, 92, 0.08); padding-bottom: 0.8rem;">
                 <div>
                     <h2
-                        style="margin: 0; font-size: 1.3rem; color: #f3e7ce; display: flex; align-items: center; gap: 10px;">
-                        <i class="fa-solid fa-ticket" style="color: #d7be8e;"></i> My Confirmed Bookings & Active
+                        style="margin: 0; font-size: 1.3rem; color: #242346; display: flex; align-items: center; gap: 10px;">
+                        <i class="fa-solid fa-ticket" style="color: #5b7ec2;"></i> My Confirmed Bookings & Active
                         Tickets
                     </h2>
-                    <p style="margin: 4px 0 0 0; color: #c4aa82; font-size: 0.85rem;">
+                    <p style="margin: 4px 0 0 0; color: #56557b; font-size: 0.85rem;">
                         Instant access to your verified flight boarding passes, hotel reservations, cab rides & bus
                         tickets
                     </p>
@@ -475,14 +545,14 @@
                         <i class="fa-solid fa-plus"></i> Book Stay / Ride
                     </button>
                     <a href="mytrips.html" class="btn-small"
-                        style="background: rgba(243, 231, 206, 0.08); border: 1px solid rgba(243, 231, 206, 0.15); color: #d7be8e; padding: 0.5rem 0.9rem; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                        style="background: rgba(48, 46, 92, 0.08); border: 1px solid rgba(48, 46, 92, 0.15); color: #5b7ec2; padding: 0.5rem 0.9rem; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i> Full History
                     </a>
                 </div>
             </div>
 
             <div id="active-bookings-list" class="active-bookings-grid">
-                <div style="text-align: center; padding: 2rem; color: #c4aa82;">
+                <div style="text-align: center; padding: 2rem; color: #56557b;">
                     <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
                     <p style="margin-top: 8px;">Loading your confirmed tickets...</p>
                 </div>
@@ -490,8 +560,75 @@
         </div>
     </section>
 
+    <!-- Editorial Luxury Showcase (Rich scrollable Home discovery below the fold) -->
+    <section class="ed-showcase" id="luxury-showcase">
+        <div class="ed-section-head">
+            <div>
+                <div class="ed-eyebrow">01 — Signature Escapes</div>
+                <h2 class="ed-section-title">Curated for the Discerning Traveler</h2>
+            </div>
+            <a href="explore.html" class="ed-section-link">Explore all gems <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="ed-dest-grid">
+            <div class="ed-dest-card" onclick="quickFillDest('Kyoto'); window.scrollTo({top: 0, behavior: 'smooth'});">
+                <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80" alt="Kyoto, Japan" loading="lazy">
+                <div class="ed-dest-info">
+                    <div class="ed-dest-meta">Japan · Culture &amp; Calm</div>
+                    <h3 class="ed-dest-title">Kyoto</h3>
+                    <p class="ed-dest-sub">Lantern alleys, bamboo groves &amp; private tea rituals</p>
+                </div>
+            </div>
+            <div class="ed-dest-card" onclick="quickFillDest('Udaipur'); window.scrollTo({top: 0, behavior: 'smooth'});">
+                <img src="https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80" alt="Udaipur, India" loading="lazy">
+                <div class="ed-dest-info">
+                    <div class="ed-dest-meta">India · Royal Heritage</div>
+                    <h3 class="ed-dest-title">Udaipur</h3>
+                    <p class="ed-dest-sub">Lakeside palaces, marble courtyards &amp; sunset boats</p>
+                </div>
+            </div>
+            <div class="ed-dest-card" onclick="quickFillDest('Bali'); window.scrollTo({top: 0, behavior: 'smooth'});">
+                <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80" alt="Bali, Indonesia" loading="lazy">
+                <div class="ed-dest-info">
+                    <div class="ed-dest-meta">Indonesia · Sanctuary</div>
+                    <h3 class="ed-dest-title">Bali</h3>
+                    <p class="ed-dest-sub">Emerald terraces, cliff villas &amp; tranquil shores</p>
+                </div>
+            </div>
+            <div class="ed-dest-card" onclick="quickFillDest('Paris'); window.scrollTo({top: 0, behavior: 'smooth'});">
+                <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80" alt="Paris, France" loading="lazy">
+                <div class="ed-dest-info">
+                    <div class="ed-dest-meta">France · Timeless</div>
+                    <h3 class="ed-dest-title">Paris</h3>
+                    <p class="ed-dest-sub">Boulevard cafés, twilight cruises &amp; quiet galleries</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="ed-bento-grid">
+            <button type="button" class="ed-bento-card" onclick="openMagicPlanner()">
+                <div class="ed-bento-num"><span>i.</span><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3 class="ed-bento-title">AI Day-by-Day Atelier</h3>
+                <p class="ed-bento-desc">Bespoke itineraries balanced around your dates, pace, budget, and hidden local gems — ready to export as a crisp PDF.</p>
+                <span class="ed-bento-cta">Craft itinerary <i class="fa-solid fa-arrow-right"></i></span>
+            </button>
+            <button type="button" class="ed-bento-card" onclick="openBookingsHub('hotels')">
+                <div class="ed-bento-num"><span>ii.</span><i class="fa-solid fa-ticket"></i></div>
+                <h3 class="ed-bento-title">Unified Reservations</h3>
+                <p class="ed-bento-desc">Compare boutique stays, flights, airport cabs, and intercity coaches with instant tickets saved inside My Trips.</p>
+                <span class="ed-bento-cta">Open booking hub <i class="fa-solid fa-arrow-right"></i></span>
+            </button>
+            <a href="buddies.html" class="ed-bento-card">
+                <div class="ed-bento-num"><span>iii.</span><i class="fa-solid fa-user-group"></i></div>
+                <h3 class="ed-bento-title">Private Travel Circle</h3>
+                <p class="ed-bento-desc">Connect with verified travelers heading to Manali, Gokarna, or Spiti to split routes, stays, and stories.</p>
+                <span class="ed-bento-cta">Find companions <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+        </div>
+    </section>
+
     <footer
-        style="margin-top: 4rem; padding: 2rem; text-align: center; border-top: 1px solid rgba(243, 231, 206, 0.1); color: var(--text-muted); font-size: 0.9rem;">
+        style="margin-top: 4rem; padding: 2rem; text-align: center; border-top: 1px solid rgba(48, 46, 92, 0.1); color: var(--text-muted); font-size: 0.9rem;">
         <div style="margin-bottom: 1rem;">
             <a href="https://twitter.com" target="_blank" rel="noopener"
                 style="color: var(--text-muted); margin: 0 10px; text-decoration: none;"><i
@@ -503,7 +640,7 @@
                 style="color: var(--text-muted); margin: 0 10px; text-decoration: none;"><i
                     class="fa-brands fa-github"></i></a>
         </div>
-        <p>&copy; 2026 TripoNext. Crafted with <i class="fa-solid fa-heart" style="color: #b85418;"></i> for explorers.
+        <p>&copy; 2026 TripoNext. Crafted with <i class="fa-solid fa-heart" style="color: #e28c6f;"></i> for explorers.
         </p>
         <p style="font-size: 0.8rem; margin-top: 0.5rem;"><a href="javascript:void(0)" onclick="openPrivacyModal()"
                 style="color:var(--primary); text-decoration:none;">Privacy Policy</a> &nbsp;|&nbsp; <a
@@ -525,7 +662,7 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <p style="font-size: 0.88rem; color: #d7be8e; margin-top: 4px; margin-bottom: 1.2rem;">Answer a few
+            <p style="font-size: 0.88rem; color: #5b7ec2; margin-top: 4px; margin-bottom: 1.2rem;">Answer a few
                 questions to get an accurate estimated cost for your journey.</p>
 
             <label>Leaving From (City/Country) <button class="btn-small"
@@ -564,7 +701,7 @@
 
             <div class="modal-btns" style="margin-top: 1.2rem;">
                 <button class="btn-small"
-                    style="background: transparent; border: 1px solid rgba(243, 231, 206, 0.25); color:#d7be8e;"
+                    style="background: transparent; border: 1px solid rgba(48, 46, 92, 0.25); color:#5b7ec2;"
                     onclick="closeBudgetCalculator()">Cancel</button>
                 <button class="btn-small btn-primary" onclick="calculateAndSetBudget()"><i
                         class="fa-solid fa-calculator"></i> Calculate & Set Budget</button>
