@@ -1,0 +1,1432 @@
+/* ============================================================================
+   TRIPONEXT — EDITORIAL AIRY MOBILE APP REDESIGN (Strictly <= 868px)
+   Desktop (>= 869px) remains 100% UNTOUCHED.
+   - 100% UNCROPPED IMAGES everywhere (width: 100%; height: auto; display: block)
+   - Airy 60 / 25 / 15 balance using the exact Swap palette:
+       60% Soft Lavender White (#F3F2FC / #FFFFFF) clean elevated canvas & cards
+       25% Powder-Cerulean Blue (#8DB9F0) serene sky mist & cool accents
+       15% Warm Sunset Peach (#F5B69E) deliberate luminous accents & dock glow
+   - Deep Indigo (#1C1B3A) crisp editorial ink
+   ============================================================================ */
+
+@media (max-width: 868px) {
+    /* ------------------------------------------------------------------------
+       1. GLOBAL SHELL — Serene Airy Canvas + Minimal Floating Capsule Dock
+       ------------------------------------------------------------------------ */
+    html,
+    body {
+        overflow-x: clip !important;
+        -webkit-tap-highlight-color: transparent;
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+    }
+
+    body:not(.login-bg) {
+        background: linear-gradient(180deg, #9EC3F3 0%, #D9E4FA 22%, #F3F2FC 48%, #F9E5DB 100%) !important;
+        background-attachment: scroll !important;
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+        color: #1C1B3A !important;
+    }
+
+    /* Clean light airy top app bar across all pages */
+    .navbar,
+    .explore-modern-navbar,
+    body.home-page .navbar {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 950 !important;
+        min-height: 52px !important;
+        height: auto !important;
+        padding: calc(0.45rem + env(safe-area-inset-top, 0px)) 0.95rem 0.45rem !important;
+        background: rgba(243, 242, 252, 0.86) !important;
+        backdrop-filter: blur(22px) saturate(1.2) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(1.2) !important;
+        border-bottom: 1px solid rgba(28, 27, 58, 0.06) !important;
+        box-shadow: 0 4px 18px rgba(28, 27, 58, 0.05) !important;
+    }
+
+    .logo,
+    body.home-page .navbar .logo {
+        font-size: 1.06rem !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.025em !important;
+        color: #1C1B3A !important;
+        -webkit-text-fill-color: #1C1B3A !important;
+        text-shadow: none !important;
+        gap: 0.36rem !important;
+        white-space: nowrap !important;
+    }
+
+    .logo i,
+    body.home-page .navbar .logo i {
+        color: #E29474 !important;
+        -webkit-text-fill-color: #E29474 !important;
+        font-size: 0.92rem !important;
+    }
+
+    body.home-page #lang-selector {
+        display: none !important;
+    }
+
+    .settings-group {
+        gap: 0.42rem !important;
+    }
+
+    .notif-bell-btn,
+    .top-profile-btn,
+    .nav-back-home-pill {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        color: #1C1B3A !important;
+        box-shadow: 0 4px 12px rgba(28, 27, 58, 0.07) !important;
+        font-size: 0.78rem !important;
+    }
+
+    .nav-back-home-pill span {
+        display: none !important;
+    }
+
+    .notif-badge {
+        min-width: 15px !important;
+        height: 15px !important;
+        font-size: 0.56rem !important;
+        background: #1C1B3A !important;
+        color: #FBD0BC !important;
+        border: 1.5px solid #FFFFFF !important;
+        top: -3px !important;
+        right: -3px !important;
+        padding: 0 3px !important;
+        box-shadow: none !important;
+    }
+
+    .nav-lang-pill,
+    #lang-selector {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 0.55rem !important;
+        font-size: 0.68rem !important;
+        font-weight: 700 !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        color: #1C1B3A !important;
+        border-radius: 999px !important;
+    }
+
+    /* Clean Floating Porcelain-Peach Capsule Tab Bar */
+    .mobile-bottom-nav,
+    #mobile-bottom-nav,
+    body.explore-bg .mobile-bottom-nav,
+    body.explore-bg #mobile-bottom-nav,
+    body:has(.explore-modern-dashboard) .mobile-bottom-nav,
+    body:has(.explore-modern-dashboard) #mobile-bottom-nav {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        width: auto !important;
+        max-width: 500px !important;
+        margin: 0 auto !important;
+        transform: none !important;
+        height: 58px !important;
+        min-height: 58px !important;
+        padding: 0 6px !important;
+        border-radius: 999px !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        box-shadow: 0 12px 32px rgba(28, 27, 58, 0.16), 0 4px 16px rgba(245, 182, 158, 0.28) !important;
+        backdrop-filter: blur(24px) saturate(1.3) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(1.3) !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        z-index: 9990 !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item,
+    #mobile-bottom-nav .mobile-nav-item,
+    #mobile-bottom-nav button.mobile-nav-item {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        height: 46px !important;
+        min-height: 46px !important;
+        padding: 2px 1px !important;
+        max-width: none !important;
+        flex: 1 1 0 !important;
+        gap: 2px !important;
+        color: #6B6A88 !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item::before,
+    .mobile-bottom-nav .mobile-nav-item::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .mobile-bottom-nav .nav-item-icon-box {
+        width: 34px !important;
+        height: 24px !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item i {
+        font-size: 0.92rem !important;
+        color: #6B6A88 !important;
+        filter: none !important;
+        transform: none !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item span {
+        font-size: 0.56rem !important;
+        font-weight: 600 !important;
+        color: #6B6A88 !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item.active .nav-item-icon-box {
+        background: linear-gradient(135deg, #F8C4AD 0%, #F5B69E 100%) !important;
+        width: 40px !important;
+        box-shadow: 0 4px 12px rgba(245, 182, 158, 0.5) !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item.active i {
+        color: #1C1B3A !important;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item.active span {
+        color: #1C1B3A !important;
+        font-weight: 800 !important;
+    }
+
+    /* Home already has the dedicated "Concierge" tile; hide duplicate floating orb to prevent any overlap */
+    body.home-page .floating-toolbox-btn {
+        display: none !important;
+    }
+
+    /* Subtle clean floating toolbox orb on inner pages */
+    .floating-toolbox-btn {
+        position: fixed !important;
+        top: auto !important;
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 14px !important;
+        transform: none !important;
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 50% !important;
+        font-size: 0.84rem !important;
+        background: #1C1B3A !important;
+        color: #FBD0BC !important;
+        border: 2px solid #FFFFFF !important;
+        box-shadow: 0 8px 22px rgba(28, 27, 58, 0.24) !important;
+        z-index: 940 !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       2. HOME — Editorial Brochure Layout (100% UNCROPPED 16:9 Villa Hero!)
+       ------------------------------------------------------------------------ */
+    body.home-page .hero {
+        background-image: none !important;
+        background: transparent !important;
+        min-height: auto !important;
+        height: auto !important;
+        padding: 0.8rem 0.95rem 0.9rem !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    body.home-page .hero-overlay {
+        display: none !important;
+    }
+
+    body.home-page .hero-content {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        text-align: left !important;
+        gap: 0.78rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    body.home-page .ed-hero-eyebrow {
+        align-self: flex-start !important;
+        order: 1 !important;
+        font-size: 0.56rem !important;
+        letter-spacing: 0.16em !important;
+        padding: 0.26rem 0.72rem !important;
+        background: rgba(141, 185, 240, 0.34) !important;
+        border: 1px solid rgba(255, 255, 255, 0.8) !important;
+        color: #1C1B3A !important;
+    }
+
+    body.home-page .hero h1 {
+        order: 2 !important;
+        text-align: left !important;
+        margin: -0.25rem 0 0 !important;
+        font-size: clamp(1.62rem, 7vw, 1.96rem) !important;
+        line-height: 1.08 !important;
+        letter-spacing: -0.032em !important;
+        color: #1C1B3A !important;
+        -webkit-text-fill-color: #1C1B3A !important;
+        text-shadow: none !important;
+        max-width: 100% !important;
+    }
+
+    body.home-page .hero p {
+        order: 3 !important;
+        text-align: left !important;
+        margin: -0.35rem 0 0 !important;
+        font-size: 0.8rem !important;
+        line-height: 1.42 !important;
+        color: #4D4C6E !important;
+        -webkit-text-fill-color: #4D4C6E !important;
+        text-shadow: none !important;
+        max-width: 96% !important;
+    }
+
+    /* FULL UNCROPPED 16:9 HERO IMAGE FRAME */
+    .tn-hero-showcase-frame {
+        order: 4 !important;
+        width: 100% !important;
+        border-radius: 22px !important;
+        overflow: hidden !important;
+        background: #DCE7F8 !important;
+        border: 2px solid rgba(255, 255, 255, 0.92) !important;
+        box-shadow: 0 16px 36px rgba(42, 62, 114, 0.18), 0 4px 16px rgba(245, 182, 158, 0.25) !important;
+    }
+
+    .tn-hero-showcase-frame img {
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+        object-fit: contain !important;
+    }
+
+    /* 5 Clean Category Icon Tiles */
+    body.home-page .hero-mode-dock {
+        order: 5 !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 0.42rem !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    body.home-page .hero-mode-pill:not(.active),
+    body.home-page .hero-mode-pill.active {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.26rem !important;
+        padding: 0.5rem 0.15rem !important;
+        min-height: 54px !important;
+        border-radius: 16px !important;
+        font-size: 0.62rem !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+    }
+
+    body.home-page .hero-mode-pill:not(.active) {
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        color: #1C1B3A !important;
+        box-shadow: 0 6px 16px rgba(28, 27, 58, 0.06) !important;
+    }
+
+    body.home-page .hero-mode-pill.active {
+        background: linear-gradient(145deg, #1C1B3A 0%, #343266 100%) !important;
+        border: none !important;
+        color: #FBD0BC !important;
+        box-shadow: 0 8px 20px rgba(28, 27, 58, 0.22) !important;
+    }
+
+    body.home-page .hero-mode-pill i {
+        font-size: 0.94rem !important;
+        margin: 0 !important;
+    }
+
+    /* Clean Crisp Porcelain Search Card */
+    body.home-page .search-bar {
+        order: 6 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.45rem !important;
+        padding: 0.8rem !important;
+        border-radius: 22px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        border-bottom: 2px solid #F5B69E !important;
+        box-shadow: 0 14px 34px rgba(28, 27, 58, 0.09) !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+    }
+
+    body.home-page .search-bar .input-group {
+        background: #F4F3FB !important;
+        border: 1px solid rgba(28, 27, 58, 0.06) !important;
+        border-radius: 13px !important;
+        min-height: 40px !important;
+        height: 40px !important;
+        padding: 0 0.62rem !important;
+        margin: 0 !important;
+        gap: 0.38rem !important;
+        display: flex !important;
+        align-items: center !important;
+        box-sizing: border-box !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    body.home-page .search-bar .input-group i {
+        color: #E29474 !important;
+        font-size: 0.78rem !important;
+        width: 14px !important;
+        flex-shrink: 0 !important;
+    }
+
+    body.home-page .search-bar .input-group input {
+        font-size: 0.8rem !important;
+        font-weight: 500 !important;
+        color: #1C1B3A !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    body.home-page .search-group-dest {
+        grid-column: 1 / -1 !important;
+        order: 1 !important;
+    }
+
+    body.home-page .search-group-dates {
+        grid-column: 1 / 2 !important;
+        order: 2 !important;
+    }
+
+    body.home-page .search-group-travelers {
+        grid-column: 2 / 3 !important;
+        order: 3 !important;
+    }
+
+    body.home-page .search-group-budget {
+        grid-column: 1 / -1 !important;
+        order: 4 !important;
+    }
+
+    body.home-page #budget-currency {
+        font-size: 0.7rem !important;
+        height: 26px !important;
+        padding: 0 0.3rem !important;
+        border-radius: 8px !important;
+        background: rgba(141, 185, 240, 0.28) !important;
+        color: #1C1B3A !important;
+        border: none !important;
+    }
+
+    body.home-page .search-icon-btn,
+    body.home-page .budget-calc-btn {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
+        border-radius: 9px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #FFFFFF !important;
+        color: #1C1B3A !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        font-size: 0.72rem !important;
+        flex-shrink: 0 !important;
+    }
+
+    body.home-page .search-btn {
+        grid-column: 1 / -1 !important;
+        order: 5 !important;
+        width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        border-radius: 14px !important;
+        margin-top: 0.1rem !important;
+        font-size: 0.88rem !important;
+        font-weight: 700 !important;
+        background: linear-gradient(135deg, #F8C4AD 0%, #F5B69E 100%) !important;
+        color: #1C1B3A !important;
+        border: none !important;
+        box-shadow: 0 8px 20px rgba(245, 182, 158, 0.42) !important;
+    }
+
+    body.home-page .search-btn i {
+        color: #1C1B3A !important;
+    }
+
+    /* Quick Actions + Popular Strip */
+    body.home-page .hero-actions-container {
+        order: 7 !important;
+        width: 100% !important;
+        align-items: stretch !important;
+        margin-top: 0.1rem !important;
+        gap: 0.68rem !important;
+    }
+
+    body.home-page .hero-smart-chips {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0.42rem !important;
+    }
+
+    body.home-page .hero-smart-pill,
+    body.home-page .hero-smart-pill.magic-pill {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.28rem !important;
+        min-height: 54px !important;
+        padding: 0.45rem 0.2rem !important;
+        border-radius: 15px !important;
+        font-size: 0.6rem !important;
+        font-weight: 700 !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.06) !important;
+        color: #1C1B3A !important;
+        box-shadow: 0 6px 16px rgba(28, 27, 58, 0.06) !important;
+    }
+
+    body.home-page .hero-smart-pill i {
+        margin: 0 !important;
+        font-size: 0.86rem !important;
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 9px !important;
+        background: rgba(245, 182, 158, 0.28) !important;
+        color: #1C1B3A !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    body.home-page .hero-trending-bar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 0.36rem !important;
+        padding: 0 !important;
+        justify-content: flex-start !important;
+    }
+
+    body.home-page .hero-trending-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.home-page .trending-badge {
+        flex: 0 0 auto !important;
+        font-size: 0.6rem !important;
+        color: #4D4C6E !important;
+        text-shadow: none !important;
+    }
+
+    body.home-page .trending-dest-chip {
+        flex: 0 0 auto !important;
+        min-height: 28px !important;
+        padding: 0.22rem 0.72rem !important;
+        font-size: 0.68rem !important;
+        background: rgba(141, 185, 240, 0.28) !important;
+        border: 1px solid rgba(141, 185, 240, 0.5) !important;
+        color: #1C1B3A !important;
+        text-shadow: none !important;
+    }
+
+    /* SIGNATURE ESCAPES — Clean 2x2 Grid, UNCROPPED Photos, Text BELOW Image! */
+    .ed-showcase {
+        padding: 1.4rem 0.95rem 1.8rem !important;
+    }
+
+    .ed-section-head {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-end !important;
+        justify-content: space-between !important;
+        flex-wrap: nowrap !important;
+        gap: 0.5rem !important;
+        margin-bottom: 0.9rem !important;
+    }
+
+    .ed-eyebrow {
+        font-size: 0.52rem !important;
+        padding: 0.22rem 0.6rem !important;
+        margin-bottom: 0.32rem !important;
+        background: rgba(245, 182, 158, 0.35) !important;
+        border: none !important;
+        color: #1C1B3A !important;
+        box-shadow: none !important;
+    }
+
+    .ed-section-title {
+        font-size: 1.2rem !important;
+        line-height: 1.15 !important;
+        color: #1C1B3A !important;
+    }
+
+    .ed-section-link {
+        flex-shrink: 0 !important;
+        font-size: 0.58rem !important;
+        padding: 0.36rem 0.68rem !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        white-space: nowrap !important;
+    }
+
+    /* Pinterest-style 2-col masonry: ZERO white voids AND 0% image cropping */
+    .ed-dest-grid {
+        display: block !important;
+        column-count: 2 !important;
+        column-gap: 0.72rem !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    .ed-dest-card {
+        display: flex !important;
+        flex-direction: column !important;
+        break-inside: avoid !important;
+        -webkit-column-break-inside: avoid !important;
+        margin-bottom: 0.72rem !important;
+        width: 100% !important;
+        aspect-ratio: auto !important;
+        height: auto !important;
+        flex: none !important;
+        border-radius: 18px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.06) !important;
+        box-shadow: 0 8px 24px rgba(28, 27, 58, 0.08) !important;
+        overflow: hidden !important;
+    }
+
+    .ed-dest-card::after {
+        display: none !important;
+    }
+
+    .ed-dest-card img {
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+        object-fit: contain !important;
+    }
+
+    .ed-dest-info {
+        position: static !important;
+        padding: 0.65rem 0.72rem 0.75rem !important;
+        background: #FFFFFF !important;
+        text-align: left !important;
+    }
+
+    .ed-dest-meta {
+        font-size: 0.52rem !important;
+        color: #5B7EC2 !important;
+        margin-bottom: 0.16rem !important;
+    }
+
+    .ed-dest-title {
+        font-size: 0.96rem !important;
+        color: #1C1B3A !important;
+        margin: 0 0 0.14rem !important;
+    }
+
+    .ed-dest-sub {
+        font-size: 0.64rem !important;
+        line-height: 1.3 !important;
+        color: #6B6A88 !important;
+        margin: 0 !important;
+    }
+
+    /* Clean Porcelain Wallet Rows Below */
+    .ed-bento-grid {
+        margin-top: 1.25rem !important;
+        gap: 0.58rem !important;
+    }
+
+    .ed-bento-card {
+        display: grid !important;
+        grid-template-columns: auto 1fr !important;
+        column-gap: 0.78rem !important;
+        row-gap: 0.1rem !important;
+        align-items: center !important;
+        padding: 0.85rem 0.95rem !important;
+        border-radius: 18px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.06) !important;
+        box-shadow: 0 6px 20px rgba(28, 27, 58, 0.06) !important;
+    }
+
+    .ed-bento-num {
+        grid-row: 1 / 3 !important;
+        grid-column: 1 !important;
+        font-size: 0 !important;
+    }
+
+    .ed-bento-num i {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 12px !important;
+        background: rgba(245, 182, 158, 0.28) !important;
+        color: #1C1B3A !important;
+        font-size: 0.9rem !important;
+    }
+
+    .ed-bento-title {
+        grid-column: 2 !important;
+        font-size: 0.88rem !important;
+        color: #1C1B3A !important;
+    }
+
+    .ed-bento-desc {
+        grid-column: 2 !important;
+        font-size: 0.68rem !important;
+        line-height: 1.32 !important;
+        color: #5C5B7A !important;
+    }
+
+    .ed-bento-cta {
+        display: none !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       3. EXPLORE — Airy Cards, 100% UNCROPPED Photos, Zero Text Clipping
+       ------------------------------------------------------------------------ */
+    body.explore-bg {
+        background-image: none !important;
+    }
+
+    body.explore-bg .explore-modern-dashboard {
+        padding: 0.78rem 0.85rem 1.6rem !important;
+        gap: 0.78rem !important;
+    }
+
+    body.explore-bg .explore-sidebar-panel {
+        padding: 0.85rem !important;
+        border-radius: 20px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        border-bottom: 2px solid #F5B69E !important;
+        box-shadow: 0 10px 28px rgba(28, 27, 58, 0.08) !important;
+        gap: 0.5rem !important;
+    }
+
+    body.explore-bg .sidebar-header {
+        display: flex !important;
+        align-items: baseline !important;
+        justify-content: space-between !important;
+        margin: 0 !important;
+    }
+
+    body.explore-bg .sidebar-title {
+        font-size: 1.18rem !important;
+        margin: 0 !important;
+    }
+
+    body.explore-bg .sidebar-subtitle {
+        font-size: 0.56rem !important;
+        letter-spacing: 0.08em !important;
+        color: #6B6A88 !important;
+    }
+
+    body.explore-bg .sidebar-form-group {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.38rem !important;
+    }
+
+    body.explore-bg .sidebar-form-group > .sidebar-input-pill:nth-child(1) {
+        grid-column: 1 / -1 !important;
+    }
+
+    body.explore-bg .sidebar-form-group > .sidebar-input-pill:nth-child(4) {
+        display: none !important;
+    }
+
+    body.explore-bg .sidebar-input-pill {
+        min-height: 36px !important;
+        height: 36px !important;
+        padding: 0 0.62rem !important;
+        border-radius: 12px !important;
+        background: #F4F3FB !important;
+        border: 1px solid rgba(28, 27, 58, 0.06) !important;
+        margin: 0 !important;
+    }
+
+    body.explore-bg .sidebar-input-pill input,
+    body.explore-bg .sidebar-input-pill select {
+        font-size: 0.74rem !important;
+        height: 34px !important;
+        color: #1C1B3A !important;
+    }
+
+    body.explore-bg .sidebar-plan-btn {
+        grid-column: 1 / -1 !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        border-radius: 12px !important;
+        font-size: 0.8rem !important;
+        background: linear-gradient(135deg, #F8C4AD 0%, #F5B69E 100%) !important;
+        color: #1C1B3A !important;
+        border: none !important;
+        box-shadow: 0 6px 16px rgba(245, 182, 158, 0.38) !important;
+    }
+
+    body.explore-bg .sidebar-quick-actions {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.28rem !important;
+    }
+
+    body.explore-bg .sidebar-mode-pills {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 0.24rem !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+
+    body.explore-bg .s-mode-btn {
+        min-height: 30px !important;
+        height: 30px !important;
+        padding: 0 0.44rem !important;
+        font-size: 0.61rem !important;
+        border-radius: 999px !important;
+        background: #F4F3FB !important;
+        color: #1C1B3A !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.22rem !important;
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+    }
+
+    body.explore-bg .s-mode-btn.active {
+        background: #1C1B3A !important;
+        color: #FFFFFF !important;
+    }
+
+    body.explore-bg .sidebar-add-gem-btn {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 0.56rem !important;
+        font-size: 0.61rem !important;
+        border-radius: 999px !important;
+        background: rgba(141, 185, 240, 0.25) !important;
+        color: #1C1B3A !important;
+        border: 1px dashed rgba(91, 126, 194, 0.55) !important;
+        width: auto !important;
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+    }
+
+    body.explore-bg .explore-top-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.42rem !important;
+    }
+
+    body.explore-bg .explore-top-status {
+        align-self: flex-start !important;
+        padding: 0.24rem 0.68rem !important;
+        font-size: 0.62rem !important;
+        border-radius: 999px !important;
+        background: #1C1B3A !important;
+        color: #FBD0BC !important;
+    }
+
+    body.explore-bg #category-chips-container,
+    body.explore-bg .categories {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 0.36rem !important;
+        padding: 0 0 0.2rem !important;
+    }
+
+    body.explore-bg #category-chips-container::-webkit-scrollbar,
+    body.explore-bg .categories::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.explore-bg .category-chip {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        min-height: 28px !important;
+        padding: 0.24rem 0.7rem !important;
+        font-size: 0.66rem !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        color: #1C1B3A !important;
+    }
+
+    body.explore-bg .category-chip.active {
+        background: linear-gradient(135deg, #F8C4AD 0%, #F5B69E 100%) !important;
+        color: #1C1B3A !important;
+        border-color: transparent !important;
+    }
+
+    body.explore-bg .modern-grid-web {
+        grid-template-columns: 1fr !important;
+        gap: 0.9rem !important;
+    }
+
+    body.explore-bg .modern-card,
+    body.explore-bg .dest-card {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        border-radius: 20px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        box-shadow: 0 10px 26px rgba(28, 27, 58, 0.08) !important;
+        overflow: hidden !important;
+    }
+
+    /* 100% UNCROPPED EXPLORE PHOTOS */
+    body.explore-bg .card-thumb-wrap {
+        height: auto !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        overflow: hidden !important;
+        background: #E9E8F8 !important;
+    }
+
+    body.explore-bg .card-thumb-img {
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        display: block !important;
+        object-fit: contain !important;
+    }
+
+    body.explore-bg .card-details {
+        padding: 0.85rem 0.95rem 0.95rem !important;
+        box-sizing: border-box !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+
+    body.explore-bg .card-title {
+        font-size: 1rem !important;
+        color: #1C1B3A !important;
+    }
+
+    body.explore-bg .card-desc {
+        font-size: 0.75rem !important;
+        line-height: 1.42 !important;
+        color: #5C5B7A !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       4. MY TRIPS — Clean Porcelain Boarding-Pass Wallet
+       ------------------------------------------------------------------------ */
+    body.mytrips-bg {
+        background-image: none !important;
+    }
+
+    body.mytrips-bg .mytrips-main {
+        padding: 0.85rem 0.88rem 1.6rem !important;
+    }
+
+    body.mytrips-bg .mytrips-header-bar {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+
+    body.mytrips-bg .mytrips-title-area h1 {
+        font-size: 1.18rem !important;
+        color: #1C1B3A !important;
+        -webkit-text-fill-color: #1C1B3A !important;
+        text-shadow: none !important;
+        white-space: nowrap !important;
+    }
+
+    body.mytrips-bg .mytrips-title-area h1 i {
+        color: #E29474 !important;
+        -webkit-text-fill-color: #E29474 !important;
+    }
+
+    body.mytrips-bg .mytrips-title-area p {
+        display: none !important;
+    }
+
+    body.mytrips-bg .mytrips-header-bar > div:last-child {
+        display: flex !important;
+        gap: 0.36rem !important;
+        flex-shrink: 0 !important;
+    }
+
+    body.mytrips-bg .mytrips-header-bar > div:last-child button {
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 0.68rem !important;
+        font-size: 0.66rem !important;
+        border-radius: 999px !important;
+        white-space: nowrap !important;
+    }
+
+    body.mytrips-bg .mytrips-tabs {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.25rem !important;
+        padding: 0.24rem !important;
+        border-radius: 999px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.08) !important;
+        margin-bottom: 0.58rem !important;
+        box-shadow: 0 6px 16px rgba(28, 27, 58, 0.06) !important;
+    }
+
+    body.mytrips-bg .mytrips-tab-btn {
+        min-height: 32px !important;
+        height: 32px !important;
+        padding: 0 0.4rem !important;
+        font-size: 0.68rem !important;
+        border-radius: 999px !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+    }
+
+    body.mytrips-bg .trips-filter-bar {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.34rem !important;
+        margin: 0 0 0.85rem !important;
+    }
+
+    body.mytrips-bg .trip-filter-pill {
+        min-height: 29px !important;
+        height: 29px !important;
+        font-size: 0.65rem !important;
+        padding: 0 0.2rem !important;
+        justify-content: center !important;
+        border-radius: 999px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        color: #1C1B3A !important;
+        white-space: nowrap !important;
+    }
+
+    body.mytrips-bg .trip-filter-pill.active {
+        background: rgba(141, 185, 240, 0.36) !important;
+        border-color: rgba(91, 126, 194, 0.45) !important;
+    }
+
+    body.mytrips-bg .trips-grid {
+        gap: 0.78rem !important;
+    }
+
+    body.mytrips-bg .trip-card,
+    body.mytrips-bg .booking-card {
+        padding: 0.98rem 1.02rem !important;
+        border-radius: 20px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        border-left: 4px solid #F5B69E !important;
+        box-shadow: 0 10px 26px rgba(28, 27, 58, 0.08) !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       5. TRAVEL BUDDIES — Crisp Airy Social Cards
+       ------------------------------------------------------------------------ */
+    body.buddies-bg {
+        background-image: none !important;
+    }
+
+    body.buddies-bg .page-container {
+        padding: 0.82rem 0.88rem 1.6rem !important;
+    }
+
+    body.buddies-bg .explore-hero-card {
+        padding: 0.9rem !important;
+        border-radius: 20px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        box-shadow: 0 10px 26px rgba(28, 27, 58, 0.07) !important;
+        margin-bottom: 0.85rem !important;
+    }
+
+    body.buddies-bg .explore-hero-card .page-header {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+    }
+
+    body.buddies-bg .explore-hero-card h1 {
+        font-size: 1.18rem !important;
+        margin: 0 !important;
+        color: #1C1B3A !important;
+    }
+
+    body.buddies-bg .explore-hero-card p {
+        display: none !important;
+    }
+
+    body.buddies-bg .create-trip-btn {
+        width: auto !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 0.82rem !important;
+        border-radius: 999px !important;
+        font-size: 0.7rem !important;
+        background: linear-gradient(135deg, #F8C4AD 0%, #F5B69E 100%) !important;
+        color: #1C1B3A !important;
+        border: none !important;
+        white-space: nowrap !important;
+    }
+
+    body.buddies-bg .explore-hero-card > div:last-child {
+        margin-top: 0.62rem !important;
+        gap: 0.4rem !important;
+    }
+
+    body.buddies-bg .explore-hero-card > div:last-child > div:first-child {
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+    }
+
+    body.buddies-bg #buddy-search-input,
+    body.buddies-bg #buddy-month-select {
+        background: #F4F3FB !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        border-radius: 999px !important;
+        min-height: 34px !important;
+        height: 34px !important;
+        font-size: 0.74rem !important;
+    }
+
+    body.buddies-bg #buddy-month-select {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 0 0.65rem !important;
+    }
+
+    body.buddies-bg button[onclick="clearBuddyFilters()"] {
+        height: 34px !important;
+        min-height: 34px !important;
+        border-radius: 999px !important;
+        background: rgba(245, 182, 158, 0.3) !important;
+        border: none !important;
+        padding: 0 0.85rem !important;
+        font-size: 0.7rem !important;
+    }
+
+    body.buddies-bg .buddies-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.8rem !important;
+    }
+
+    body.buddies-bg .buddy-card {
+        padding: 1rem !important;
+        border-radius: 20px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        box-shadow: 0 10px 26px rgba(28, 27, 58, 0.07) !important;
+        gap: 0.6rem !important;
+    }
+
+    body.buddies-bg .trip-meta {
+        background: #F5F4FC !important;
+        border-radius: 13px !important;
+        padding: 0.56rem 0.72rem !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       6. COMMUNITY / MOMENTS — 100% UNCROPPED Gallery (Full Eiffel Tower!)
+       ------------------------------------------------------------------------ */
+    body.community-bg {
+        background-image: none !important;
+    }
+
+    body.community-bg .page-container,
+    body.community-bg main {
+        padding: 0.8rem 0.82rem 1.6rem !important;
+    }
+
+    body.community-bg .photo-album-section {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-bottom: 1rem !important;
+    }
+
+    body.community-bg .photo-album-header {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        border-radius: 18px !important;
+        padding: 0.65rem 0.85rem !important;
+        margin-bottom: 0.9rem !important;
+        box-shadow: 0 8px 20px rgba(28, 27, 58, 0.06) !important;
+    }
+
+    body.community-bg .photo-album-header h2 {
+        font-size: 1.06rem !important;
+        margin: 0 !important;
+        color: #1C1B3A !important;
+    }
+
+    body.community-bg .photo-album-header p {
+        display: none !important;
+    }
+
+    body.community-bg .photo-album-header button {
+        width: auto !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 0.78rem !important;
+        border-radius: 999px !important;
+        font-size: 0.68rem !important;
+        background: #1C1B3A !important;
+        color: #FFFFFF !important;
+        white-space: nowrap !important;
+    }
+
+    body.community-bg .photo-album-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.95rem !important;
+    }
+
+    body.community-bg .photo-moment-card {
+        border-radius: 22px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        box-shadow: 0 12px 30px rgba(28, 27, 58, 0.09) !important;
+        overflow: hidden !important;
+    }
+
+    /* 100% UNCROPPED MOMENT PHOTOS — zero clipped Eiffel Tower tips! */
+    body.community-bg .photo-moment-img-wrap {
+        height: auto !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        overflow: hidden !important;
+        background: #E9E8F8 !important;
+    }
+
+    body.community-bg .photo-moment-img,
+    body.community-bg .photo-moment-card img {
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        display: block !important;
+        object-fit: contain !important;
+    }
+
+    body.community-bg .photo-moment-body {
+        background: #FFFFFF !important;
+        padding: 0.78rem 0.9rem 0.85rem !important;
+    }
+
+    body.community-bg .photo-moment-caption {
+        color: #1C1B3A !important;
+        font-size: 0.82rem !important;
+    }
+
+    body.community-bg .photo-like-btn {
+        background: rgba(245, 182, 158, 0.32) !important;
+        color: #1C1B3A !important;
+        border: none !important;
+        min-height: 28px !important;
+        height: 28px !important;
+        padding: 0 0.7rem !important;
+        font-size: 0.7rem !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       7. LOGIN — Clean Framed Uncropped Scenic Hero + Airy White/Peach Sheet
+       ------------------------------------------------------------------------ */
+    body.login-bg .auth-container {
+        min-height: 100vh !important;
+        background: linear-gradient(180deg, #9EC3F3 0%, #E9E8F8 52%, #F8D6C6 100%) !important;
+        background-image: linear-gradient(180deg, #9EC3F3 0%, #E9E8F8 52%, #F8D6C6 100%) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        padding: calc(1.1rem + env(safe-area-inset-top, 0px)) 0.95rem 1.8rem !important;
+        gap: 0.9rem !important;
+        box-sizing: border-box !important;
+    }
+
+    body.login-bg .auth-overlay {
+        display: none !important;
+    }
+
+    .tn-login-scenic-frame {
+        width: 100% !important;
+        border-radius: 22px !important;
+        overflow: hidden !important;
+        position: relative !important;
+        border: 2px solid #FFFFFF !important;
+        box-shadow: 0 14px 32px rgba(28, 27, 58, 0.14) !important;
+        flex-shrink: 0 !important;
+    }
+
+    .tn-login-scenic-frame img {
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+        object-fit: contain !important;
+    }
+
+    .tn-login-scenic-caption {
+        position: absolute !important;
+        left: 0.78rem !important;
+        bottom: 0.72rem !important;
+        padding: 0.28rem 0.68rem !important;
+        border-radius: 999px !important;
+        background: rgba(255, 255, 255, 0.9) !important;
+        color: #1C1B3A !important;
+        font-size: 0.66rem !important;
+        font-weight: 700 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.32rem !important;
+    }
+
+    body.login-bg .auth-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border-radius: 24px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(28, 27, 58, 0.06) !important;
+        border-bottom: 3px solid #F5B69E !important;
+        padding: 1.45rem 1.25rem !important;
+        box-shadow: 0 14px 36px rgba(28, 27, 58, 0.1) !important;
+        box-sizing: border-box !important;
+    }
+
+    body.login-bg .ed-auth-brand {
+        font-size: 0.58rem !important;
+        color: #5B7EC2 !important;
+        margin-bottom: 0.45rem !important;
+    }
+
+    body.login-bg .auth-card h2 {
+        font-size: 1.56rem !important;
+        color: #1C1B3A !important;
+        margin-bottom: 0.18rem !important;
+    }
+
+    body.login-bg .auth-card p.subtitle {
+        font-size: 0.78rem !important;
+        color: #6B6A88 !important;
+        margin-bottom: 1.1rem !important;
+    }
+
+    body.login-bg .input-group {
+        background: #F4F3FB !important;
+        border: 1px solid rgba(28, 27, 58, 0.07) !important;
+        border-radius: 13px !important;
+        margin-bottom: 0.65rem !important;
+        padding: 0 0.78rem !important;
+    }
+
+    body.login-bg .input-group input {
+        padding: 0.74rem 0.4rem !important;
+        font-size: 0.84rem !important;
+        color: #1C1B3A !important;
+    }
+
+    body.login-bg .auth-btn {
+        height: 44px !important;
+        min-height: 44px !important;
+        border-radius: 14px !important;
+        font-size: 0.86rem !important;
+        background: #1C1B3A !important;
+        color: #FFFFFF !important;
+        margin-top: 0.45rem !important;
+    }
+
+    body.login-bg button[onclick="loginAsGuest()"] {
+        background: rgba(245, 182, 158, 0.28) !important;
+        border: 1px dashed rgba(226, 148, 116, 0.7) !important;
+        color: #1C1B3A !important;
+    }
+
+    body.login-bg .toggle-auth {
+        margin-top: 0.95rem !important;
+        font-size: 0.78rem !important;
+        color: #6B6A88 !important;
+    }
+
+    body.login-bg .toggle-auth a {
+        color: #1C1B3A !important;
+        white-space: nowrap !important;
+    }
+}
+
+/* Hide mobile-only injected frames on Desktop */
+@media (min-width: 869px) {
+    .tn-hero-showcase-frame,
+    .tn-login-scenic-frame {
+        display: none !important;
+    }
+}
+
+@media (max-width: 380px) {
+    body.home-page .hero-mode-pill:not(.active),
+    body.home-page .hero-mode-pill.active {
+        font-size: 0.56rem !important;
+        min-height: 50px !important;
+    }
+
+    body.home-page .hero-smart-pill,
+    body.home-page .hero-smart-pill.magic-pill {
+        font-size: 0.55rem !important;
+    }
+
+    body.explore-bg .s-mode-btn,
+    body.explore-bg .sidebar-add-gem-btn {
+        font-size: 0.58rem !important;
+        padding: 0 0.36rem !important;
+    }
+
+    body.mytrips-bg .trip-filter-pill i {
+        display: none !important;
+    }
+}
