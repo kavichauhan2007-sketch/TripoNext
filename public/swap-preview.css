@@ -1,0 +1,295 @@
+/* ============================================================================
+   SWAP PREVIEW — White/Lavender <-> Warm Sunset Peach
+   Standalone reversible experiment: delete link tag to restore v60 immediately.
+   - Surfaces that were White/Lavender -> now luminous Warm Sunset Peach
+   - Accents/CTAs that were Sunset Peach -> now crisp Soft Lavender White
+   - Powder-Cerulean Blue stays the serene twilight anchor!
+   ============================================================================ */
+
+/* Hero headline & centered pills styled cleanly for restored classic centered Home */
+body.home-page .hero h1 {
+    color: #FBD0BC !important;
+    -webkit-text-fill-color: #FBD0BC !important;
+    text-shadow: 0 4px 24px rgba(20, 30, 68, 0.56) !important;
+}
+body.home-page .hero p,
+.hero p,
+.mytrips-title-area h1,
+.mytrips-title-area p {
+    color: #FCE2D5 !important;
+    -webkit-text-fill-color: #FCE2D5 !important;
+    text-shadow: 0 2px 14px rgba(20, 30, 68, 0.46) !important;
+}
+body.home-page .hero-smart-pill,
+body.home-page .hero-smart-pill.magic-pill {
+    background: rgba(248, 200, 178, 0.90) !important;
+    border: 1px solid rgba(255, 246, 242, 0.88) !important;
+    color: #1C1B3B !important;
+}
+body.home-page .hero-smart-pill i {
+    color: #1C1B3B !important;
+}
+body.home-page .trending-dest-chip {
+    background: rgba(248, 200, 178, 0.42) !important;
+    border: 1px solid rgba(255, 240, 232, 0.66) !important;
+    color: #FFFFFF !important;
+}
+body.home-page .trending-dest-chip:hover {
+    background: #FFFFFF !important;
+    color: #1C1B3B !important;
+}
+/* Ensure bottom-right toolbox button sits neatly out of the way */
+@media (min-width: 961px) {
+    .floating-toolbox-btn {
+        top: auto !important;
+        bottom: 24px !important;
+        right: 24px !important;
+        transform: none !important;
+    }
+}
+/* Centered hero override reset (in case legacy rules exist) */
+body.home-page .hero {
+    padding: 7.4rem 2rem 4.2rem !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+@media (max-width: 640px) {
+    body.home-page .hero {
+        padding: 5.5rem 1rem 2.5rem !important;
+    }
+}
+.mytrips-title-area h1 i,
+.logo i {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Navbar & Top Floating Capsule -> Warm Sunset Peach frosted glass */
+.navbar,
+.explore-modern-navbar {
+    background: rgba(242, 178, 152, 0.84) !important;
+    border-bottom: 1px solid rgba(255, 244, 238, 0.68) !important;
+    box-shadow: 0 10px 30px rgba(24, 34, 72, 0.20) !important;
+}
+.ed-top-links,
+.hero-mode-dock,
+.nav-capsule-dock,
+.notif-bell-btn,
+.top-profile-btn,
+.nav-back-home-pill,
+.nav-lang-pill,
+#lang-selector {
+    background: rgba(248, 200, 178, 0.88) !important;
+    border-color: rgba(255, 246, 242, 0.82) !important;
+    color: #1C1B3B !important;
+}
+.ed-top-link {
+    color: #2C2644 !important;
+}
+.ed-top-link.active,
+body.home-page .hero-mode-pill.active {
+    background: linear-gradient(135deg, #1F1E42 0%, #343266 100%) !important;
+    color: #FBD0BC !important;
+}
+
+/* Left Vertical Rail -> Warm Peach body, Crisp White bottom AI button */
+.tp-side-rail {
+    background: linear-gradient(180deg, rgba(246, 188, 162, 0.94) 0%, #EDAA8C 58%, rgba(233, 232, 248, 0.94) 100%) !important;
+    border-color: rgba(255, 246, 242, 0.84) !important;
+}
+
+/* Home Floating Search Bar -> Warm Peach body fading to crisp Soft Lavender White */
+.search-bar {
+    background: linear-gradient(90deg, rgba(242, 176, 148, 0.95) 0%, rgba(246, 198, 176, 0.92) 56%, rgba(233, 232, 248, 0.96) 100%) !important;
+    border-color: rgba(255, 246, 242, 0.86) !important;
+    border-bottom: 2px solid #E9E8F8 !important;
+    box-shadow: 0 22px 54px rgba(22, 32, 68, 0.28), 0 8px 30px rgba(233, 232, 248, 0.42) !important;
+}
+.input-group i {
+    color: #FFFFFF !important;
+}
+.search-bar input::placeholder {
+    color: #4F3E42 !important;
+}
+
+/* Home Twin Bottom Cards -> Frosted Warm Sunset Peach glass */
+.tp-card-prompt {
+    background: linear-gradient(155deg, rgba(246, 188, 162, 0.94) 0%, #F2B69C 56%, rgba(233, 232, 248, 0.94) 100%) !important;
+    border-color: rgba(255, 246, 242, 0.86) !important;
+}
+.tp-card-feature {
+    background: linear-gradient(155deg, rgba(240, 168, 138, 0.90) 0%, rgba(248, 200, 178, 0.90) 50%, rgba(233, 232, 248, 0.96) 100%) !important;
+    border-color: rgba(255, 246, 242, 0.86) !important;
+}
+.tp-quick-form {
+    background: rgba(255, 246, 242, 0.92) !important;
+}
+.tp-feat-arrow {
+    background: #F4F3FC !important;
+    color: #1F1E42 !important;
+}
+
+/* ALL Previously Peach CTAs, Badges & Pills -> Crisp Soft Lavender White! */
+.search-btn,
+.sidebar-plan-btn,
+.create-trip-btn,
+.category-chip.active,
+.trip-filter-pill.active,
+.ed-eyebrow,
+.photo-like-btn,
+body.buddies-bg .seats-badge,
+.tp-rail-btn.tp-rail-peach,
+.budget-calc-btn,
+.notif-badge,
+button[onclick="openShareMomentModal()"] {
+    background: linear-gradient(135deg, #FFFFFF 0%, #E9E8F8 100%) !important;
+    color: #1F1E42 !important;
+    border: 1px solid #FFFFFF !important;
+    text-shadow: none !important;
+    box-shadow: 0 8px 22px rgba(24, 34, 72, 0.22) !important;
+}
+.budget-calc-btn i,
+.tp-rail-btn.tp-rail-peach i,
+.photo-like-btn i,
+.search-btn i,
+.sidebar-plan-btn i,
+.create-trip-btn i {
+    color: #1F1E42 !important;
+}
+.search-btn:hover,
+.sidebar-plan-btn:hover,
+.create-trip-btn:hover {
+    background: #FFFFFF !important;
+}
+
+/* Secondary white pills -> Warm Sunset Peach mist */
+.ed-section-link,
+button[onclick="clearBuddyFilters()"],
+button[onclick="openGlobalSettings()"],
+button[onclick="loginAsGuest()"] {
+    background: rgba(248, 200, 178, 0.90) !important;
+    border-color: rgba(255, 246, 242, 0.88) !important;
+    color: #1F1E42 !important;
+}
+.ed-section-link i {
+    color: #1F1E42 !important;
+}
+
+/* Inner Page Cards & Panels: White <-> Warm Sunset Peach Swapped! */
+body.explore-bg .explore-sidebar-panel {
+    background: linear-gradient(180deg, #F6F5FD 0%, #E9E8F8 32%, #F0B498 72%, #E89674 100%) !important;
+}
+body.explore-bg .dest-card {
+    background: linear-gradient(180deg, #F2B498 0%, #F7C8B2 58%, #E9E8F8 100%) !important;
+}
+
+body.mytrips-bg .trip-card,
+body.mytrips-bg .booking-card {
+    background: linear-gradient(180deg, #F4F3FC 0%, #E9E8F8 26%, #F2B296 58%, #E99876 100%) !important;
+    border-left: 5px solid #4F7EC6 !important;
+}
+body.mytrips-bg .mytrips-tabs {
+    background: linear-gradient(90deg, rgba(90, 142, 214, 0.64), rgba(242, 174, 146, 0.92), rgba(233, 232, 248, 0.92)) !important;
+}
+body.mytrips-bg button[onclick="openBookingsHub('hotels')"] {
+    background: rgba(248, 200, 178, 0.94) !important;
+    color: #1F1E42 !important;
+}
+
+body.community-bg .photo-album-section {
+    background: linear-gradient(135deg, rgba(90, 142, 214, 0.56) 0%, rgba(240, 168, 138, 0.90) 48%, rgba(233, 232, 248, 0.94) 100%) !important;
+}
+body.community-bg .photo-moment-card {
+    background: linear-gradient(180deg, #F4BCA2 0%, #EEAC8E 66%, #E9E8F8 100%) !important;
+}
+body.community-bg .create-post {
+    background: linear-gradient(135deg, #E9E8F8 0%, #F0B498 55%, rgba(90, 142, 214, 0.54) 100%) !important;
+}
+
+body.buddies-bg .explore-hero-card {
+    background: linear-gradient(125deg, rgba(90, 142, 214, 0.64) 0%, #F0B498 48%, #E9E8F8 100%) !important;
+}
+body.buddies-bg .buddy-card {
+    background: linear-gradient(180deg, #F4F3FC 0%, #E9E8F8 36%, rgba(236, 144, 106, 0.86) 72%, rgba(90, 142, 214, 0.48) 100%) !important;
+}
+
+body.login-bg .auth-wrapper {
+    background: linear-gradient(160deg, rgba(90, 142, 214, 0.64) 0%, rgba(242, 174, 146, 0.92) 52%, rgba(233, 232, 248, 0.95) 100%) !important;
+}
+
+/* Home below-the-fold Bento swap */
+body.home-page .ed-bento-card:nth-child(1) {
+    background: linear-gradient(155deg, rgba(90, 142, 214, 0.56) 0%, #F0B498 60%, #E9E8F8 100%) !important;
+}
+body.home-page .ed-bento-card:nth-child(2) {
+    background: linear-gradient(155deg, #F2B498 0%, #ECAA8C 56%, #E9E8F8 100%) !important;
+}
+body.home-page .ed-bento-card:nth-child(3) {
+    background: linear-gradient(155deg, #E9E8F8 0%, #F2B498 58%, rgba(90, 142, 214, 0.52) 100%) !important;
+}
+
+/* Inputs & mobile nav -> soft warm peach cream for clean readability */
+#buddy-month-select,
+#buddy-search-input,
+#feedback-type,
+#feedback-input,
+.explore-sidebar-panel select,
+.explore-sidebar-panel input,
+.auth-wrapper .input-group,
+.mobile-bottom-nav {
+    background-color: rgba(252, 224, 210, 0.92) !important;
+    border-color: rgba(255, 246, 242, 0.88) !important;
+}
+body.buddies-bg .trip-meta {
+    background: rgba(255, 236, 228, 0.68) !important;
+}
+.tp-card-feature .tp-feat-metrics i {
+    color: #FFFFFF !important;
+}
+.ed-bento-num i {
+    background: rgba(255, 255, 255, 0.78) !important;
+    color: #1F1E42 !important;
+}
+
+/* Classic centered Home hero layout polish */
+body.home-page .hero-content {
+    max-width: 1040px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 1.15rem !important;
+}
+body.home-page .hero {
+    min-height: 92vh !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+body.home-page .hero h1 {
+    font-size: clamp(2.6rem, 5.4vw, 4.5rem) !important;
+    line-height: 1.04 !important;
+    max-width: 820px !important;
+    text-align: center !important;
+    margin: 0 auto !important;
+}
+body.home-page .hero p {
+    max-width: 560px !important;
+    text-align: center !important;
+    margin: 0 auto 0.25rem !important;
+}
+@media (max-width: 640px) {
+    body.home-page .hero {
+        min-height: auto !important;
+        padding: 5.5rem 1rem 2.5rem !important;
+    }
+    body.home-page .hero h1 {
+        font-size: 2.15rem !important;
+    }
+    body.home-page .hero-mode-dock {
+        max-width: 100% !important;
+        overflow-x: auto !important;
+    }
+}

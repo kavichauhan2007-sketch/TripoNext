@@ -30,8 +30,9 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <link rel="stylesheet" href="style.css?v=41">
-    <link rel="stylesheet" href="luxury-theme.css?v=60">
-    <link rel="stylesheet" href="luxury-redesign.css?v=8">
+    <link rel="stylesheet" href="luxury-theme.css?v=61">
+    <link rel="stylesheet" href="luxury-redesign.css?v=9">
+    <link rel="stylesheet" href="swap-preview.css?v=2">
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#8db9f0">
@@ -66,27 +67,37 @@
         </div>
     </nav>
 
-    <header class="hero"
-        style="background-image: url('assets/hero-twilight-pavilion.jpg')">
+    <header class="hero" style="background-image: url('assets/hero-twilight-pavilion.jpg')">
         <div class="hero-overlay"></div>
-        <!-- Floating Left Vertical Icon Rail (Desktop only, anchored cleanly inside hero) -->
-        <aside class="tp-side-rail" aria-label="Quick App Navigation">
-            <a href="index.html" class="tp-rail-btn active" title="Home"><i class="fa-solid fa-house"></i></a>
-            <a href="explore.html" class="tp-rail-btn" title="Explore Gems"><i class="fa-solid fa-magnifying-glass"></i></a>
-            <button type="button" class="tp-rail-btn" onclick="openBookingsHub('hotels')" title="Bookings Hub"><i class="fa-solid fa-ticket"></i></button>
-            <a href="buddies.html" class="tp-rail-btn" title="Travel Buddies"><i class="fa-solid fa-user-group"></i></a>
-            <a href="community.html" class="tp-rail-btn" title="Moments"><i class="fa-solid fa-heart"></i></a>
-            <a href="mytrips.html" class="tp-rail-btn" title="My Trips"><i class="fa-solid fa-bookmark"></i></a>
-            <div class="tp-rail-spacer"></div>
-            <button type="button" class="tp-rail-btn tp-rail-peach" onclick="openMagicPlanner()" title="AI Day-by-Day Atelier"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
-        </aside>
-        <div class="hero-content tp-hero-layout">
-            <!-- Top Floating Search Capsule -->
-            <div class="search-bar tp-top-search">
+        <div class="hero-content">
+            <div class="ed-hero-eyebrow">Curated AI Travel Concierge</div>
+            <h1 data-i18n="hero_title">Plan Your Dream Trip in Seconds</h1>
+            <p data-i18n="hero_subtitle">One smart platform for maps, weather, places, itineraries, and budget.</p>
+
+            <!-- Unified Travel Mode Tabs -->
+            <div class="hero-mode-dock" id="hero-mode-dock">
+                <button type="button" class="hero-mode-pill active" id="tab-mode-planner" onclick="setHeroMode('planner')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Smart Planner</span>
+                </button>
+                <button type="button" class="hero-mode-pill" id="tab-mode-hotels" onclick="openBookingsHub('hotels')">
+                    <i class="fa-solid fa-hotel"></i> <span>Stays</span>
+                </button>
+                <button type="button" class="hero-mode-pill" id="tab-mode-flights" onclick="openBookingsHub('flights')">
+                    <i class="fa-solid fa-plane-departure"></i> <span>Flights</span>
+                </button>
+                <button type="button" class="hero-mode-pill" id="tab-mode-cabs" onclick="openBookingsHub('cabs')">
+                    <i class="fa-solid fa-taxi"></i> <span>Cabs &amp; Buses</span>
+                </button>
+                <a href="buddies.html" class="hero-mode-pill" id="tab-mode-buddies">
+                    <i class="fa-solid fa-user-group"></i> <span>Travel Buddies</span>
+                </a>
+            </div>
+
+            <!-- Centered Main Search Bar -->
+            <div class="search-bar">
                 <div class="input-group search-group-dest">
                     <i class="fa-solid fa-location-dot"></i>
-                    <input type="text" placeholder="Where to go? (e.g. Kyoto, Goa)" id="destination-input"
-                        autocomplete="off">
+                    <input type="text" placeholder="Where to go? (e.g. Manali, Goa, Paris)" id="destination-input" autocomplete="off">
                     <button id="voice-search-btn" class="search-icon-btn" title="Voice / Prompt Assistant">
                         <i class="fa-solid fa-microphone"></i>
                     </button>
@@ -104,99 +115,21 @@
                         <option value="EUR">€ EUR</option>
                         <option value="GBP">£ GBP</option>
                     </select>
-                    <button type="button" class="budget-calc-btn" onclick="openBudgetCalculator()"
-                        title="Auto Calculate Budget">
+                    <button type="button" class="budget-calc-btn" onclick="openBudgetCalculator()" title="Auto Calculate Budget">
                         <i class="fa-solid fa-calculator"></i>
                     </button>
                 </div>
                 <div class="input-group search-group-travelers">
                     <i class="fa-solid fa-user-group"></i>
-                    <input type="number" placeholder="1" id="people-input" min="1" value="1">
+                    <input type="number" placeholder="Travelers" id="people-input" min="1" value="1">
                 </div>
                 <button class="search-btn" id="main-plan-btn" onclick="planTrip()">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_plan">Plan It</span>
                 </button>
             </div>
 
-            <!-- Asymmetric Left Hero Title sitting over clean Powder Blue sky -->
-            <div class="tp-hero-copy">
-                <div class="ed-hero-eyebrow">Curated AI Travel Concierge</div>
-                <h1 data-i18n="hero_title">Plan Your Dream Trip in Seconds</h1>
-                <p data-i18n="hero_subtitle">One smart platform for maps, weather, places, itineraries, and budget.</p>
-
-                <div class="hero-mode-dock" id="hero-mode-dock">
-                    <button type="button" class="hero-mode-pill active" id="tab-mode-planner"
-                        onclick="setHeroMode('planner')">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Smart Planner</span>
-                    </button>
-                    <button type="button" class="hero-mode-pill" id="tab-mode-hotels" onclick="openBookingsHub('hotels')">
-                        <i class="fa-solid fa-hotel"></i> <span>Stays</span>
-                    </button>
-                    <button type="button" class="hero-mode-pill" id="tab-mode-flights" onclick="openBookingsHub('flights')">
-                        <i class="fa-solid fa-plane-departure"></i> <span>Flights</span>
-                    </button>
-                    <button type="button" class="hero-mode-pill" id="tab-mode-cabs" onclick="openBookingsHub('cabs')">
-                        <i class="fa-solid fa-taxi"></i> <span>Cabs</span>
-                    </button>
-                    <a href="buddies.html" class="hero-mode-pill" id="tab-mode-buddies">
-                        <i class="fa-solid fa-user-group"></i> <span>Buddies</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Two Signature Floating Porcelain Glass Cards (Bottom Left & Bottom Right) -->
-            <div class="tp-hero-cards">
-                <div class="tp-card-prompt">
-                    <h3>Start Your<br>Dream Journey</h3>
-                    <form class="tp-quick-form" onsubmit="event.preventDefault(); var q=document.getElementById('tp-quick-input').value.trim(); if(q){ quickFillDest(q); planTrip(); }">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input id="tp-quick-input" type="text" placeholder="Search destination, vibe or city">
-                        <button type="submit" aria-label="Plan destination"><i class="fa-solid fa-arrow-right"></i></button>
-                    </form>
-                    <div class="tp-thumb-stat">
-                        <div class="tp-mini-thumbs">
-                            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=120&q=70" alt="Kyoto">
-                            <img src="https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=120&q=70" alt="Udaipur">
-                            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=120&q=70" alt="Bali">
-                        </div>
-                        <div>
-                            <strong>500+</strong>
-                            <span>Curated Hidden Gems</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="tp-card-feature">
-                    <div class="tp-feat-head">
-                        <div>
-                            <h4>Twilight Pavilion Escape</h4>
-                            <p><i class="fa-solid fa-location-dot"></i> Kyoto, Japan</p>
-                        </div>
-                        <button type="button" class="tp-feat-arrow" onclick="quickFillDest('Kyoto'); planTrip();" aria-label="Open Kyoto">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </button>
-                    </div>
-                    <div class="tp-feat-metrics">
-                        <div><i class="fa-regular fa-calendar"></i><span>4 Days</span></div>
-                        <div><i class="fa-solid fa-wallet"></i><span>₹35,000</span></div>
-                        <div><i class="fa-solid fa-star"></i><span>4.9 Rating</span></div>
-                    </div>
-                    <button type="button" class="tp-feat-btn" onclick="quickFillDest('Kyoto'); planTrip();">
-                        View Itinerary <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Quiet Popular & Utility Links -->
-            <div class="hero-actions-container tp-hero-utilities">
-                <div class="hero-trending-bar">
-                    <span class="trending-badge"><i class="fa-solid fa-fire"></i> Popular:</span>
-                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Manali')">Manali</button>
-                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Goa')">Goa</button>
-                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Jaipur')">Jaipur</button>
-                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Bali')">Bali</button>
-                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Paris')">Paris</button>
-                </div>
+            <!-- Quick Feature Actions & Popular Destinations -->
+            <div class="hero-actions-container">
                 <div class="hero-smart-chips">
                     <button type="button" onclick="openMagicPlanner()" class="hero-smart-pill magic-pill">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> Day-by-Day Plan
@@ -210,6 +143,14 @@
                     <button type="button" onclick="openOffersModal()" class="hero-smart-pill">
                         <i class="fa-solid fa-tag"></i> Curated Offers
                     </button>
+                </div>
+                <div class="hero-trending-bar">
+                    <span class="trending-badge"><i class="fa-solid fa-fire"></i> Popular:</span>
+                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Manali')">Manali</button>
+                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Goa')">Goa</button>
+                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Jaipur')">Jaipur</button>
+                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Bali')">Bali</button>
+                    <button type="button" class="trending-dest-chip" onclick="quickFillDest('Paris')">Paris</button>
                 </div>
             </div>
         </div>
