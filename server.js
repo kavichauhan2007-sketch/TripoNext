@@ -283,6 +283,276 @@ app.post('/api/login', authRateLimit, async (req, res) => {
 });
 
 // ========================================================
+// PASSWORDLESS EMAIL OTP LOGIN / SIGN-UP APIS
+// ========================================================
+async function sendLoginOtpEmail(toEmail, otp) {
+    const fromEmail = process.env.EMAIL_FROM || 'TripoNext <onboarding@resend.dev>';
+    const subject = `${otp} is your TripoNext login code`;
+    const html = `
+        <div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;padding:24px;border-radius:16px;background:#f4f7fc;color:#1c1b3a;">
+            <h2 style="margin:0 0 8px;">TripoNext Login Code</h2>
+            <p style="margin:0 0 18px;color:#4a4e69;">Use this 6-digit verification code to sign in to your private TripoNext account. It expires in <strong>5 minutes</strong>.</p>
+            <div style="font-size:32px;letter-spacing:8px;font-weight:800;text-align:center;padding:16px;background:#ffffff;border:1px solid #d7e0f0;border-radius:12px;color:#1c1b3a;">${otp}</div>
+            <p style="margin:18px 0 0;font-size:12px;color:#6c728a;">If you did not request this code, you can safely ignore this email.</p>
+        </div>
+    `;
+
+    // Option A: Resend HTTPS API (recommended on Render)
+    if (process.env.RESEND_API_KEY) {
+        const resp = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ from: fromEmail, to: [toEmail], subject, html })
+        });
+        if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => '');
+            throw new Error(`Resend API error (${resp.status}): ${errTxt.slice(0, 200)}`);
+        }
+        return { sent: true, provider: 'resend' };
+    }
+
+    // Option B: Brevo HTTPS API (free tier supports sending to any recipient)
+    if (process.env.BREVO_API_KEY) {
+        const match = fromEmail.match(/^(.*)<(.+)>$/);
+        const sender = match
+            ? { name: match[1].trim(), email: match[2].trim() }
+            : { name: 'TripoNext', email: fromEmail.trim() };
+        const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'api-key': process.env.BREVO_API_KEY,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ sender, to: [{ email: toEmail }], subject, htmlContent: html })
+        });
+        if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => '');
+            throw new Error(`Brevo API error (${resp.status}): ${errTxt.slice(0, 200)}`);
+        }
+        return { sent: true, provider: 'brevo' };
+    }
+
+    return { sent: false, provider: 'none' };
+}
+
+// POST /api/auth/otp/send - Request a 6-digit email login OTP
+app.post('/api/auth/otp/send', authRateLimit, async (req, res) => {
+    const emailRaw = (req.body && req.body.email) ? String(req.body.email).trim().toLowerCase() : '';
+    const nameRaw = (req.body && req.body.name) ? String(req.body.name).trim().slice(0, 80) : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
+        return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    try {
+        const now = Date.now();
+        const existingOtps = await db.find('login_otps', [{ field: 'email', op: '==', value: emailRaw }]);
+        const recent = existingOtps.find(o => o.consumed !== 1 && o.created_ms && (now - Number(o.created_ms) < 30000));
+        if (recent) {
+            const retryAfter = Math.ceil((30000 - (now - Number(recent.created_ms))) / 1000);
+            return res.status(429).json({
+                error: `Please wait ${retryAfter}s before requesting another OTP.`,
+                retry_after: retryAfter
+            });
+        }
+
+        // Invalidate previous unconsumed codes for this email
+        for (const old of existingOtps) {
+            if (old.consumed !== 1) {
+                await db.update('login_otps', old.id, { consumed: 1 });
+            }
+        }
+
+        const isDevOrDemoAllowed = process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEMO_OTP === 'true';
+        const hasEmailProvider = Boolean(process.env.RESEND_API_KEY || process.env.BREVO_API_KEY);
+        if (!hasEmailProvider && !isDevOrDemoAllowed) {
+            return res.status(503).json({
+                error: 'Email OTP delivery is not configured on the server yet. Add RESEND_API_KEY or BREVO_API_KEY on Render (or sign in with password).'
+            });
+        }
+
+        const otp = String(crypto.randomInt(100000, 999999));
+        const salt = crypto.randomBytes(16).toString('hex');
+        const otpHash = crypto.createHash('sha256').update(`${otp}:${salt}`).digest('hex');
+        const expiresAt = now + (5 * 60 * 1000);
+
+        const record = await db.insert('login_otps', {
+            email: emailRaw,
+            name: nameRaw,
+            otp_hash: otpHash,
+            salt,
+            attempts_left: 5,
+            expires_at: expiresAt,
+            created_ms: now,
+            consumed: 0
+        });
+
+        let delivery = { sent: false, provider: 'none' };
+        if (hasEmailProvider) {
+            try {
+                delivery = await sendLoginOtpEmail(emailRaw, otp);
+            } catch (mailErr) {
+                console.error('[OTP Email Error]:', mailErr.message);
+                await db.update('login_otps', record.id, { consumed: 1 });
+                return res.status(502).json({ error: 'Failed to send OTP email. Please try again in a moment.' });
+            }
+        } else {
+            console.log(`[Login OTP Dev Mode] OTP for ${emailRaw}: ${otp}`);
+        }
+
+        const existingUser = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
+        const payload = {
+            success: true,
+            email_masked: mfaService.maskEmail(emailRaw),
+            is_new_user: !existingUser,
+            expires_in: 300,
+            cooldown: 30,
+            email_sent: delivery.sent,
+            provider: delivery.provider,
+            message: delivery.sent
+                ? `6-digit OTP sent to ${mfaService.maskEmail(emailRaw)}. Check your inbox or spam folder.`
+                : `Demo OTP mode active (no email API key configured). Use the code below to test.`
+        };
+        if (!delivery.sent && isDevOrDemoAllowed) {
+            payload.demo_otp = otp;
+        }
+        res.json(payload);
+    } catch (e) {
+        console.error('OTP send error:', e);
+        res.status(500).json({ error: 'Server error generating OTP.' });
+    }
+});
+
+// POST /api/auth/otp/verify - Verify 6-digit email OTP & log in (or auto-create private account)
+app.post('/api/auth/otp/verify', authRateLimit, async (req, res) => {
+    const emailRaw = (req.body && req.body.email) ? String(req.body.email).trim().toLowerCase() : '';
+    const codeRaw = (req.body && req.body.code) ? String(req.body.code).replace(/\D/g, '').trim() : '';
+    const nameRaw = (req.body && req.body.name) ? String(req.body.name).trim().slice(0, 80) : '';
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw) || !/^\d{6}$/.test(codeRaw)) {
+        return res.status(400).json({ error: 'Enter a valid email and 6-digit OTP code.' });
+    }
+
+    try {
+        const list = await db.find('login_otps', [{ field: 'email', op: '==', value: emailRaw }]);
+        const activeList = list
+            .filter(o => o.consumed !== 1)
+            .sort((a, b) => Number(b.created_ms || 0) - Number(a.created_ms || 0));
+        const otpRecord = activeList[0];
+
+        if (!otpRecord) {
+            return res.status(400).json({ error: 'No active OTP found. Please request a new code.' });
+        }
+        if (Date.now() > Number(otpRecord.expires_at || 0)) {
+            await db.update('login_otps', otpRecord.id, { consumed: 1 });
+            return res.status(400).json({ error: 'OTP has expired. Please request a new code.' });
+        }
+        if (Number(otpRecord.attempts_left || 0) <= 0) {
+            await db.update('login_otps', otpRecord.id, { consumed: 1 });
+            return res.status(429).json({ error: 'Too many invalid attempts. Please request a new OTP.' });
+        }
+
+        const expected = Buffer.from(String(otpRecord.otp_hash), 'hex');
+        const actual = Buffer.from(crypto.createHash('sha256').update(`${codeRaw}:${otpRecord.salt}`).digest('hex'), 'hex');
+        const matches = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+
+        if (!matches) {
+            const left = Math.max(0, Number(otpRecord.attempts_left || 1) - 1);
+            await db.update('login_otps', otpRecord.id, {
+                attempts_left: left,
+                consumed: left <= 0 ? 1 : 0
+            });
+            return res.status(401).json({
+                error: left > 0 ? `Incorrect OTP code. ${left} attempt(s) left.` : 'Maximum attempts exceeded. Please request a new OTP.',
+                attempts_left: left
+            });
+        }
+
+        await db.update('login_otps', otpRecord.id, { consumed: 1 });
+
+        let user = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
+        let isNewAccount = false;
+        if (!user) {
+            const fallbackName = emailRaw.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 50) || 'Traveler';
+            const displayName = nameRaw || otpRecord.name || fallbackName;
+            const randomPw = crypto.randomBytes(32).toString('hex');
+            const hashedPassword = await bcrypt.hash(randomPw, 10);
+            user = await db.insert('users', {
+                name: displayName,
+                email: emailRaw,
+                password: hashedPassword,
+                phone: '',
+                bio: 'Living for spontaneous trips and secret viewpoints.',
+                avatar: 'avatar-1',
+                photo_url: '',
+                cover_image: 'assets/mountain.jpg',
+                home_city: '',
+                travel_style: 'Balanced',
+                referral_code: 'TRIP-' + Math.floor(1000 + Math.random() * 9000),
+                referral_credits: 500,
+                privacy_hide_phone: true,
+                privacy_hide_email: true,
+                privacy_private_trips: true,
+                auth_provider: 'otp',
+                created_at: new Date().toISOString()
+            });
+            isNewAccount = true;
+        }
+
+        // Preserve 2FA if user enabled authenticator MFA
+        if (user.mfa_enabled === 1 || user.mfa_enabled === true) {
+            const challengeId = crypto.randomUUID();
+            const mfaExpiresAt = Date.now() + (5 * 60 * 1000);
+            await db.insert('mfa_challenges', {
+                challenge_id: challengeId,
+                user_id: String(user.id),
+                expires_at: mfaExpiresAt,
+                attempts_left: 5,
+                consumed: 0
+            });
+            const mfaToken = jwt.sign(
+                { purpose: 'mfa_challenge', challengeId, userId: user.id },
+                SECRET_KEY,
+                { expiresIn: '5m' }
+            );
+            return res.json({
+                mfa_required: true,
+                mfa_token: mfaToken,
+                user_email_masked: mfaService.maskEmail(user.email),
+                expires_in: 300
+            });
+        }
+
+        const token = jwt.sign(
+            { id: user.id, email: user.email, name: user.name },
+            SECRET_KEY,
+            { expiresIn: '7d' }
+        );
+
+        res.json({
+            token,
+            is_new_account: isNewAccount,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone || '',
+                photo_url: user.photo_url || '',
+                avatar: user.avatar || 'avatar-1',
+                privacy_hide_phone: user.privacy_hide_phone !== false,
+                privacy_hide_email: user.privacy_hide_email !== false,
+                privacy_private_trips: user.privacy_private_trips !== false
+            }
+        });
+    } catch (e) {
+        console.error('OTP verify error:', e);
+        res.status(500).json({ error: 'Server error verifying OTP.' });
+    }
+});
+
+// ========================================================
 // MULTI-FACTOR AUTHENTICATION (MFA) APIS (FIRESTORE)
 // ========================================================
 

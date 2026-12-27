@@ -9,18 +9,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Login - TripoNext</title>
-    <script src="api-config.js?v=3"></script>
-    <script src="app-updater.js?v=260" defer></script>
+    <script src="api-config.js?v=4"></script>
+    <script src="app-updater.js?v=270" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=44">
+    <link rel="stylesheet" href="style.css?v=45">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=8">
-    <link rel="stylesheet" href="dark-mode.css?v=8">
+    <link rel="stylesheet" href="dark-mode.css?v=9">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -181,7 +181,18 @@
                         <span>TripoNext · Concierge</span>
                     </div>
                     <h2>Welcome Back</h2>
-                    <p class="subtitle">Enter your details to access your trips.</p>
+                    <p class="subtitle" style="margin-bottom: 1.15rem;">Sign in with your password or an instant 6-digit email OTP.</p>
+
+                    <!-- Auth Mode Tabs: Password | Email OTP -->
+                    <div class="auth-mode-tabs" role="tablist" aria-label="Sign in method">
+                        <button type="button" class="auth-mode-tab active" id="tab-pw-login" onclick="switchLoginMethod('password')" role="tab" aria-selected="true">
+                            <i class="fa-solid fa-lock"></i> Password
+                        </button>
+                        <button type="button" class="auth-mode-tab" id="tab-otp-login" onclick="switchLoginMethod('otp')" role="tab" aria-selected="false">
+                            <i class="fa-solid fa-envelope-open-text"></i> Email OTP
+                        </button>
+                    </div>
+
                     <form id="login-form">
                         <div class="input-group">
                             <i class="fa-solid fa-envelope"></i>
@@ -193,6 +204,45 @@
                         </div>
                         <button type="submit" class="auth-btn">Login to Dashboard</button>
                     </form>
+
+                    <!-- Passwordless Email OTP Form -->
+                    <div id="otp-login-panel" style="display: none;">
+                        <div id="otp-status-banner" class="otp-status-banner" style="display: none;"></div>
+
+                        <form id="otp-request-form">
+                            <div class="input-group">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="otp-email" placeholder="Enter your email address" required autocomplete="email">
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" id="otp-name" placeholder="Full Name (optional for new users)" autocomplete="name">
+                            </div>
+                            <button type="submit" id="otp-send-btn" class="auth-btn">
+                                <i class="fa-solid fa-paper-plane" style="margin-right: 6px;"></i> Send 6-Digit OTP
+                            </button>
+                        </form>
+
+                        <form id="otp-verify-form" style="display: none;">
+                            <div class="input-group otp-code-group">
+                                <i class="fa-solid fa-key"></i>
+                                <input type="text" id="otp-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                                    placeholder="• • • • • •" autocomplete="one-time-code" required>
+                            </div>
+                            <div class="otp-meta-row">
+                                <span><i class="fa-regular fa-clock"></i> Expires: <strong id="otp-expiry-timer">05:00</strong></span>
+                                <button type="button" id="otp-resend-btn" class="otp-link-btn" onclick="resendLoginOtp()" disabled>Resend in 30s</button>
+                            </div>
+                            <button type="submit" id="otp-verify-btn" class="auth-btn">
+                                <i class="fa-solid fa-shield-check" style="margin-right: 6px;"></i> Verify &amp; Login
+                            </button>
+                            <div style="text-align: center; margin-top: 0.65rem;">
+                                <button type="button" class="otp-link-btn" onclick="resetOtpLoginStep()">
+                                    <i class="fa-solid fa-arrow-left"></i> Change Email
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                     <button type="button" onclick="toggleAuth()" class="auth-btn auth-btn-secondary"
                         style="background: rgba(245, 182, 158, 0.25); border: 1px dashed rgba(226, 148, 116, 0.7); color: #1C1B3A; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fa-solid fa-user-shield" style="color: #C46F4E;"></i> Create Your Private Account
@@ -323,7 +373,7 @@
         </div>
     </div>
 
-    <script src="auth.js?v=40"></script>
+    <script src="auth.js?v=41"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

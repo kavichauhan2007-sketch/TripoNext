@@ -238,7 +238,262 @@ document.addEventListener('DOMContentLoaded', () => {
             e.target.value = val.slice(0, 9);
         });
     }
+
+    // 4. Passwordless Email OTP Login Handlers
+    const otpRequestForm = document.getElementById('otp-request-form');
+    const otpVerifyForm = document.getElementById('otp-verify-form');
+    const otpCodeInput = document.getElementById('otp-code-input');
+
+    if (otpRequestForm) {
+        otpRequestForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await requestLoginOtp(false);
+        });
+    }
+
+    if (otpVerifyForm) {
+        otpVerifyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await verifyLoginOtp();
+        });
+    }
+
+    if (otpCodeInput) {
+        otpCodeInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+            if (e.target.value.length === 6) {
+                verifyLoginOtp();
+            }
+        });
+    }
 });
+
+let _otpEmail = '';
+let _otpName = '';
+let _otpExpiryTimer = null;
+let _otpCooldownTimer = null;
+let _otpVerifying = false;
+
+window.switchLoginMethod = function (method) {
+    const pwForm = document.getElementById('login-form');
+    const otpPanel = document.getElementById('otp-login-panel');
+    const tabPw = document.getElementById('tab-pw-login');
+    const tabOtp = document.getElementById('tab-otp-login');
+
+    const isOtp = method === 'otp';
+    if (pwForm) pwForm.style.display = isOtp ? 'none' : 'block';
+    if (otpPanel) otpPanel.style.display = isOtp ? 'block' : 'none';
+    if (tabPw) {
+        tabPw.classList.toggle('active', !isOtp);
+        tabPw.setAttribute('aria-selected', String(!isOtp));
+    }
+    if (tabOtp) {
+        tabOtp.classList.toggle('active', isOtp);
+        tabOtp.setAttribute('aria-selected', String(isOtp));
+    }
+    if (isOtp) {
+        const otpEmailEl = document.getElementById('otp-email');
+        const pwEmailEl = document.getElementById('login-email');
+        if (otpEmailEl && !otpEmailEl.value && pwEmailEl && pwEmailEl.value) {
+            otpEmailEl.value = pwEmailEl.value;
+        }
+    }
+};
+
+function showOtpStatus(message, type = 'info', demoOtp = null) {
+    const banner = document.getElementById('otp-status-banner');
+    if (!banner) return;
+    banner.className = `otp-status-banner ${type}`;
+    banner.textContent = message;
+    if (demoOtp) {
+        const codeBadge = document.createElement('div');
+        codeBadge.className = 'otp-demo-pill';
+        codeBadge.textContent = `Demo OTP: ${demoOtp}`;
+        banner.appendChild(codeBadge);
+    }
+    banner.style.display = 'block';
+}
+
+function startOtpTimers(expirySeconds = 300, cooldownSeconds = 30) {
+    clearInterval(_otpExpiryTimer);
+    clearInterval(_otpCooldownTimer);
+
+    let expLeft = expirySeconds;
+    const expiryEl = document.getElementById('otp-expiry-timer');
+    const renderExp = () => {
+        if (!expiryEl) return;
+        const m = Math.floor(Math.max(0, expLeft) / 60);
+        const s = Math.max(0, expLeft) % 60;
+        expiryEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    };
+    renderExp();
+    _otpExpiryTimer = setInterval(() => {
+        expLeft -= 1;
+        renderExp();
+        if (expLeft <= 0) {
+            clearInterval(_otpExpiryTimer);
+            showOtpStatus('OTP expired. Tap Resend OTP to get a fresh code.', 'error');
+        }
+    }, 1000);
+
+    let cdLeft = cooldownSeconds;
+    const resendBtn = document.getElementById('otp-resend-btn');
+    if (resendBtn) {
+        resendBtn.disabled = true;
+        resendBtn.textContent = `Resend in ${cdLeft}s`;
+    }
+    _otpCooldownTimer = setInterval(() => {
+        cdLeft -= 1;
+        if (resendBtn) {
+            if (cdLeft <= 0) {
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Resend OTP';
+                clearInterval(_otpCooldownTimer);
+            } else {
+                resendBtn.textContent = `Resend in ${cdLeft}s`;
+            }
+        }
+    }, 1000);
+}
+
+async function requestLoginOtp(isResend) {
+    const emailInput = document.getElementById('otp-email');
+    const nameInput = document.getElementById('otp-name');
+    const sendBtn = document.getElementById('otp-send-btn');
+    const resendBtn = document.getElementById('otp-resend-btn');
+
+    const email = isResend ? _otpEmail : (emailInput ? emailInput.value.trim() : '');
+    const name = isResend ? _otpName : (nameInput ? nameInput.value.trim() : '');
+
+    if (!email) {
+        showOtpStatus('Please enter your email address first.', 'error');
+        return;
+    }
+
+    const activeBtn = isResend ? resendBtn : sendBtn;
+    const origHtml = activeBtn ? activeBtn.innerHTML : '';
+    if (activeBtn) {
+        activeBtn.disabled = true;
+        activeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+    }
+
+    try {
+        const res = await fetch('/api/auth/otp/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, name })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (activeBtn) {
+            activeBtn.disabled = false;
+            activeBtn.innerHTML = origHtml;
+        }
+
+        if (res.ok) {
+            _otpEmail = email;
+            _otpName = name;
+            const reqForm = document.getElementById('otp-request-form');
+            const verForm = document.getElementById('otp-verify-form');
+            if (reqForm) reqForm.style.display = 'none';
+            if (verForm) verForm.style.display = 'block';
+            const codeEl = document.getElementById('otp-code-input');
+            if (codeEl) {
+                codeEl.value = '';
+                setTimeout(() => codeEl.focus(), 100);
+            }
+            showOtpStatus(data.message || `6-digit OTP sent to ${data.email_masked || email}`, 'success', data.demo_otp || null);
+            startOtpTimers(data.expires_in || 300, data.cooldown || 30);
+        } else {
+            showOtpStatus(data.error || 'Could not send OTP. Please try again.', 'error');
+            if (data.retry_after && resendBtn) {
+                startOtpTimers(300, Number(data.retry_after));
+            }
+        }
+    } catch (err) {
+        if (activeBtn) {
+            activeBtn.disabled = false;
+            activeBtn.innerHTML = origHtml;
+        }
+        showOtpStatus('Unable to reach server. Check your internet connection and try again.', 'error');
+    }
+}
+
+window.resendLoginOtp = function () {
+    requestLoginOtp(true);
+};
+
+window.resetOtpLoginStep = function () {
+    clearInterval(_otpExpiryTimer);
+    clearInterval(_otpCooldownTimer);
+    const reqForm = document.getElementById('otp-request-form');
+    const verForm = document.getElementById('otp-verify-form');
+    const banner = document.getElementById('otp-status-banner');
+    if (reqForm) reqForm.style.display = 'block';
+    if (verForm) verForm.style.display = 'none';
+    if (banner) banner.style.display = 'none';
+};
+
+async function verifyLoginOtp() {
+    if (_otpVerifying) return;
+    const codeEl = document.getElementById('otp-code-input');
+    const verifyBtn = document.getElementById('otp-verify-btn');
+    const code = codeEl ? codeEl.value.replace(/\D/g, '').trim() : '';
+
+    if (!_otpEmail || code.length !== 6) {
+        showOtpStatus('Please enter the 6-digit OTP code.', 'error');
+        return;
+    }
+
+    _otpVerifying = true;
+    const origHtml = verifyBtn ? verifyBtn.innerHTML : '';
+    if (verifyBtn) {
+        verifyBtn.disabled = true;
+        verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+    }
+
+    try {
+        const res = await fetch('/api/auth/otp/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: _otpEmail, code, name: _otpName })
+        });
+        const data = await res.json().catch(() => ({}));
+        _otpVerifying = false;
+        if (verifyBtn) {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = origHtml;
+        }
+
+        if (res.ok) {
+            clearInterval(_otpExpiryTimer);
+            clearInterval(_otpCooldownTimer);
+            if (data.mfa_required) {
+                startMfaVerification(data);
+                return;
+            }
+            if (typeof window.tnClearUserSession === 'function') {
+                window.tnClearUserSession(false);
+            }
+            sessionStorage.removeItem('triponext_explicit_logout');
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            if (typeof window.resetTripoNextProfileCache === 'function') {
+                window.resetTripoNextProfileCache();
+            }
+            showOtpStatus('Verified! Opening your TripoNext account...', 'success');
+            setTimeout(() => window.location.replace('index.html'), 250);
+        } else {
+            showOtpStatus(data.error || 'Incorrect OTP code. Please try again.', 'error');
+        }
+    } catch (err) {
+        _otpVerifying = false;
+        if (verifyBtn) {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = origHtml;
+        }
+        showOtpStatus('Network error while verifying OTP.', 'error');
+    }
+}
 
 /**
  * Initiates the MFA verification screen when backend responds with mfa_required = true

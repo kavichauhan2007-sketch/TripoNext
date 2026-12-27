@@ -1515,3 +1515,92 @@ html.dark-mode .tn-update-later-btn {
     border-color: rgba(138, 141, 147, 0.3) !important;
     color: #D4D7DD !important;
 }
+
+/* ========================================================
+   EMAIL OTP LOGIN TABS & DESTINATION AUTOCOMPLETE (DARK)
+   ======================================================== */
+html.dark-mode .auth-mode-tabs {
+    background: #17181F !important;
+    border-color: rgba(138, 141, 147, 0.24) !important;
+}
+
+html.dark-mode .auth-mode-tab {
+    color: #9FA3AC !important;
+}
+
+html.dark-mode .auth-mode-tab.active {
+    background: linear-gradient(135deg, #C8102E 0%, #8F0A20 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px rgba(200, 16, 46, 0.34) !important;
+}
+
+html.dark-mode .otp-meta-row {
+    color: #A0A4AD !important;
+}
+
+html.dark-mode .otp-link-btn {
+    color: #FF6B83 !important;
+}
+
+html.dark-mode .otp-status-banner.success {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border-color: rgba(255, 92, 117, 0.42) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .otp-status-banner.error {
+    background: rgba(200, 16, 46, 0.22) !important;
+    border-color: rgba(255, 77, 106, 0.55) !important;
+    color: #FFB3BE !important;
+}
+
+html.dark-mode .otp-demo-pill {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-ac-dropdown {
+    background: rgba(18, 19, 25, 0.98) !important;
+    border-color: rgba(200, 16, 46, 0.42) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72) !important;
+}
+
+html.dark-mode .tn-ac-header {
+    color: #FF5C75 !important;
+}
+
+html.dark-mode .tn-ac-live {
+    color: #A0A4AD !important;
+}
+
+html.dark-mode .tn-ac-item {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-ac-item:hover,
+html.dark-mode .tn-ac-item.active {
+    background: rgba(200, 16, 46, 0.22) !important;
+}
+
+html.dark-mode .tn-ac-icon {
+    background: rgba(200, 16, 46, 0.18) !important;
+}
+
+html.dark-mode .tn-ac-name {
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-ac-sub,
+html.dark-mode .tn-ac-empty {
+    color: #A0A4AD !important;
+}
+
+html.dark-mode .tn-ac-tag {
+    background: rgba(138, 141, 147, 0.2) !important;
+    color: #E2E4EA !important;
+}
+
+html.dark-mode .tn-ac-mark {
+    background: rgba(200, 16, 46, 0.45) !important;
+    color: #FFFFFF !important;
+}

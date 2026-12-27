@@ -1,8 +1,8 @@
 // TripoNext Hybrid In-App Update Checker (Offline-safe + One-Tap APK Update)
 // Compares the version bundled inside the installed APK against live /api/app/version.
 (function () {
-    const INSTALLED_VERSION = '2.6.0';
-    const INSTALLED_BUILD = 260;
+    const INSTALLED_VERSION = '2.7.0';
+    const INSTALLED_BUILD = 270;
     const SNOOZE_KEY = 'triponext_update_snooze_v1';
     const SNOOZE_MS = 24 * 60 * 60 * 1000; // 24 hours
     const DEFAULT_APK_URL = 'https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk';
