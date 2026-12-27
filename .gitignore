@@ -10,5 +10,10 @@ firebase-key.json
 android/app/build/
 android/.gradle/
 android/build/
+.secrets/
+*.jks
+*.keystore
+*.p12
+GITHUB_SECRETS_SETUP.txt
 
 
