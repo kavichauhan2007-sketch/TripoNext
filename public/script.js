@@ -2105,8 +2105,8 @@ window.openGlobalSettings = async function () {
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
                 <span style="font-size:0.85rem; color:#56557b;">Theme Color Scheme</span>
                 <select id="settings-theme" onchange="toggleAppTheme(this.value)" style="background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
-                    <option value="dark" ${localStorage.getItem('theme') !== 'light' ? 'selected' : ''}>🌙 Dark Mode</option>
-                    <option value="light" ${localStorage.getItem('theme') === 'light' ? 'selected' : ''}>☀️ Light Mode</option>
+                    <option value="light" ${localStorage.getItem('theme') !== 'dark' ? 'selected' : ''}>☀️ Light Mode</option>
+                    <option value="dark" ${localStorage.getItem('theme') === 'dark' ? 'selected' : ''}>🌙 Dark Mode</option>
                 </select>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -2871,13 +2871,15 @@ ${(codes || []).map((c, i) => `[${i + 1}] ${c}`).join('\n')}
 };
 
 window.toggleAppTheme = function (theme) {
-    localStorage.setItem('theme', theme);
-    if (theme === 'light') {
-        document.body.classList.add('light-theme');
+    if (typeof window.setTripoNextTheme === 'function') {
+        window.setTripoNextTheme(theme);
     } else {
-        document.body.classList.remove('light-theme');
+        localStorage.setItem('theme', theme);
+        document.documentElement.classList.toggle('dark-mode', theme === 'dark');
+        document.body.classList.toggle('dark-mode', theme === 'dark');
+        document.body.classList.toggle('light-theme', theme !== 'dark');
     }
-    showAppToast(`Switched to ${theme === 'light' ? 'Light' : 'Dark'} theme!`, 'info');
+    showAppToast(`Switched to ${theme === 'dark' ? 'Dark' : 'Light'} theme!`, 'info');
 };
 
 // ========================================================

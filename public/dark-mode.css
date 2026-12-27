@@ -1,0 +1,1020 @@
+/* ============================================================================
+   TRIPONEXT — STEALTH OBSIDIAN DARK MODE (Desktop + Mobile)
+   Active ONLY when html.dark-mode / body.dark-mode is toggled on.
+   Light mode (default v67) remains 100.0% UNTOUCHED.
+   Palette:
+     - Jet Black   #0B0B0C (obsidian canvas, atmospheric surfaces)
+     - Smoke Grey  #8A8D93 (muted ink, slate fog glow, hairline borders)
+     - Cherry Red  #C8102E (razor-sharp architectural edge glow & CTAs)
+     - Ice White   #F4F4F6 (crisp high-contrast display headlines & text)
+   ============================================================================ */
+
+/* Theme Toggle Pill Button (visible in BOTH Light & Dark modes) */
+.tn-theme-toggle-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 27, 58, 0.14);
+    background: rgba(255, 255, 255, 0.85);
+    color: #1C1B3A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.84rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(28, 27, 58, 0.1);
+}
+
+.tn-theme-toggle-btn:hover {
+    transform: translateY(-1px);
+}
+
+.tn-login-theme-btn {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: 14px;
+    z-index: 9999;
+}
+
+/* ============================================================================
+   DARK MODE DESIGN TOKENS
+   ============================================================================ */
+html.dark-mode {
+    --primary: #C8102E !important;
+    --primary-hover: #E01A3B !important;
+    --accent: #C8102E !important;
+    --bg-dark: #0B0B0C !important;
+    --bg-card: #141417 !important;
+    --text-main: #F4F4F6 !important;
+    --text-muted: #8A8D93 !important;
+    color-scheme: dark;
+}
+
+html.dark-mode body,
+html.dark-mode body.home-page,
+html.dark-mode body.explore-bg,
+html.dark-mode body.mytrips-bg,
+html.dark-mode body.buddies-bg,
+html.dark-mode body.community-bg,
+html.dark-mode body.page-other {
+    background:
+        radial-gradient(ellipse 90% 52% at 78% 12%, rgba(138, 141, 147, 0.16) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 38% at 15% 6%, rgba(200, 16, 46, 0.14) 0%, transparent 65%),
+        #0B0B0C !important;
+    background-image:
+        radial-gradient(ellipse 90% 52% at 78% 12%, rgba(138, 141, 147, 0.16) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 38% at 15% 6%, rgba(200, 16, 46, 0.14) 0%, transparent 65%) !important;
+    background-color: #0B0B0C !important;
+    color: #F4F4F6 !important;
+}
+
+/* Toggle button inside dark mode */
+html.dark-mode .tn-theme-toggle-btn {
+    background: #17171B !important;
+    border: 1px solid rgba(200, 16, 46, 0.45) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 0 14px rgba(200, 16, 46, 0.22) !important;
+}
+
+/* ============================================================================
+   NAVBAR & TOP CAPSULE DOCK (Desktop + Mobile)
+   ============================================================================ */
+html.dark-mode .navbar,
+html.dark-mode .explore-modern-navbar,
+html.dark-mode body.home-page .navbar {
+    background: rgba(11, 11, 12, 0.88) !important;
+    border-bottom: 1px solid rgba(138, 141, 147, 0.2) !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55) !important;
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+}
+
+html.dark-mode .logo,
+html.dark-mode body.home-page .navbar .logo {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode .logo i,
+html.dark-mode body.home-page .navbar .logo i {
+    color: #C8102E !important;
+    -webkit-text-fill-color: #C8102E !important;
+    filter: drop-shadow(0 0 8px rgba(200, 16, 46, 0.6));
+}
+
+html.dark-mode .ed-top-links,
+html.dark-mode .nav-capsule-dock,
+html.dark-mode .hero-mode-dock {
+    background: rgba(20, 20, 23, 0.9) !important;
+    border: 1px solid rgba(138, 141, 147, 0.24) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark-mode .ed-top-link,
+html.dark-mode .nav-dock-pill,
+html.dark-mode body.home-page .hero-mode-pill:not(.active) {
+    color: #B4B7BD !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .ed-top-link:hover,
+html.dark-mode .nav-dock-pill:hover {
+    color: #F4F4F6 !important;
+    background: rgba(138, 141, 147, 0.14) !important;
+}
+
+html.dark-mode .ed-top-link.active,
+html.dark-mode .nav-dock-pill.active,
+html.dark-mode body.home-page .hero-mode-pill.active {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    border: 1px solid #E0203E !important;
+    box-shadow: 0 0 18px rgba(200, 16, 46, 0.45) !important;
+}
+
+html.dark-mode .notif-bell-btn,
+html.dark-mode .top-profile-btn,
+html.dark-mode .nav-back-home-pill,
+html.dark-mode .nav-lang-pill,
+html.dark-mode #lang-selector {
+    background: #17171B !important;
+    border: 1px solid rgba(138, 141, 147, 0.26) !important;
+    color: #F4F4F6 !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .notif-badge {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    border: 1px solid #0B0B0C !important;
+    box-shadow: 0 0 10px rgba(200, 16, 46, 0.65) !important;
+}
+
+/* ============================================================================
+   HOME HERO (Stealth Obsidian "Blackridge" Look!)
+   ============================================================================ */
+html.dark-mode body.home-page .hero {
+    background-color: #0B0B0C !important;
+}
+
+html.dark-mode body.home-page .hero-overlay {
+    background:
+        linear-gradient(90deg, rgba(11, 11, 12, 0.88) 0%, rgba(11, 11, 12, 0.45) 52%, rgba(11, 11, 12, 0.35) 100%),
+        linear-gradient(180deg, rgba(11, 11, 12, 0.35) 0%, transparent 45%, #0B0B0C 100%) !important;
+}
+
+html.dark-mode body.home-page .ed-hero-eyebrow {
+    background: rgba(11, 11, 12, 0.65) !important;
+    border: 1px solid rgba(138, 141, 147, 0.42) !important;
+    color: #8A8D93 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.home-page .hero h1 {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+    text-shadow: 0 6px 32px rgba(0, 0, 0, 0.72) !important;
+}
+
+html.dark-mode body.home-page .hero p,
+html.dark-mode .hero p {
+    color: #8A8D93 !important;
+    -webkit-text-fill-color: #8A8D93 !important;
+    text-shadow: none !important;
+}
+
+/* Glass Search Bar with Razor-Thin Cherry Red Edge Accent */
+html.dark-mode body.home-page .search-bar {
+    background: rgba(16, 16, 19, 0.92) !important;
+    border: 1px solid rgba(138, 141, 147, 0.25) !important;
+    border-bottom: 2px solid #C8102E !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 4px 26px rgba(200, 16, 46, 0.22) !important;
+}
+
+html.dark-mode body.home-page .search-bar .input-group {
+    background: transparent !important;
+    border-color: rgba(138, 141, 147, 0.16) !important;
+}
+
+html.dark-mode body.home-page .search-bar input,
+html.dark-mode body.home-page #budget-currency {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.home-page #budget-currency {
+    background: #1C1D22 !important;
+    border: 1px solid rgba(138, 141, 147, 0.25) !important;
+}
+
+html.dark-mode body.home-page .search-bar input::placeholder {
+    color: #8A8D93 !important;
+}
+
+html.dark-mode body.home-page .search-bar .input-group i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.home-page .search-icon-btn,
+html.dark-mode body.home-page .budget-calc-btn {
+    background: #1E1F24 !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.home-page .budget-calc-btn i,
+html.dark-mode body.home-page .search-icon-btn i {
+    color: #F4F4F6 !important;
+}
+
+/* Primary Cherry Red CTAs */
+html.dark-mode .search-btn,
+html.dark-mode .sidebar-plan-btn,
+html.dark-mode .create-trip-btn,
+html.dark-mode .btn-primary,
+html.dark-mode button[onclick="openSharePhotoModal()"] {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 80, 106, 0.35) !important;
+    box-shadow: 0 8px 24px rgba(200, 16, 46, 0.4) !important;
+}
+
+html.dark-mode .search-btn i,
+html.dark-mode .sidebar-plan-btn i,
+html.dark-mode .create-trip-btn i {
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .search-btn:hover,
+html.dark-mode .sidebar-plan-btn:hover,
+html.dark-mode .create-trip-btn:hover {
+    background: linear-gradient(135deg, #DC1737 0%, #B20E28 100%) !important;
+}
+
+/* Hero Action Pills & Trending Chips */
+html.dark-mode body.home-page .hero-smart-pill,
+html.dark-mode body.home-page .hero-smart-pill.magic-pill {
+    background: rgba(20, 20, 24, 0.88) !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark-mode body.home-page .hero-smart-pill i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.home-page .hero-smart-pill:hover {
+    border-color: #C8102E !important;
+}
+
+html.dark-mode body.home-page .trending-badge {
+    color: #8A8D93 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.home-page .trending-badge i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.home-page .trending-dest-chip {
+    background: rgba(20, 20, 24, 0.72) !important;
+    border: 1px solid rgba(138, 141, 147, 0.32) !important;
+    color: #D2D4D8 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.home-page .trending-dest-chip:hover {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+/* Uncropped Hero Frame in Dark Mode */
+html.dark-mode .tn-hero-showcase-frame,
+html.dark-mode .tn-login-scenic-frame {
+    background: #0B0B0C !important;
+    border: 1px solid rgba(200, 16, 46, 0.42) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7), 0 0 24px rgba(200, 16, 46, 0.18) !important;
+}
+
+/* ============================================================================
+   HOME SHOWCASE & BENTO CARDS
+   ============================================================================ */
+html.dark-mode .ed-eyebrow {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border: 1px solid rgba(200, 16, 46, 0.42) !important;
+    color: #F4F4F6 !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .ed-section-title,
+html.dark-mode .ed-bento-title,
+html.dark-mode .ed-dest-title {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .ed-section-link {
+    background: #17171B !important;
+    border: 1px solid rgba(138, 141, 147, 0.3) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .ed-section-link i {
+    color: #C8102E !important;
+}
+
+html.dark-mode .ed-dest-card {
+    background: #141417 !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6) !important;
+}
+
+html.dark-mode .ed-dest-meta {
+    color: #C8102E !important;
+}
+
+html.dark-mode .ed-dest-sub {
+    color: #8A8D93 !important;
+}
+
+html.dark-mode .ed-bento-card,
+html.dark-mode body.home-page .ed-bento-card:nth-child(1),
+html.dark-mode body.home-page .ed-bento-card:nth-child(2),
+html.dark-mode body.home-page .ed-bento-card:nth-child(3) {
+    background: linear-gradient(155deg, #17171B 0%, #111114 100%) !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+    border-bottom: 2px solid rgba(200, 16, 46, 0.55) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark-mode .ed-bento-num,
+html.dark-mode .ed-bento-cta {
+    color: #C8102E !important;
+}
+
+html.dark-mode .ed-bento-num i {
+    background: rgba(200, 16, 46, 0.16) !important;
+    color: #C8102E !important;
+    border: 1px solid rgba(200, 16, 46, 0.32) !important;
+}
+
+html.dark-mode .ed-bento-desc {
+    color: #8A8D93 !important;
+}
+
+/* ============================================================================
+   EXPLORE, MY TRIPS, BUDDIES, MOMENTS, LOGIN (Desktop + Mobile)
+   ============================================================================ */
+html.dark-mode body.explore-bg .explore-sidebar-panel,
+html.dark-mode body.explore-bg .modern-card,
+html.dark-mode body.explore-bg .dest-card,
+html.dark-mode body.mytrips-bg .trip-card,
+html.dark-mode body.mytrips-bg .booking-card,
+html.dark-mode body.buddies-bg .explore-hero-card,
+html.dark-mode body.buddies-bg .buddy-card,
+html.dark-mode body.community-bg .photo-album-section,
+html.dark-mode body.community-bg .photo-moment-card,
+html.dark-mode body.community-bg .create-post,
+html.dark-mode body.login-bg .auth-wrapper,
+html.dark-mode .card,
+html.dark-mode .glassmorphism,
+html.dark-mode .settings-hub-dialog,
+html.dark-mode .modal-card {
+    background: #141417 !important;
+    background-image: none !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58) !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card,
+html.dark-mode body.mytrips-bg .booking-card {
+    border-left: 4px solid #C8102E !important;
+}
+
+html.dark-mode body.explore-bg .explore-sidebar-panel,
+html.dark-mode body.login-bg .auth-wrapper {
+    border-bottom: 2px solid #C8102E !important;
+}
+
+html.dark-mode body.explore-bg .card-thumb-wrap,
+html.dark-mode body.community-bg .photo-moment-img-wrap,
+html.dark-mode body.community-bg .photo-moment-body,
+html.dark-mode .ed-dest-info {
+    background: #141417 !important;
+}
+
+/* Text colors inside dark cards */
+html.dark-mode .sidebar-title,
+html.dark-mode .card-title,
+html.dark-mode .mytrips-title-area h1,
+html.dark-mode .trip-destination,
+html.dark-mode body.mytrips-bg .trip-card h3,
+html.dark-mode body.buddies-bg .explore-hero-card h1,
+html.dark-mode body.buddies-bg .buddy-card h3,
+html.dark-mode body.community-bg .photo-album-header h2,
+html.dark-mode body.community-bg .photo-moment-caption,
+html.dark-mode body.login-bg .auth-card h2 {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode .sidebar-subtitle,
+html.dark-mode .card-desc,
+html.dark-mode .mytrips-title-area p,
+html.dark-mode body.buddies-bg .explore-hero-card p,
+html.dark-mode body.buddies-bg .buddy-card p,
+html.dark-mode body.community-bg .photo-album-header p,
+html.dark-mode body.login-bg .auth-card p.subtitle,
+html.dark-mode body.login-bg .toggle-auth {
+    color: #8A8D93 !important;
+    -webkit-text-fill-color: #8A8D93 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.mytrips-bg .mytrips-title-area h1 i,
+html.dark-mode .card-category-label {
+    color: #C8102E !important;
+    -webkit-text-fill-color: #C8102E !important;
+}
+
+/* Inputs, Dropdowns & Nested Meta Wells */
+html.dark-mode .sidebar-input-pill,
+html.dark-mode #buddy-search-input,
+html.dark-mode #buddy-month-select,
+html.dark-mode body.buddies-bg .trip-meta,
+html.dark-mode body.login-bg .input-group,
+html.dark-mode .mytrips-tabs,
+html.dark-mode .explore-sidebar-panel select,
+html.dark-mode .explore-sidebar-panel input,
+html.dark-mode #feedback-type,
+html.dark-mode #feedback-input {
+    background: #1D1E23 !important;
+    border: 1px solid rgba(138, 141, 147, 0.24) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+    color: #8A8D93 !important;
+}
+
+html.dark-mode option {
+    background: #141417 !important;
+    color: #F4F4F6 !important;
+}
+
+/* Chips, Badges & Secondary Buttons */
+html.dark-mode .category-chip,
+html.dark-mode .trip-filter-pill,
+html.dark-mode .s-mode-btn,
+html.dark-mode button[onclick="clearBuddyFilters()"],
+html.dark-mode body.mytrips-bg button[onclick="openBookingsHub('hotels')"],
+html.dark-mode .photo-like-btn,
+html.dark-mode .seats-badge,
+html.dark-mode .card-rating-badge,
+html.dark-mode .card-location-tag,
+html.dark-mode .wishlist-btn,
+html.dark-mode .photo-dest-badge,
+html.dark-mode .explore-top-status,
+html.dark-mode .tn-login-scenic-caption {
+    background: #1E1F24 !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    color: #F4F4F6 !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .category-chip.active,
+html.dark-mode .trip-filter-pill.active,
+html.dark-mode .s-mode-btn.active,
+html.dark-mode .mytrips-tab-btn.active,
+html.dark-mode .card-btn-plan {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    border-color: #C8102E !important;
+    box-shadow: 0 0 14px rgba(200, 16, 46, 0.35) !important;
+}
+
+html.dark-mode .mytrips-tab-btn {
+    color: #8A8D93 !important;
+}
+
+html.dark-mode .sidebar-add-gem-btn {
+    background: rgba(200, 16, 46, 0.12) !important;
+    border: 1px dashed rgba(200, 16, 46, 0.6) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .photo-like-btn i,
+html.dark-mode .card-rating-badge i,
+html.dark-mode .card-location-tag i,
+html.dark-mode .wishlist-btn.saved i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.login-bg .auth-container {
+    background:
+        radial-gradient(ellipse 80% 55% at 75% 15%, rgba(138, 141, 147, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 40% at 20% 80%, rgba(200, 16, 46, 0.16) 0%, transparent 65%),
+        #0B0B0C !important;
+    background-image:
+        radial-gradient(ellipse 80% 55% at 75% 15%, rgba(138, 141, 147, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 40% at 20% 80%, rgba(200, 16, 46, 0.16) 0%, transparent 65%) !important;
+}
+
+html.dark-mode body.login-bg .auth-overlay {
+    background: rgba(11, 11, 12, 0.72) !important;
+}
+
+html.dark-mode body.login-bg button[onclick="loginAsGuest()"] {
+    background: rgba(200, 16, 46, 0.12) !important;
+    border: 1px dashed rgba(200, 16, 46, 0.6) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.login-bg .toggle-auth a {
+    color: #C8102E !important;
+}
+
+/* Floating Toolbox Button */
+html.dark-mode .floating-toolbox-btn {
+    background: #17171B !important;
+    color: #C8102E !important;
+    border: 1.5px solid #C8102E !important;
+    box-shadow: 0 0 22px rgba(200, 16, 46, 0.35), 0 10px 26px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Footer */
+html.dark-mode footer {
+    border-top-color: rgba(138, 141, 147, 0.2) !important;
+    color: #8A8D93 !important;
+}
+
+/* ============================================================================
+   MOBILE-SPECIFIC DARK MODE OVERRIDES (<= 868px)
+   ============================================================================ */
+@media (max-width: 868px) {
+    html.dark-mode .mobile-bottom-nav,
+    html.dark-mode #mobile-bottom-nav,
+    html.dark-mode body.explore-bg .mobile-bottom-nav,
+    html.dark-mode body.explore-bg #mobile-bottom-nav {
+        background: rgba(16, 16, 19, 0.94) !important;
+        border: 1px solid rgba(138, 141, 147, 0.26) !important;
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.8), 0 0 20px rgba(200, 16, 46, 0.18) !important;
+    }
+
+    html.dark-mode .mobile-bottom-nav .mobile-nav-item,
+    html.dark-mode #mobile-bottom-nav .mobile-nav-item {
+        color: #8A8D93 !important;
+    }
+
+    html.dark-mode .mobile-bottom-nav .mobile-nav-item i,
+    html.dark-mode .mobile-bottom-nav .mobile-nav-item span {
+        color: #8A8D93 !important;
+    }
+
+    html.dark-mode .mobile-bottom-nav .mobile-nav-item.active .nav-item-icon-box {
+        background: #C8102E !important;
+        box-shadow: 0 0 14px rgba(200, 16, 46, 0.55) !important;
+    }
+
+    html.dark-mode .mobile-bottom-nav .mobile-nav-item.active i {
+        color: #FFFFFF !important;
+    }
+
+    html.dark-mode .mobile-bottom-nav .mobile-nav-item.active span {
+        color: #F4F4F6 !important;
+    }
+
+    html.dark-mode body.home-page .hero-mode-pill:not(.active),
+    html.dark-mode body.home-page .hero-smart-pill,
+    html.dark-mode body.home-page .hero-smart-pill.magic-pill {
+        background: #141417 !important;
+        border: 1px solid rgba(138, 141, 147, 0.26) !important;
+        color: #F4F4F6 !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    html.dark-mode body.home-page .hero-smart-pill i {
+        background: rgba(200, 16, 46, 0.16) !important;
+        color: #C8102E !important;
+    }
+
+    html.dark-mode body.home-page .hero-mode-pill.active {
+        background: #C8102E !important;
+        color: #FFFFFF !important;
+        border: 1px solid #E0203E !important;
+    }
+
+    html.dark-mode body.home-page .search-bar {
+        background: #141417 !important;
+        border: 1px solid rgba(138, 141, 147, 0.26) !important;
+        border-bottom: 2px solid #C8102E !important;
+    }
+
+    html.dark-mode body.home-page .search-bar .input-group {
+        background: #1D1E23 !important;
+        border: 1px solid rgba(138, 141, 147, 0.2) !important;
+    }
+
+    html.dark-mode body.community-bg .photo-album-header {
+        background: #141417 !important;
+        border: 1px solid rgba(138, 141, 147, 0.24) !important;
+    }
+
+    html.dark-mode body.community-bg .photo-album-section {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    html.dark-mode body.community-bg .photo-album-header button {
+        background: #C8102E !important;
+        color: #FFFFFF !important;
+    }
+
+    html.dark-mode .ed-dest-info {
+        background: #141417 !important;
+    }
+}
+
+/* ============================================================================
+   CONTRAST POLISH PASS (v2) — Every text, icon & button crisp on Jet Black
+   ============================================================================ */
+html.dark-mode body.mytrips-bg .mytrips-tab-btn:not(.active) {
+    background: transparent !important;
+    color: #C5C8CE !important;
+}
+
+html.dark-mode body.mytrips-bg .mytrips-tabs {
+    background: #141417 !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card *,
+html.dark-mode body.mytrips-bg .booking-card * {
+    text-shadow: none !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card .trip-budget,
+html.dark-mode body.mytrips-bg .trip-card .trip-price,
+html.dark-mode body.mytrips-bg .trip-card [style*="color:#"],
+html.dark-mode body.mytrips-bg .trip-card [style*="color: #"],
+html.dark-mode body.mytrips-bg .trip-card div,
+html.dark-mode body.mytrips-bg .trip-card span,
+html.dark-mode body.mytrips-bg .trip-card p {
+    color: #D2D4D8 !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card h3,
+html.dark-mode body.mytrips-bg .trip-card strong {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card button {
+    background: #1E1F24 !important;
+    border: 1px solid rgba(138, 141, 147, 0.3) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card button[onclick*="editTrip"],
+html.dark-mode body.mytrips-bg .trip-card button.btn-primary {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card button i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.mytrips-bg .trip-card button[onclick*="editTrip"] i,
+html.dark-mode body.mytrips-bg .trip-card button.btn-primary i {
+    color: #FFFFFF !important;
+}
+
+html.dark-mode body.mytrips-bg .navbar button,
+html.dark-mode body.mytrips-bg .navbar .btn-small {
+    background: #17171B !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card h3,
+html.dark-mode body.buddies-bg .buddy-card h4,
+html.dark-mode body.buddies-bg .buddy-card strong,
+html.dark-mode body.buddies-bg .user-name,
+html.dark-mode body.buddies-bg .buddy-name {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .trip-meta,
+html.dark-mode body.buddies-bg .buddy-card .trip-meta div,
+html.dark-mode body.buddies-bg .buddy-card .trip-meta span {
+    color: #D2D4D8 !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .trip-meta i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card button {
+    background: #1E1F24 !important;
+    border: 1px solid rgba(138, 141, 147, 0.3) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card button[onclick*="joinTrip"],
+html.dark-mode body.buddies-bg .buddy-card button.btn-join,
+html.dark-mode body.buddies-bg .buddy-card .join-btn {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(200, 16, 46, 0.35) !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .tag,
+html.dark-mode body.buddies-bg .buddy-card .trip-tag {
+    background: #25262D !important;
+    color: #E2E4E8 !important;
+    border: 1px solid rgba(138, 141, 147, 0.25) !important;
+}
+
+html.dark-mode body.community-bg .photo-moment-author span,
+html.dark-mode body.community-bg .card h3,
+html.dark-mode body.community-bg .trending-card h3,
+html.dark-mode body.community-bg .sidebar h3 {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.community-bg .photo-moment-author span {
+    color: #C5C8CE !important;
+}
+
+html.dark-mode body.login-bg .auth-btn:not([onclick="loginAsGuest()"]) {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 80, 106, 0.35) !important;
+    box-shadow: 0 8px 24px rgba(200, 16, 46, 0.42) !important;
+}
+
+html.dark-mode body.login-bg .input-group i,
+html.dark-mode body.login-bg .ed-auth-brand i,
+html.dark-mode body.login-bg .tn-login-scenic-caption i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.login-bg .ed-auth-brand {
+    color: #8A8D93 !important;
+}
+
+@media (min-width: 869px) {
+    html.dark-mode .ed-dest-info {
+        background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 12, 0.88) 100%) !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        padding: 1.6rem 1.25rem 1.2rem !important;
+    }
+}
+
+@media (max-width: 868px) {
+    html.dark-mode .nav-lang-pill,
+    .nav-lang-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 3px !important;
+        white-space: nowrap !important;
+        width: auto !important;
+    }
+    html.dark-mode body.explore-bg .s-mode-btn i {
+        display: inline-block !important;
+    }
+}
+
+/* ============================================================================
+   CONTRAST & ATMOSPHERE POLISH PASS (v3) — Pure Obsidian Fog, Zero Leftover Navy/Peach
+   ============================================================================ */
+
+/* Replace light-theme body::before / body::after peach & blue bokeh across ALL pages */
+html.dark-mode body::before,
+html.dark-mode body.explore-bg::before,
+html.dark-mode body.mytrips-bg::before,
+html.dark-mode body.buddies-bg::before,
+html.dark-mode body.community-bg::before,
+html.dark-mode body.login-bg::before {
+    background:
+        radial-gradient(ellipse 72% 48% at 78% 12%, rgba(138, 141, 147, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 56% 42% at 14% 28%, rgba(200, 16, 46, 0.12) 0%, transparent 68%) !important;
+    opacity: 0.9 !important;
+}
+
+html.dark-mode body::after,
+html.dark-mode body.explore-bg::after,
+html.dark-mode body.mytrips-bg::after,
+html.dark-mode body.buddies-bg::after,
+html.dark-mode body.community-bg::after,
+html.dark-mode body.login-bg::after {
+    background:
+        radial-gradient(ellipse 68% 44% at 22% 84%, rgba(138, 141, 147, 0.12) 0%, transparent 68%),
+        radial-gradient(ellipse 52% 38% at 86% 74%, rgba(200, 16, 46, 0.12) 0%, transparent 68%) !important;
+    opacity: 0.85 !important;
+}
+
+/* Crisp Sun/Moon SVG styling inside toggle button */
+.tn-theme-toggle-btn svg {
+    display: block;
+    pointer-events: none;
+}
+
+html.dark-mode .tn-theme-toggle-btn {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-theme-toggle-btn svg {
+    stroke: #F4F4F6;
+}
+
+/* Explore: override luxury-theme.css higher-specificity inactive category chips */
+html.dark-mode body.explore-bg .category-chip:not(.active),
+html.dark-mode body.explore-bg #category-chips-container .category-chip:not(.active) {
+    background: #17171B !important;
+    border: 1px solid rgba(138, 141, 147, 0.3) !important;
+    color: #D2D4D8 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.explore-bg .category-chip:not(.active) i {
+    color: #C8102E !important;
+}
+
+html.dark-mode body.explore-bg .category-chip:not(.active):hover {
+    background: #22232A !important;
+    border-color: rgba(200, 16, 46, 0.55) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.explore-bg .category-chip.active i,
+html.dark-mode body.explore-bg .s-mode-btn.active i,
+html.dark-mode body.explore-bg #tab-gems.active i {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html.dark-mode body.explore-bg .sidebar-title .gradient-text {
+    background: linear-gradient(135deg, #FF4D6A 0%, #C8102E 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* Buddies: organizer names, avatar ring, verified badge & role */
+html.dark-mode body.buddies-bg .buddy-card .user-details h4,
+html.dark-mode body.buddies-bg .buddy-card .user-info h4 {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .user-details span {
+    color: #8A8D93 !important;
+    -webkit-text-fill-color: #8A8D93 !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .user-details i.fa-circle-check {
+    color: #E01A3B !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .user-avatar {
+    background: linear-gradient(135deg, #25262C 0%, #151519 100%) !important;
+    border: 1.5px solid #C8102E !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    box-shadow: 0 0 14px rgba(200, 16, 46, 0.25) !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .inclusion-tag {
+    background: #202128 !important;
+    border: 1px solid rgba(138, 141, 147, 0.26) !important;
+    color: #E2E4E8 !important;
+}
+
+html.dark-mode body.buddies-bg .buddy-card .trip-meta .meta-item {
+    color: #D2D4D8 !important;
+}
+
+/* Community: Trending Destinations heading, card headings, crisp white avatar initial */
+html.dark-mode body.community-bg .sidebar .card h3,
+html.dark-mode body.community-bg .community-grid h3,
+html.dark-mode body.community-bg .post-card h4,
+html.dark-mode body.community-bg .create-post > div {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+    text-shadow: none !important;
+}
+
+html.dark-mode body.community-bg .photo-moment-avatar,
+html.dark-mode body.community-bg .photo-moment-author > div:first-child {
+    background: linear-gradient(135deg, #C8102E 0%, #8C0B20 100%) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid rgba(255, 100, 120, 0.35) !important;
+}
+
+html.dark-mode body.community-bg .trending-list li {
+    color: #E2E4E8 !important;
+}
+
+html.dark-mode body.community-bg .trending-list li span {
+    color: #FF4D6A !important;
+}
+
+html.dark-mode body.community-bg .fa-comment-dots,
+html.dark-mode body.community-bg .fa-camera-retro,
+html.dark-mode body.community-bg .fa-headset {
+    color: #C8102E !important;
+}
+
+/* Login: Instant Guest bolt icon cherry-red & zero warm backdrop */
+html.dark-mode body.login-bg button[onclick="loginAsGuest()"] i {
+    color: #FF4D6A !important;
+}
+
+html.dark-mode body.login-bg .auth-container {
+    background: #0B0B0C !important;
+    background-image: url('assets/hero-dark-obsidian.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+}
+
+html.dark-mode body.login-bg .auth-overlay {
+    background:
+        linear-gradient(180deg, rgba(11, 11, 12, 0.58) 0%, rgba(11, 11, 12, 0.78) 100%) !important;
+    backdrop-filter: blur(4px) saturate(0.95) !important;
+    -webkit-backdrop-filter: blur(4px) saturate(0.95) !important;
+}
+
+html.dark-mode body.login-bg .auth-overlay::after {
+    mix-blend-mode: normal !important;
+    background:
+        radial-gradient(ellipse 68% 48% at 72% 18%, rgba(138, 141, 147, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 52% 40% at 22% 84%, rgba(200, 16, 46, 0.16) 0%, transparent 65%) !important;
+    opacity: 0.9 !important;
+}
+
+@media (max-width: 868px) {
+    html.dark-mode body.login-bg .auth-container {
+        background: #0B0B0C !important;
+        background-image:
+            radial-gradient(ellipse 70% 42% at 50% 10%, rgba(138, 141, 147, 0.12) 0%, transparent 65%),
+            radial-gradient(ellipse 60% 38% at 20% 88%, rgba(200, 16, 46, 0.14) 0%, transparent 65%) !important;
+    }
+
+    html.dark-mode body.login-bg .auth-overlay {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* Home Desktop Destination Cards: crisp eyebrow & deeper gradient scrim */
+@media (min-width: 869px) {
+    html.dark-mode .ed-dest-info {
+        background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 12, 0.68) 38%, rgba(11, 11, 12, 0.94) 100%) !important;
+        padding: 2.8rem 1.25rem 1.2rem !important;
+    }
+
+    html.dark-mode .ed-dest-meta {
+        color: #FF5C75 !important;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
+        font-weight: 700 !important;
+    }
+
+    html.dark-mode .ed-dest-sub {
+        color: #C5C8CE !important;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;
+    }
+}
+
+/* Mobile Destination Meta slightly brighter for effortless reading */
+@media (max-width: 868px) {
+    html.dark-mode .ed-dest-meta {
+        color: #FF4D6A !important;
+    }
+}
