@@ -154,6 +154,7 @@
         'destination-input',
         'plan-modal-dest',
         'plan-modal-origin',
+        'post-origin',
         'post-dest',
         'buddy-search-input',
         'edit-dest'

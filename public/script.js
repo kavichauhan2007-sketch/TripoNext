@@ -380,6 +380,81 @@ function updateCurrency() {
 }
 window.updateCurrency = updateCurrency;
 
+// Shared accurate geocoder (Photon first -> Open-Meteo population-ranked fallback; avoids Nominatim 403!)
+const TN_FAMOUS_COORDS = {
+    'manali': { lat: 32.2432, lon: 77.1892, label: 'Manali, Himachal Pradesh' },
+    'shimla': { lat: 31.1048, lon: 77.1734, label: 'Shimla, Himachal Pradesh' },
+    'kasol': { lat: 32.0100, lon: 77.3150, label: 'Kasol, Himachal Pradesh' },
+    'goa': { lat: 15.2993, lon: 74.1240, label: 'Goa, India' },
+    'delhi': { lat: 28.6139, lon: 77.2090, label: 'New Delhi, India' },
+    'new delhi': { lat: 28.6139, lon: 77.2090, label: 'New Delhi, India' },
+    'jaipur': { lat: 26.9124, lon: 75.7873, label: 'Jaipur, Rajasthan' },
+    'udaipur': { lat: 24.5854, lon: 73.7125, label: 'Udaipur, Rajasthan' },
+    'mumbai': { lat: 19.0760, lon: 72.8777, label: 'Mumbai, Maharashtra' },
+    'bengaluru': { lat: 12.9716, lon: 77.5946, label: 'Bengaluru, Karnataka' },
+    'bangalore': { lat: 12.9716, lon: 77.5946, label: 'Bengaluru, Karnataka' },
+    'ladakh': { lat: 34.1526, lon: 77.5771, label: 'Leh, Ladakh' },
+    'leh': { lat: 34.1526, lon: 77.5771, label: 'Leh, Ladakh' },
+    'leh ladakh': { lat: 34.1526, lon: 77.5771, label: 'Leh, Ladakh' },
+    'rishikesh': { lat: 30.0869, lon: 78.2676, label: 'Rishikesh, Uttarakhand' },
+    'nainital': { lat: 29.3919, lon: 79.4542, label: 'Nainital, Uttarakhand' },
+    'mussoorie': { lat: 30.4598, lon: 78.0644, label: 'Mussoorie, Uttarakhand' },
+    'kedarnath': { lat: 30.7346, lon: 79.0669, label: 'Kedarnath, Uttarakhand' },
+    'spiti': { lat: 32.2461, lon: 78.0349, label: 'Spiti Valley, Himachal' },
+    'spiti valley': { lat: 32.2461, lon: 78.0349, label: 'Spiti Valley, Himachal' },
+    'gokarna': { lat: 14.5479, lon: 74.3188, label: 'Gokarna, Karnataka' },
+    'varanasi': { lat: 25.3176, lon: 82.9739, label: 'Varanasi, Uttar Pradesh' },
+    'agra': { lat: 27.1767, lon: 78.0081, label: 'Agra, Uttar Pradesh' },
+    'paris': { lat: 48.8566, lon: 2.3522, label: 'Paris, France' },
+    'dubai': { lat: 25.2048, lon: 55.2708, label: 'Dubai, UAE' },
+    'london': { lat: 51.5072, lon: -0.1276, label: 'London, UK' },
+    'tokyo': { lat: 35.6762, lon: 139.6503, label: 'Tokyo, Japan' }
+};
+
+window.tnGeocodePlace = async function (query) {
+    const q = String(query || '').trim();
+    if (!q) return null;
+    const key = q.toLowerCase();
+    if (TN_FAMOUS_COORDS[key]) return TN_FAMOUS_COORDS[key];
+
+    // 1. Photon OpenStreetMap API (CORS-friendly, zero 403)
+    try {
+        const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5`);
+        if (res.ok) {
+            const data = await res.json();
+            const features = data && Array.isArray(data.features) ? data.features : [];
+            if (features.length > 0) {
+                // Prefer India matches when query looks ambiguous with no comma, else top Photon rank
+                const pick = features.find(f => f.properties && f.properties.country === 'India' && /city|town|village|state|district|county/i.test(f.properties.type || f.properties.osm_value || ''))
+                    || features[0];
+                if (pick && pick.geometry && Array.isArray(pick.geometry.coordinates)) {
+                    const [lon, lat] = pick.geometry.coordinates;
+                    const p = pick.properties || {};
+                    const label = [p.name, p.state, p.country].filter(Boolean).slice(0, 2).join(', ') || q;
+                    return { lat: Number(lat), lon: Number(lon), label };
+                }
+            }
+        }
+    } catch (e) {}
+
+    // 2. Open-Meteo Geocoding API fallback (pick highest population match!)
+    try {
+        const omRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(',')[0].trim())}&count=5&format=json`);
+        if (omRes.ok) {
+            const omData = await omRes.json();
+            const results = omData && Array.isArray(omData.results) ? omData.results : [];
+            if (results.length > 0) {
+                results.sort((a, b) => (b.population || 0) - (a.population || 0));
+                const best = results[0];
+                const label = [best.name, best.admin1, best.country].filter(Boolean).slice(0, 2).join(', ') || q;
+                return { lat: Number(best.latitude), lon: Number(best.longitude), label };
+            }
+        }
+    } catch (e) {}
+
+    return null;
+};
+
 async function planTrip() {
     const originEl = document.getElementById('origin-input');
     const origin = (originEl ? originEl.value : '').trim()
@@ -488,25 +563,28 @@ async function planTrip() {
     }
 
     try {
-        // 1. Geocode Destination using Nominatim (OpenStreetMap)
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(dest)}&format=json&limit=1`);
-        const geoData = await geoRes.json();
-
-        let lat = 48.8566; // default Paris
-        let lon = 2.3522;
-
-        if (geoData.length > 0) {
-            lat = parseFloat(geoData[0].lat);
-            lon = parseFloat(geoData[0].lon);
+        // 1. Geocode Destination via Photon + Open-Meteo fallback (never blocked by Nominatim 403!)
+        const geo = await window.tnGeocodePlace(dest);
+        if (!geo || !Number.isFinite(geo.lat) || !Number.isFinite(geo.lon)) {
+            await savePromise;
+            if (document.getElementById('real-weather-cond')) {
+                document.getElementById('real-weather-cond').innerText = `Location not found for "${dest}"`;
+            }
+            if (document.getElementById('real-weather-temp')) {
+                document.getElementById('real-weather-temp').innerText = '--°C';
+            }
+            return;
         }
+        const lat = geo.lat;
+        const lon = geo.lon;
 
         // If origin provided, calculate real approximate distance (km)
         if (origin) {
             try {
-                const oGeo = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(origin)}&format=json&limit=1`).then(r => r.json());
-                if (oGeo && oGeo.length > 0) {
-                    const oLat = parseFloat(oGeo[0].lat);
-                    const oLon = parseFloat(oGeo[0].lon);
+                const oGeo = await window.tnGeocodePlace(origin);
+                if (oGeo && Number.isFinite(oGeo.lat) && Number.isFinite(oGeo.lon)) {
+                    const oLat = oGeo.lat;
+                    const oLon = oGeo.lon;
                     const R = 6371;
                     const dLat = (lat - oLat) * Math.PI / 180;
                     const dLon = (lon - oLon) * Math.PI / 180;
@@ -533,17 +611,16 @@ async function planTrip() {
             map.setView([lat, lon], 13);
         }
         L.marker([lat, lon]).addTo(map)
-            .bindPopup(`<b>${dest}</b><br>Destination Center.`).openPopup();
+            .bindPopup(`<b>${geo.label || dest}</b><br>Destination Center.`).openPopup();
 
         // Calculate Distance and Route (from explicit origin or user location)
         let routeDrawn = false;
-        if (explicitOrigin) {
+        if (origin) {
             try {
-                const origRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(explicitOrigin)}&format=json&limit=1`);
-                const origData = await origRes.json();
-                if (origData.length > 0) {
-                    const oLat = parseFloat(origData[0].lat);
-                    const oLon = parseFloat(origData[0].lon);
+                const oGeo = await window.tnGeocodePlace(origin);
+                if (oGeo && Number.isFinite(oGeo.lat) && Number.isFinite(oGeo.lon)) {
+                    const oLat = oGeo.lat;
+                    const oLon = oGeo.lon;
                     const R = 6371;
                     const dLat = (lat - oLat) * (Math.PI / 180);
                     const dLon = (lon - oLon) * (Math.PI / 180);
@@ -552,11 +629,11 @@ async function planTrip() {
                     const distance = Math.round(R * c);
 
                     document.getElementById('distance-badge').style.display = 'inline-block';
-                    document.getElementById('trip-distance').innerText = `${distance} km from ${explicitOrigin}`;
+                    document.getElementById('trip-distance').innerText = `${distance} km from ${origin}`;
 
                     const latlngs = [[oLat, oLon], [lat, lon]];
                     L.polyline(latlngs, { color: 'var(--accent)', weight: 3, dashArray: '5, 10' }).addTo(map);
-                    L.circleMarker([oLat, oLon], { color: 'var(--accent)', radius: 6 }).addTo(map).bindPopup(`<b>Start:</b> ${explicitOrigin}`);
+                    L.circleMarker([oLat, oLon], { color: 'var(--accent)', radius: 6 }).addTo(map).bindPopup(`<b>Start:</b> ${origin}`);
                     map.fitBounds(L.polyline(latlngs).getBounds(), { padding: [50, 50] });
                     routeDrawn = true;
                 }
@@ -641,7 +718,7 @@ async function planTrip() {
                 else if (wc >= 95) { cond = "Thunderstorm Alert"; icon = "⛈️"; }
 
                 if (document.getElementById('real-weather-cond')) {
-                    document.getElementById('real-weather-cond').innerText = cond;
+                    document.getElementById('real-weather-cond').innerText = `${cond}${geo && geo.label ? ' · ' + geo.label : ''}`;
                 }
                 if (document.getElementById('weather-anim-icon')) {
                     document.getElementById('weather-anim-icon').innerText = icon;
@@ -923,10 +1000,11 @@ async function fetchUserLocation() {
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
             try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`);
                 const data = await res.json();
-                if (data && data.address) {
-                    const city = data.address.city || data.address.town || data.address.village || data.address.state || "My Location";
+                const p = data && data.features && data.features[0] && data.features[0].properties;
+                if (p) {
+                    const city = p.city || p.name || p.state || p.county || "My Location";
                     document.getElementById('calc-origin').value = city;
                 }
             } catch (e) {
@@ -961,21 +1039,19 @@ async function calculateAndSetBudget() {
     btn.disabled = true;
 
     try {
-        // 1. Get Origin Coordinates
-        const res1 = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(origin)}&format=json&limit=1`);
-        const data1 = await res1.json();
-
-        // 2. Get Destination Coordinates
-        const res2 = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(dest)}&format=json&limit=1`);
-        const data2 = await res2.json();
+        // 1 & 2. Get Origin & Destination Coordinates via reliable Photon + Open-Meteo geocoder
+        const [g1, g2] = await Promise.all([
+            window.tnGeocodePlace(origin),
+            window.tnGeocodePlace(dest)
+        ]);
 
         let transportCost = 0;
 
-        if (data1.length > 0 && data2.length > 0) {
-            const lat1 = parseFloat(data1[0].lat);
-            const lon1 = parseFloat(data1[0].lon);
-            const lat2 = parseFloat(data2[0].lat);
-            const lon2 = parseFloat(data2[0].lon);
+        if (g1 && g2 && Number.isFinite(g1.lat) && Number.isFinite(g2.lat)) {
+            const lat1 = g1.lat;
+            const lon1 = g1.lon;
+            const lat2 = g2.lat;
+            const lon2 = g2.lon;
 
             const distanceKm = getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2);
             document.getElementById('dist-display').innerText = `Actual Distance: ${distanceKm.toFixed(1)} km`;
@@ -1277,12 +1353,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (destination !== "Your Destination") {
-                const geoRes = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(destination)}&format=json&limit=1`, {}, 3500);
-                const geoData = geoRes.ok ? await geoRes.json() : [];
+                const geo = await window.tnGeocodePlace(destination);
 
-                if (geoData && geoData.length > 0) {
-                    const lat = geoData[0].lat;
-                    const lon = geoData[0].lon;
+                if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lon)) {
+                    const lat = geo.lat;
+                    const lon = geo.lon;
 
                     const [wxRes, wikiRes] = await Promise.all([
                         fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`, {}, 3500).catch(() => null),
@@ -2396,20 +2471,214 @@ function compressImageFileToSquareDataUrl(file, maxSize = 360) {
     });
 }
 
-window.handleProfilePhotoSelected = async function (event) {
+window.handleProfilePhotoSelected = function (event) {
     const file = event && event.target && event.target.files ? event.target.files[0] : null;
     if (!file) return;
     if (!file.type || !file.type.startsWith('image/')) {
         if (window.showAppToast) window.showAppToast('Please choose a valid image from your gallery.', 'error');
         return;
     }
+    const reader = new FileReader();
+    reader.onerror = () => {
+        if (window.showAppToast) window.showAppToast('Could not read selected image.', 'error');
+    };
+    reader.onload = () => {
+        if (typeof window.openProfilePhotoCropModal === 'function') {
+            window.openProfilePhotoCropModal(reader.result);
+        }
+    };
+    reader.readAsDataURL(file);
+};
 
-    const avatarDisplay = document.getElementById('profile-avatar-display');
-    const prevHtml = avatarDisplay ? avatarDisplay.innerHTML : '';
-    if (avatarDisplay) avatarDisplay.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="font-size:1.3rem;"></i>';
+// Interactive Zoom & Pan Circular Profile Photo Cropper (Touch + Mouse)
+let _tnCropState = null;
+
+window.openProfilePhotoCropModal = function (imageDataUrl) {
+    const img = new Image();
+    img.onerror = () => {
+        if (window.showAppToast) window.showAppToast('Unsupported image format.', 'error');
+    };
+    img.onload = () => {
+        let overlay = document.getElementById('profile-photo-crop-modal');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'profile-photo-crop-modal';
+            overlay.className = 'payment-modal-overlay tn-crop-overlay';
+            overlay.style.zIndex = '10080';
+            document.body.appendChild(overlay);
+        }
+
+        const VIEW_SIZE = 240;
+        const baseScale = Math.max(VIEW_SIZE / img.naturalWidth, VIEW_SIZE / img.naturalHeight);
+        _tnCropState = {
+            img,
+            viewSize: VIEW_SIZE,
+            baseScale,
+            zoom: 1,
+            offsetX: 0,
+            offsetY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0,
+            startOX: 0,
+            startOY: 0
+        };
+
+        overlay.innerHTML = `
+            <div class="tn-crop-dialog" role="dialog" aria-label="Adjust profile photo">
+                <div class="tn-crop-header">
+                    <div>
+                        <h3><i class="fa-solid fa-crop-simple"></i> Adjust Profile Photo</h3>
+                        <p>Drag to reposition &amp; slide to zoom inside the circle</p>
+                    </div>
+                    <button type="button" class="tn-crop-close" onclick="closeProfilePhotoCropModal()" aria-label="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="tn-crop-stage-wrap">
+                    <div class="tn-crop-stage" id="tn-crop-stage">
+                        <img id="tn-crop-preview-img" src="${imageDataUrl}" alt="Crop preview" draggable="false" />
+                        <div class="tn-crop-ring" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <div class="tn-crop-controls">
+                    <button type="button" class="tn-crop-zoom-step" onclick="stepProfilePhotoZoom(-0.15)" aria-label="Zoom out">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <input type="range" id="tn-crop-zoom-slider" class="tn-crop-slider" min="1" max="3" step="0.02" value="1" oninput="setProfilePhotoZoom(this.value)">
+                    <button type="button" class="tn-crop-zoom-step" onclick="stepProfilePhotoZoom(0.15)" aria-label="Zoom in">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <span class="tn-crop-zoom-label" id="tn-crop-zoom-label">1.0×</span>
+                </div>
+
+                <div class="tn-crop-actions">
+                    <button type="button" class="tn-crop-btn-secondary" onclick="resetProfilePhotoCrop()">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                    <button type="button" class="tn-crop-btn-secondary" onclick="closeProfilePhotoCropModal()">Cancel</button>
+                    <button type="button" class="tn-crop-btn-primary" id="tn-crop-save-btn" onclick="saveCroppedProfilePhoto()">
+                        <i class="fa-solid fa-check"></i> Save Photo
+                    </button>
+                </div>
+            </div>
+        `;
+        overlay.style.display = 'flex';
+
+        const stage = document.getElementById('tn-crop-stage');
+        const applyCropTransform = () => {
+            const st = _tnCropState;
+            if (!st) return;
+            const scale = st.baseScale * st.zoom;
+            const drawW = st.img.naturalWidth * scale;
+            const drawH = st.img.naturalHeight * scale;
+            const maxX = Math.max(0, (drawW - st.viewSize) / 2);
+            const maxY = Math.max(0, (drawH - st.viewSize) / 2);
+            st.offsetX = Math.max(-maxX, Math.min(maxX, st.offsetX));
+            st.offsetY = Math.max(-maxY, Math.min(maxY, st.offsetY));
+
+            const previewImg = document.getElementById('tn-crop-preview-img');
+            if (previewImg) {
+                previewImg.style.width = `${drawW}px`;
+                previewImg.style.height = `${drawH}px`;
+                previewImg.style.transform = `translate(calc(-50% + ${st.offsetX}px), calc(-50% + ${st.offsetY}px))`;
+            }
+            const lbl = document.getElementById('tn-crop-zoom-label');
+            if (lbl) lbl.textContent = `${st.zoom.toFixed(1)}×`;
+        };
+        window._applyTnCropTransform = applyCropTransform;
+        applyCropTransform();
+
+        if (stage) {
+            stage.addEventListener('pointerdown', (e) => {
+                if (!_tnCropState) return;
+                _tnCropState.dragging = true;
+                _tnCropState.startX = e.clientX;
+                _tnCropState.startY = e.clientY;
+                _tnCropState.startOX = _tnCropState.offsetX;
+                _tnCropState.startOY = _tnCropState.offsetY;
+                stage.setPointerCapture(e.pointerId);
+            });
+            stage.addEventListener('pointermove', (e) => {
+                if (!_tnCropState || !_tnCropState.dragging) return;
+                _tnCropState.offsetX = _tnCropState.startOX + (e.clientX - _tnCropState.startX);
+                _tnCropState.offsetY = _tnCropState.startOY + (e.clientY - _tnCropState.startY);
+                applyCropTransform();
+            });
+            const endDrag = () => { if (_tnCropState) _tnCropState.dragging = false; };
+            stage.addEventListener('pointerup', endDrag);
+            stage.addEventListener('pointercancel', endDrag);
+            stage.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                window.stepProfilePhotoZoom(e.deltaY < 0 ? 0.1 : -0.1);
+            }, { passive: false });
+        }
+    };
+    img.src = imageDataUrl;
+};
+
+window.setProfilePhotoZoom = function (val) {
+    if (!_tnCropState) return;
+    _tnCropState.zoom = Math.max(1, Math.min(3, parseFloat(val) || 1));
+    const slider = document.getElementById('tn-crop-zoom-slider');
+    if (slider) slider.value = String(_tnCropState.zoom);
+    if (window._applyTnCropTransform) window._applyTnCropTransform();
+};
+
+window.stepProfilePhotoZoom = function (delta) {
+    if (!_tnCropState) return;
+    window.setProfilePhotoZoom(_tnCropState.zoom + delta);
+};
+
+window.resetProfilePhotoCrop = function () {
+    if (!_tnCropState) return;
+    _tnCropState.zoom = 1;
+    _tnCropState.offsetX = 0;
+    _tnCropState.offsetY = 0;
+    const slider = document.getElementById('tn-crop-zoom-slider');
+    if (slider) slider.value = '1';
+    if (window._applyTnCropTransform) window._applyTnCropTransform();
+};
+
+window.closeProfilePhotoCropModal = function () {
+    const overlay = document.getElementById('profile-photo-crop-modal');
+    if (overlay) overlay.style.display = 'none';
+    _tnCropState = null;
+};
+
+window.saveCroppedProfilePhoto = async function () {
+    const st = _tnCropState;
+    if (!st) return;
+    const saveBtn = document.getElementById('tn-crop-save-btn');
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
 
     try {
-        const photoDataUrl = await compressImageFileToSquareDataUrl(file, 360);
+        const OUT = 360;
+        const canvas = document.createElement('canvas');
+        canvas.width = OUT;
+        canvas.height = OUT;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#141417';
+        ctx.fillRect(0, 0, OUT, OUT);
+
+        const scale = st.baseScale * st.zoom;
+        const ratio = OUT / st.viewSize;
+        const drawW = st.img.naturalWidth * scale;
+        const drawH = st.img.naturalHeight * scale;
+        const left = (st.viewSize - drawW) / 2 + st.offsetX;
+        const top = (st.viewSize - drawH) / 2 + st.offsetY;
+
+        ctx.drawImage(st.img, left * ratio, top * ratio, drawW * ratio, drawH * ratio);
+
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        if (dataUrl.length > 160000) dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+        if (dataUrl.length > 420000) throw new Error('Image is still too large after cropping.');
+
         const token = localStorage.getItem('token');
         const res = await fetch('/api/user/profile', {
             method: 'PUT',
@@ -2417,25 +2686,30 @@ window.handleProfilePhotoSelected = async function (event) {
                 'Content-Type': 'application/json',
                 ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             },
-            body: JSON.stringify({ photo_url: photoDataUrl })
+            body: JSON.stringify({ photo_url: dataUrl })
         });
         if (!res.ok) {
             const errData = await res.json().catch(() => ({}));
             throw new Error(errData.error || 'Could not save profile photo.');
         }
 
-        _userProfileCache = { ...(_userProfileCache || {}), photo_url: photoDataUrl };
+        _userProfileCache = { ...(_userProfileCache || {}), photo_url: dataUrl };
         const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-        localUser.photo_url = photoDataUrl;
+        localUser.photo_url = dataUrl;
         localStorage.setItem('user', JSON.stringify(localUser));
 
-        if (avatarDisplay) avatarDisplay.innerHTML = `<img src="${photoDataUrl}" alt="Profile Photo" class="tn-avatar-img">`;
+        const avatarDisplay = document.getElementById('profile-avatar-display');
+        if (avatarDisplay) avatarDisplay.innerHTML = `<img src="${dataUrl}" alt="Profile Photo" class="tn-avatar-img">`;
         if (typeof window.refreshTopProfileAvatar === 'function') window.refreshTopProfileAvatar(localUser);
-        if (window.showAppToast) window.showAppToast('Profile photo updated! 📸', 'success');
+        closeProfilePhotoCropModal();
+        if (window.showAppToast) window.showAppToast('Profile photo adjusted & saved!', 'success');
         if (typeof openGlobalSettings === 'function') openGlobalSettings();
     } catch (e) {
-        if (avatarDisplay) avatarDisplay.innerHTML = prevHtml;
-        if (window.showAppToast) window.showAppToast(e.message || 'Failed to upload photo.', 'error');
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Save Photo';
+        }
+        if (window.showAppToast) window.showAppToast(e.message || 'Failed to save photo.', 'error');
     }
 };
 
@@ -5262,113 +5536,256 @@ function triggerCrazyMode() {
 // NEW FEATURES: Voice Search, PDF, WhatsApp
 // ==========================================
 
-// 1. Voice Search for Destination — Smart NLP Parser
-// Parses: "from India to Dubai for 5 days" → fills all fields automatically
+// 1. Smart Natural English + Hinglish Voice-to-Trip Parser
+// Parses:
+// - "Delhi se Manali jana hai 4 din ke liye budget 15000"
+// - "Mumbai se Goa 5 din 20 hazar 3 log"
+// - "from Mumbai to Goa for 5 days budget 25 thousand for 2 people"
+// - "Ladakh 6 days under 30k"
 function parseVoiceCommand(transcript) {
-    let text = transcript.toLowerCase().trim();
+    const rawText = String(transcript || '').trim();
+    if (!rawText) return { fromCity: null, toCity: null, numDays: null, budget: null, travelers: null };
+    let text = rawText.toLowerCase().replace(/[₹,]/g, ' ').replace(/\s+/g, ' ').trim();
 
-    let fromCity = null, toCity = null, numDays = null;
+    let fromCity = null, toCity = null, numDays = null, budget = null, travelers = null;
 
-    // --- Extract number of days ---
-    // Patterns: "for 5 days", "5 days", "five days"
     const wordNums = {
-        'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7,
-        'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
-        'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18,
-        'nineteen': 19, 'twenty': 20, 'thirty': 30
+        'ek': 1, 'one': 1, 'do': 2, 'two': 2, 'teen': 3, 'three': 3,
+        'char': 4, 'chaar': 4, 'four': 4, 'paanch': 5, 'panch': 5, 'five': 5,
+        'chhe': 6, 'che': 6, 'six': 6, 'saat': 7, 'seven': 7, 'aath': 8, 'eight': 8,
+        'nau': 9, 'nine': 9, 'das': 10, 'ten': 10, 'gyarah': 11, 'eleven': 11,
+        'barah': 12, 'twelve': 12, 'pandrah': 15, 'fifteen': 15, 'bees': 20, 'twenty': 20
     };
-    let daysMatch = text.match(/for\s+(\d+|[a-z]+)\s+days?/);
-    if (!daysMatch) daysMatch = text.match(/(\d+|[a-z]+)\s+days?/);
-    if (daysMatch) {
-        const raw = daysMatch[1];
-        numDays = parseInt(raw);
-        if (isNaN(numDays)) numDays = wordNums[raw] || null;
-    }
-
-    // --- Extract TO destination ---
-    // Patterns: "to Dubai", "to Dubai for"
-    let toMatch = text.match(/\bto\s+([a-z\s]+?)(?:\s+for\s+|\s+in\s+|$)/);
-    if (toMatch) toCity = toMatch[1].trim();
-
-    // --- Extract FROM origin ---
-    // Patterns: "from India to"
-    let fromMatch = text.match(/\bfrom\s+([a-z\s]+?)\s+to\b/);
-    if (fromMatch) fromCity = fromMatch[1].trim();
-
-    // --- Fallback: if no from/to found, treat whole text as destination ---
-    if (!toCity) {
-        let clean = text
-            .replace(/plan (a |my )?trip to/i, '')
-            .replace(/trip to/i, '')
-            .replace(/take me to/i, '')
-            .replace(/for \d+ days?/i, '')
-            .replace(/for [a-z]+ days?/i, '')
+    const toNum = (tok) => {
+        if (!tok) return null;
+        const n = parseFloat(tok);
+        if (!isNaN(n)) return n;
+        return wordNums[tok.toLowerCase()] || null;
+    };
+    const cleanCity = (str) => {
+        if (!str) return null;
+        const cleaned = str
+            .replace(/\b(mein|me|ka|ki|ke|ko|jana|jaana|ghoomne|ghumne|chale|chalna|hai|h|hu|hoon|plan|trip|tour|travel|make|a|my|for|budget|under|with|in|to|from|se|kaafi|lagbhag|around|approx|rs|inr|rupees?|rupay|rupaye|days?|din|dino|night|nights|raat)\b/gi, ' ')
+            .replace(/\d+(\.\d+)?\s*(k|lakh|lac|hazaar|hazar|thousand)?/gi, ' ')
+            .replace(/[^a-z\s]/gi, ' ')
+            .replace(/\s+/g, ' ')
             .trim();
-        toCity = clean || transcript.trim();
+        if (!cleaned || cleaned.length < 2) return null;
+        return cleaned.split(' ').slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    };
+
+    // --- 1. Extract Budget (handles 15000, 15k, 20 hazar/hazaar/thousand, 1.5 lakh) ---
+    let budgetMatch = text.match(/(?:budget|under|approx|around|kharch|kharcha|rs\.?|inr)\s*(?:of|is|ka|mein|me|around|approx)?\s*(\d+(?:\.\d+)?)\s*(lakh|lac|hazaar|hazar|thousand|k)?\b/);
+    if (!budgetMatch) {
+        budgetMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(lakh|lac|hazaar|hazar|thousand|k)\b/);
+    }
+    if (!budgetMatch) {
+        budgetMatch = text.match(/\b(\d{4,7})\s*(?:rupees?|rupaye?|rupay|rs|inr)?\b/);
+    }
+    if (budgetMatch) {
+        let amt = parseFloat(budgetMatch[1]);
+        const unit = (budgetMatch[2] || '').toLowerCase();
+        if (unit === 'lakh' || unit === 'lac') amt *= 100000;
+        else if (unit === 'hazaar' || unit === 'hazar' || unit === 'thousand' || unit === 'k') amt *= 1000;
+        if (amt >= 500 && amt <= 50000000) budget = Math.round(amt);
     }
 
-    // Capitalize city names properly
-    const capitalize = str => str.replace(/\b\w/g, c => c.toUpperCase());
-    if (toCity) toCity = capitalize(toCity);
-    if (fromCity) fromCity = capitalize(fromCity);
-
-    return { fromCity, toCity, numDays };
-}
-
-window.applyVoiceQuery = function (queryText) {
-    if (!queryText || !queryText.trim()) return;
-    const { fromCity, toCity, numDays } = parseVoiceCommand(queryText);
-    const destInput = document.getElementById('destination-input');
-
-    if (toCity && destInput) {
-        destInput.value = toCity;
+    // --- 2. Extract Days (English + Hinglish: "4 din ke liye", "for 5 days", "paanch din") ---
+    const daysMatch = text.match(/\b(\d+|ek|one|do|two|teen|three|char|chaar|four|paanch|panch|five|chhe|che|six|saat|seven|aath|eight|nau|nine|das|ten|pandrah|fifteen)\s*(?:days?|din|dino)(?:\s+ke\s+liye)?\b/);
+    if (daysMatch) {
+        const parsed = toNum(daysMatch[1]);
+        if (parsed && parsed >= 1 && parsed <= 30) numDays = Math.round(parsed);
     }
 
-    if (fromCity) {
-        const calcOrigin = document.getElementById('calc-origin');
-        if (calcOrigin) calcOrigin.value = fromCity;
-        const calcDest = document.getElementById('calc-dest');
-        if (calcDest && toCity) calcDest.value = toCity;
-    }
-
-    if (numDays && numDays > 0) {
-        const calcDays = document.getElementById('calc-days');
-        if (calcDays) calcDays.value = numDays;
-        window._selectedNumDays = numDays;
-
-        let badge = document.getElementById('days-badge');
-        const datesEl = document.getElementById('dates-input');
-        if (datesEl) {
-            if (!badge) {
-                badge = document.createElement('span');
-                badge.id = 'days-badge';
-                badge.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--primary);color:#242346;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:bold;pointer-events:none;';
-                datesEl.parentElement.style.position = 'relative';
-                datesEl.parentElement.appendChild(badge);
-            }
-            badge.textContent = numDays + ' days';
+    // --- 3. Extract Travelers (English + Hinglish: "2 log", "3 friends", "couple", "solo") ---
+    if (/\bsolo\b|\bakele\b|\bakela\b/.test(text)) travelers = 1;
+    else if (/\bcouple\b/.test(text)) travelers = 2;
+    else {
+        const travMatch = text.match(/\b(\d+|ek|one|do|two|teen|three|char|chaar|four|paanch|panch|five|chhe|six|saat|seven|aath|eight)\s*(?:log|logo|logon|bande|dost|friends?|people|person|persons|travelers?|travellers?|pax|adults?|members?)\b/);
+        if (travMatch) {
+            const p = toNum(travMatch[1]);
+            if (p && p >= 1 && p <= 30) travelers = Math.round(p);
         }
     }
 
-    const subModal = document.getElementById('sub-feature-modal');
-    if (subModal) subModal.style.display = 'none';
+    // --- 4. Extract Origin & Destination ---
+    // Pattern A: Hinglish "<ORIGIN> se <DEST> jana/jaana/..."
+    let seMatch = text.match(/^(?:mujhe|humko|hume|main|mai|i want to go|plan|trip)?\s*([a-z\s]{2,28}?)\s+se\s+([a-z\s]{2,32}?)(?:\s+(?:jana|jaana|ghoomne|ghumne|chale|chalna|for|ke\s+liye|budget|under|with|\d)|\s*$)/);
+    if (seMatch) {
+        fromCity = cleanCity(seMatch[1]);
+        toCity = cleanCity(seMatch[2]);
+    }
+    // Pattern B: English "from <ORIGIN> to <DEST>"
+    if (!toCity) {
+        const enMatch = text.match(/\bfrom\s+([a-z\s]{2,28}?)\s+to\s+([a-z\s]{2,32}?)(?:\s+(?:for|with|budget|under|in|on|\d)|\s*$)/);
+        if (enMatch) {
+            fromCity = cleanCity(enMatch[1]);
+            toCity = cleanCity(enMatch[2]);
+        }
+    }
+    // Pattern C: "to <DEST>" or "<DEST> jana hai"
+    if (!toCity) {
+        const toOnly = text.match(/\bto\s+([a-z\s]{2,32}?)(?:\s+(?:for|with|budget|under|in|on|\d)|\s*$)/);
+        if (toOnly) toCity = cleanCity(toOnly[1]);
+    }
+    if (!toCity) {
+        const janaOnly = text.match(/([a-z\s]{2,30}?)\s+(?:jana|jaana|ghoomne|ghumne)\b/);
+        if (janaOnly) toCity = cleanCity(janaOnly[1]);
+    }
+    // Pattern D: Fallback clean leftover city
+    if (!toCity) {
+        toCity = cleanCity(text);
+    }
 
-    const toastMsg = [
-        toCity ? `✈️ To: ${toCity}` : '',
-        fromCity ? `🛫 From: ${fromCity}` : '',
-        numDays ? `📅 ${numDays} days` : ''
-    ].filter(Boolean).join(' | ');
+    return { fromCity, toCity, numDays, budget, travelers };
+}
+window.parseVoiceCommand = parseVoiceCommand;
 
-    if (toastMsg) {
-        const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(52, 35, 25, 0.95);color:#242346;padding:0.8rem 1.5rem;border-radius:20px;font-size:0.9rem;z-index:99999;border:1px solid var(--primary);backdrop-filter:blur(10px);box-shadow:0 8px 25px rgba(233, 232, 248, 0.4);';
-        t.innerHTML = `<i class="fa-solid fa-microphone" style="color:var(--primary);margin-right:8px;"></i>${toastMsg}`;
-        document.body.appendChild(t);
-        setTimeout(() => t.remove(), 3500);
+window.applyVoiceQuery = function (queryText, autoPlan = true) {
+    if (!queryText || !queryText.trim()) return;
+    const { fromCity, toCity, numDays, budget, travelers } = parseVoiceCommand(queryText);
+
+    const originInput = document.getElementById('origin-input');
+    const destInput = document.getElementById('destination-input');
+    const datesEl = document.getElementById('dates-input');
+    const budgetEl = document.getElementById('budget-input');
+    const peopleEl = document.getElementById('people-input');
+
+    if (fromCity && originInput) {
+        originInput.value = fromCity;
+        if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_user_origin', fromCity);
+    }
+    if (toCity && destInput) destInput.value = toCity;
+    if (fromCity && document.getElementById('calc-origin')) document.getElementById('calc-origin').value = fromCity;
+    if (toCity && document.getElementById('calc-dest')) document.getElementById('calc-dest').value = toCity;
+
+    if (numDays && numDays > 0) {
+        window._selectedNumDays = numDays;
+        if (document.getElementById('calc-days')) document.getElementById('calc-days').value = numDays;
+        if (datesEl) {
+            const start = new Date(Date.now() + 2 * 86400000);
+            const end = new Date(start.getTime() + (numDays - 1) * 86400000);
+            const opt = { month: 'short', day: 'numeric' };
+            datesEl.value = `${start.toLocaleDateString('en-US', opt)} - ${end.toLocaleDateString('en-US', opt)} (${numDays} Days)`;
+        }
+    }
+
+    if (budget && budgetEl) {
+        const perPersonBudget = (travelers && travelers > 1) ? Math.round(budget / travelers) : budget;
+        budgetEl.value = perPersonBudget;
+    }
+    if (travelers && peopleEl) peopleEl.value = travelers;
+
+    const modal = document.getElementById('sub-feature-modal');
+    if (modal) modal.style.display = 'none';
+
+    const summary = [
+        fromCity ? `From: ${fromCity}` : '',
+        toCity ? `To: ${toCity}` : '',
+        numDays ? `${numDays} days` : '',
+        budget ? `₹${budget.toLocaleString('en-IN')}` : '',
+        travelers ? `${travelers} traveler${travelers > 1 ? 's' : ''}` : ''
+    ].filter(Boolean).join(' · ');
+
+    if (window.showAppToast && summary) window.showAppToast(`Voice Trip: ${summary}`, 'success');
+
+    if (autoPlan && toCity && typeof planTrip === 'function') {
+        setTimeout(() => planTrip(), 260);
     }
 };
 
-window.openVoiceAssistantModal = function () {
+let _tnVoiceLang = 'en-IN';
+let _tnVoiceRec = null;
+
+window.setVoiceAssistantLang = function (lang) {
+    _tnVoiceLang = lang;
+    document.querySelectorAll('.tn-voice-lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+    });
+};
+
+window.updateVoicePreviewChips = function (val) {
+    const box = document.getElementById('tn-voice-chips');
+    if (!box) return;
+    const p = parseVoiceCommand(val);
+    const chips = [
+        p.fromCity ? `<span class="tn-voice-chip"><i class="fa-solid fa-plane-departure"></i> From: <strong>${window.tnEscapeHtml ? window.tnEscapeHtml(p.fromCity) : p.fromCity}</strong></span>` : '',
+        p.toCity ? `<span class="tn-voice-chip"><i class="fa-solid fa-location-dot"></i> To: <strong>${window.tnEscapeHtml ? window.tnEscapeHtml(p.toCity) : p.toCity}</strong></span>` : '',
+        p.numDays ? `<span class="tn-voice-chip"><i class="fa-regular fa-calendar"></i> <strong>${p.numDays} Days</strong></span>` : '',
+        p.budget ? `<span class="tn-voice-chip"><i class="fa-solid fa-wallet"></i> <strong>₹${p.budget.toLocaleString('en-IN')}</strong></span>` : '',
+        p.travelers ? `<span class="tn-voice-chip"><i class="fa-solid fa-users"></i> <strong>${p.travelers} ${p.travelers > 1 ? 'People' : 'Person'}</strong></span>` : ''
+    ].filter(Boolean);
+    box.innerHTML = chips.length ? chips.join('') : '<span class="tn-voice-chip muted">Speak or type: "Delhi se Manali 4 din budget 15000"</span>';
+};
+
+window.startVoiceListeningInModal = function () {
+    const micBtn = document.getElementById('tn-voice-mic-btn');
+    const statusEl = document.getElementById('tn-voice-status');
+    const inputEl = document.getElementById('voice-custom-query');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        if (statusEl) statusEl.textContent = 'Voice mic unavailable on this device/browser — type your trip below & tap Plan!';
+        if (inputEl) inputEl.focus();
+        return;
+    }
+
+    try {
+        if (_tnVoiceRec) {
+            try { _tnVoiceRec.stop(); } catch (e) {}
+        }
+        const rec = new SpeechRecognition();
+        _tnVoiceRec = rec;
+        rec.lang = _tnVoiceLang;
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        if (micBtn) micBtn.classList.add('listening');
+        if (statusEl) statusEl.textContent = _tnVoiceLang === 'hi-IN' ? 'Sun raha hoon... boliye (e.g. "Delhi se Manali 4 din 15000")' : 'Listening... speak naturally!';
+
+        let latestTranscript = '';
+        rec.onresult = (e) => {
+            let txt = '';
+            for (let i = 0; i < e.results.length; i++) {
+                txt += e.results[i][0].transcript;
+            }
+            latestTranscript = txt.trim();
+            if (inputEl) inputEl.value = latestTranscript;
+            window.updateVoicePreviewChips(latestTranscript);
+        };
+        rec.onerror = (ev) => {
+            if (micBtn) micBtn.classList.remove('listening');
+            if (statusEl) {
+                statusEl.textContent = ev.error === 'not-allowed'
+                    ? 'Microphone permission denied. Allow mic permission in Android/browser settings, or type below!'
+                    : 'Could not hear clearly. Tap mic to retry or type your trip below.';
+            }
+        };
+        rec.onend = () => {
+            if (micBtn) micBtn.classList.remove('listening');
+            if (latestTranscript) {
+                const parsed = parseVoiceCommand(latestTranscript);
+                if (parsed.toCity) {
+                    if (statusEl) statusEl.textContent = 'Got it! Planning your trip automatically...';
+                    setTimeout(() => {
+                        if (document.getElementById('sub-feature-modal')?.style.display === 'flex') {
+                            window.applyVoiceQuery(latestTranscript, true);
+                        }
+                    }, 950);
+                } else if (statusEl) {
+                    statusEl.textContent = 'Add a destination and tap Plan My Trip!';
+                }
+            }
+        };
+        rec.start();
+    } catch (e) {
+        if (micBtn) micBtn.classList.remove('listening');
+        if (statusEl) statusEl.textContent = 'Mic error — please type your trip below.';
+    }
+};
+
+window.openVoiceAssistantModal = function (autoStart = true) {
     let subModal = document.getElementById('sub-feature-modal');
     if (!subModal) {
         subModal = document.createElement('div');
@@ -5377,86 +5794,54 @@ window.openVoiceAssistantModal = function () {
         document.body.appendChild(subModal);
     }
     subModal.innerHTML = `
-    <div class="modal-content glassmorphism" style="max-width:520px; border-radius:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(48, 46, 92, 0.08); padding-bottom:0.8rem;">
-            <h3 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px; font-size:1.25rem;">
-                <i class="fa-solid fa-microphone-lines" style="color:var(--primary)"></i> Smart Trip Voice & Command Assistant
+    <div class="modal-content tn-voice-dialog" style="max-width:500px; border-radius:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <h3 style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-microphone-lines" style="color:var(--primary)"></i> Smart Voice Trip Planner
             </h3>
-            <button onclick="document.getElementById('sub-feature-modal').style.display='none'" style="background:none; border:none; color:#56557b; font-size:1.3rem; cursor:pointer;">
+            <button type="button" onclick="if(_tnVoiceRec){try{_tnVoiceRec.stop();}catch(e){}} document.getElementById('sub-feature-modal').style.display='none'" style="background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <p style="color:#56557b; font-size:0.88rem; margin-bottom:1rem; line-height:1.45;">
-            Choose a quick travel command below or type your custom itinerary prompt:
-        </p>
-        <div style="display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.2rem;">
-            <button onclick="applyVoiceQuery('Trip to Goa for 3 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-                <span>🏖️ <strong>Goa Getaway:</strong> "Trip to Goa for 3 days"</span>
-                <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
+
+        <div class="tn-voice-lang-row">
+            <button type="button" class="tn-voice-lang-btn ${_tnVoiceLang === 'en-IN' ? 'active' : ''}" data-lang="en-IN" onclick="setVoiceAssistantLang('en-IN')">English / Hinglish</button>
+            <button type="button" class="tn-voice-lang-btn ${_tnVoiceLang === 'hi-IN' ? 'active' : ''}" data-lang="hi-IN" onclick="setVoiceAssistantLang('hi-IN')">हिन्दी (Hindi)</button>
+        </div>
+
+        <div class="tn-voice-mic-center">
+            <button type="button" id="tn-voice-mic-btn" class="tn-voice-mic-btn" onclick="startVoiceListeningInModal()" aria-label="Start voice input">
+                <i class="fa-solid fa-microphone"></i>
             </button>
-            <button onclick="applyVoiceQuery('From Delhi to Manali for 5 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-                <span>🏔️ <strong>Mountain Roadtrip:</strong> "From Delhi to Manali for 5 days"</span>
-                <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
-            </button>
-            <button onclick="applyVoiceQuery('Trip to Paris for 4 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-                <span>🗼 <strong>European City:</strong> "Trip to Paris for 4 days"</span>
-                <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
-            </button>
-            <button onclick="applyVoiceQuery('Trip to Dubai for 3 days')" style="text-align:left; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); padding:0.65rem 0.9rem; border-radius:10px; color:#242346; font-size:0.85rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-                <span>✨ <strong>Desert & Skyline:</strong> "Trip to Dubai for 3 days"</span>
-                <i class="fa-solid fa-arrow-right" style="color:var(--primary); font-size:0.75rem;"></i>
+            <div id="tn-voice-status" class="tn-voice-status">Tap mic &amp; say where, how many days &amp; budget!</div>
+        </div>
+
+        <div id="tn-voice-chips" class="tn-voice-chips">
+            <span class="tn-voice-chip muted">Speak or type: "Delhi se Manali 4 din budget 15000"</span>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; margin-top:0.85rem;">
+            <input type="text" id="voice-custom-query" placeholder="e.g. Delhi se Manali 4 din ke liye budget 15000" class="glass-select" style="flex:1;" oninput="updateVoicePreviewChips(this.value)" onkeypress="if(event.key==='Enter') applyVoiceQuery(this.value, true)">
+            <button type="button" onclick="applyVoiceQuery(document.getElementById('voice-custom-query').value, true)" class="btn tn-voice-plan-btn">
+                Plan Trip
             </button>
         </div>
-        <div style="display:flex; gap:0.5rem;">
-            <input type="text" id="voice-custom-query" placeholder="Type prompt (e.g. Plan trip to Ladakh for 6 days)..." class="glass-select" style="flex:1;" onkeypress="if(event.key==='Enter') applyVoiceQuery(this.value)">
-            <button onclick="applyVoiceQuery(document.getElementById('voice-custom-query').value)" class="btn" style="background:var(--primary); color:#242346; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600;">
-                Apply
-            </button>
+
+        <div class="tn-voice-examples">
+            <button type="button" onclick="document.getElementById('voice-custom-query').value=this.dataset.cmd; updateVoicePreviewChips(this.dataset.cmd); applyVoiceQuery(this.dataset.cmd, true);" data-cmd="Delhi se Manali jana hai 4 din ke liye budget 15000">Delhi → Manali · 4 din · ₹15k</button>
+            <button type="button" onclick="document.getElementById('voice-custom-query').value=this.dataset.cmd; updateVoicePreviewChips(this.dataset.cmd); applyVoiceQuery(this.dataset.cmd, true);" data-cmd="From Mumbai to Goa for 3 days budget 20000 for 2 people">Mumbai → Goa · 3 days · ₹20k</button>
         </div>
     </div>
     `;
     subModal.style.display = 'flex';
+    if (autoStart) setTimeout(() => window.startVoiceListeningInModal(), 220);
 };
 
 document.addEventListener('DOMContentLoaded', () => {
     const voiceBtn = document.getElementById('voice-search-btn');
-
     if (voiceBtn) {
         voiceBtn.addEventListener('click', () => {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (SpeechRecognition) {
-                try {
-                    const recognition = new SpeechRecognition();
-                    recognition.lang = 'en-US';
-                    recognition.interimResults = false;
-
-                    voiceBtn.style.color = 'var(--primary)';
-                    voiceBtn.innerHTML = '<i class="fa-solid fa-microphone-lines fa-beat"></i>';
-
-                    recognition.addEventListener('result', (e) => {
-                        const transcript = e.results[0][0].transcript;
-                        window.applyVoiceQuery(transcript);
-                        voiceBtn.style.color = 'var(--success)';
-                        voiceBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
-                        setTimeout(() => {
-                            voiceBtn.style.color = 'var(--text-muted)';
-                            voiceBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
-                        }, 2000);
-                    });
-
-                    recognition.addEventListener('error', () => {
-                        voiceBtn.style.color = 'var(--text-muted)';
-                        voiceBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
-                        window.openVoiceAssistantModal();
-                    });
-
-                    recognition.start();
-                } catch (e) {
-                    window.openVoiceAssistantModal();
-                }
-            } else {
-                window.openVoiceAssistantModal();
-            }
+            window.openVoiceAssistantModal(true);
         });
     }
 });
@@ -6191,81 +6576,16 @@ document.addEventListener('click', (e) => {
 
 const REAL_DEFAULT_NOTIFICATIONS = [
     {
-        id: 'notif-1',
-        icon: 'fa-plane-departure',
-        iconColor: '#34335a',
-        tag: 'Flight Drop',
-        badgeColor: '#34335a',
-        title: 'Flight Price Drop: Delhi ➔ Goa ✈️',
-        message: 'Non-stop IndiGo flight dropped to ₹3,999 for this weekend! Only 4 seats left at this price.',
-        time: '10m ago',
-        actionText: 'Book Flight',
-        actionType: 'flight',
-        is_read: false
-    },
-    {
-        id: 'notif-2',
+        id: 'notif-privacy-welcome',
         icon: 'fa-shield-halved',
         iconColor: '#302e5c',
-        tag: 'Privacy Active',
+        tag: 'Account Private',
         badgeColor: '#302e5c',
-        title: 'Your Account Is Private & Isolated 🛡️',
-        message: 'Only you can view your saved trips, bookings, messages, and profile photo on this device.',
-        time: 'Just now',
-        actionText: 'Privacy Settings',
-        actionType: 'rewards',
-        is_read: false
-    },
-    {
-        id: 'notif-3',
-        icon: 'fa-hotel',
-        iconColor: '#34335a',
-        tag: 'Stay Deal',
-        badgeColor: '#34335a',
-        title: '15% Off Snow Valley Resort & Spa 🏨',
-        message: 'Limited flash deal: Save ₹1,500 on luxury mountain suites with complimentary organic breakfast.',
-        time: '2h ago',
-        actionText: 'View Deal',
-        actionType: 'hotel',
-        is_read: false
-    },
-    {
-        id: 'notif-4',
-        icon: 'fa-suitcase-rolling',
-        iconColor: '#302e5c',
-        tag: 'Packing Tip',
-        badgeColor: '#302e5c',
-        title: 'Smart Packing Checklist Reminder 🧳',
-        message: 'Traveling to high altitudes in 3 days? Ensure you have thermal windcheater & power banks checked.',
-        time: '5h ago',
-        actionText: 'Check List',
-        actionType: 'packing',
-        is_read: false
-    },
-    {
-        id: 'notif-5',
-        icon: 'fa-sun',
-        iconColor: '#34335a',
-        tag: 'Live Weather',
-        badgeColor: '#34335a',
-        title: 'Clear Skies & 21°C in Himachal ☀️',
-        message: 'Ideal trekking weather expected across Manali and Solang Valley for the next 48 hours.',
-        time: 'Yesterday',
-        actionText: 'Live Weather',
-        actionType: 'weather',
-        is_read: true
-    },
-    {
-        id: 'notif-6',
-        icon: 'fa-gift',
-        iconColor: '#34335a',
-        tag: 'Bonus Credit',
-        badgeColor: '#34335a',
-        title: '₹250 Referral Credit Received 🎁',
-        message: 'Your friend Priya joined with your code TRIP-7492. ₹250 travel credits added to your wallet!',
-        time: '2d ago',
-        actionText: 'View Wallet',
-        actionType: 'rewards',
+        title: 'Welcome to TripoNext Live',
+        message: 'Your trips, photos, and chats stay isolated to your account. Buddy requests & messages appear here in real time.',
+        time: 'Active',
+        actionText: 'Open Buddies',
+        actionType: 'buddy',
         is_read: true
     }
 ];
@@ -6346,29 +6666,62 @@ window.loadNotifications = async function () {
     const listEl = document.getElementById('notif-list');
     if (!listEl) return;
 
-    let notifs = getStoredNotifications();
-    const unreadCount = notifs.filter(n => !n.is_read).length;
+    const escN = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let serverNotifs = [];
+    try {
+        const token = localStorage.getItem('token');
+        if (token) {
+            const res = await fetch('/api/notifications', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const raw = await res.json();
+                serverNotifs = (Array.isArray(raw) ? raw : []).map(n => ({
+                    id: `srv-${n.id}`,
+                    icon: n.type === 'buddy' || n.type === 'buddy_message' ? 'fa-user-group' : 'fa-bell',
+                    iconColor: '#302e5c',
+                    tag: n.type === 'buddy_message' ? 'New Message' : (n.type === 'buddy' ? 'Buddy Request' : 'Alert'),
+                    badgeColor: '#302e5c',
+                    title: n.title || 'TripoNext Alert',
+                    message: n.message || '',
+                    time: n.created_at ? new Date(n.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'Now',
+                    actionText: n.actionType === 'buddy' ? 'Open Chats' : 'View',
+                    actionType: n.actionType || 'buddy',
+                    is_read: Boolean(n.is_read)
+                }));
+            }
+        }
+    } catch (e) {}
+
+    let localNotifs = getStoredNotifications();
+    // Filter out any old dummy default IDs cached on upgraded phones
+    const legacyDummyIds = new Set(['notif-1', 'notif-2', 'notif-3', 'notif-4', 'notif-5', 'notif-6']);
+    localNotifs = localNotifs.filter(n => !legacyDummyIds.has(n.id));
+    const notifs = [...serverNotifs, ...localNotifs];
+    const displayNotifs = notifs.length ? notifs : REAL_DEFAULT_NOTIFICATIONS;
+
+    const unreadCount = displayNotifs.filter(n => !n.is_read).length;
     if (countBadge) {
         countBadge.textContent = unreadCount;
         countBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
     }
 
-    listEl.innerHTML = notifs.map(n => `
-        <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick('${n.id}', '${n.actionType}')">
+    listEl.innerHTML = displayNotifs.map(n => `
+        <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick('${escN(n.id)}', '${escN(n.actionType)}')">
             <div class="notif-item-top">
                 <div class="notif-item-title">
-                    <i class="fa-solid ${n.icon}" style="color:${n.iconColor}; font-size:0.95rem;"></i>
-                    <span>${n.title}</span>
+                    <i class="fa-solid ${escN(n.icon)}" style="color:${escN(n.iconColor)}; font-size:0.95rem;"></i>
+                    <span>${escN(n.title)}</span>
                 </div>
-                <span class="notif-item-time">${n.time}</span>
+                <span class="notif-item-time">${escN(n.time)}</span>
             </div>
-            <div class="notif-item-desc">${n.message}</div>
+            <div class="notif-item-desc">${escN(n.message)}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-                <span class="notif-item-badge" style="background:${n.badgeColor}22; color:${n.badgeColor}; border:1px solid ${n.badgeColor}44;">
-                    ${n.tag}
+                <span class="notif-item-badge" style="background:${escN(n.badgeColor)}22; color:${escN(n.badgeColor)}; border:1px solid ${escN(n.badgeColor)}44;">
+                    ${escN(n.tag)}
                 </span>
                 <span style="font-size:0.75rem; color:var(--primary); font-weight:600; display:inline-flex; align-items:center; gap:4px;">
-                    ${n.actionText} <i class="fa-solid fa-arrow-right" style="font-size:0.65rem;"></i>
+                    ${escN(n.actionText)} <i class="fa-solid fa-arrow-right" style="font-size:0.65rem;"></i>
                 </span>
             </div>
         </div>
@@ -6380,10 +6733,14 @@ window.markAllNotificationsRead = async function () {
     notifs.forEach(n => n.is_read = true);
     saveStoredNotifications(notifs);
     try {
-        await fetch('/api/notifications/read-all', { method: 'POST' });
+        const token = localStorage.getItem('token');
+        await fetch('/api/notifications/read-all', {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
     } catch (e) { }
     loadNotifications();
-    if (window.showAppToast) showAppToast('All notifications marked as read! ✓', 'info');
+    if (window.showAppToast) showAppToast('All notifications marked as read!', 'info');
 };
 
 // ========================================================

@@ -1,14 +1,16 @@
 {
-  "version": "2.9.0",
-  "build": 290,
+  "version": "3.0.0",
+  "build": 300,
   "released_at": "2026-12-28",
   "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
   "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
   "force_update": false,
   "notes": [
-    "Fixed Firestore saving & loading (zero composite-index errors)",
-    "Added From -> To route planning with live distance & autocomplete",
-    "Fixed Gemini AI Assistant live replies with chat history",
-    "Added visible Change Name button & cleaner Profile editing"
+    "Fixed AI Assistant live replies (upgraded to Gemini 3.8 Flash)",
+    "Added interactive Profile Photo zoom & drag cropper",
+    "Removed all dummy data & launched live multi-user Buddies + 2-way Chat",
+    "Upgraded Voice-to-Trip planner for natural Hindi & English commands",
+    "Fixed Live Weather geocoding (Photon + Open-Meteo, zero Paris fallback)",
+    "Improved Dark Mode smoky-grey text contrast on Login, Footer & all pages"
   ]
 }

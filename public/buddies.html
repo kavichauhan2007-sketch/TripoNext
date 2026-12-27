@@ -10,18 +10,18 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Find Travel Buddies - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=290" defer></script>
-    <script src="destination-autocomplete.js?v=2" defer></script>
+    <script src="app-updater.js?v=300" defer></script>
+    <script src="destination-autocomplete.js?v=3" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=47">
+    <link rel="stylesheet" href="style.css?v=48">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=11">
+    <link rel="stylesheet" href="dark-mode.css?v=12">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -214,7 +214,7 @@
             <a href="community.html" class="ed-top-link">Moments</a>
         </div>
         <div class="user-profile">
-            <!-- User name injected via script.js?v=23 -->
+            <!-- User name injected via script.js?v=45 -->
         </div>
     </nav>
 
@@ -222,43 +222,61 @@
         style="padding-top: 2rem; max-width: 1280px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem;">
 
         <div class="explore-hero-card"
-            style="margin-bottom: 2rem; background: rgba(233, 232, 248, 0.4); padding: 2rem; border-radius: 16px; border: 1px solid rgba(48, 46, 92, 0.1);">
-            <div class="page-header">
+            style="margin-bottom: 1.5rem; background: rgba(233, 232, 248, 0.4); padding: 2rem; border-radius: 16px; border: 1px solid rgba(48, 46, 92, 0.1);">
+            <div class="page-header" style="flex-wrap: wrap; gap: 1rem;">
                 <div>
-                    <h1 style="font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; color: #242346;">
-                        Find Travel Buddies
+                    <h1 style="font-size: 2.1rem; font-weight: 700; margin-bottom: 0.4rem; color: #242346;">
+                        Live Travel Buddies
                     </h1>
-                    <p style="color: #56557b; font-size: 1rem; margin: 0;">
-                        Join verified travelers on their upcoming trips and share the experience.
+                    <p style="color: #56557b; font-size: 0.96rem; margin: 0;">
+                        Post your trip so real TripoNext travelers can see it, request to join, and chat directly.
                     </p>
                 </div>
-                <button class="create-trip-btn" onclick="openCreateTripModal()">
-                    <i class="fa-solid fa-plus"></i> Post a Trip
+                <button class="create-trip-btn" onclick="openCreateTripModal()"
+                    style="background: var(--primary); color: #242346; font-weight: 700; border: none; padding: 0.72rem 1.3rem;">
+                    <i class="fa-solid fa-plus"></i> Post a Live Trip
                 </button>
             </div>
 
-            <!-- Filters -->
-            <div style="display: flex; gap: 0.8rem; margin-top: 1.5rem; flex-wrap: wrap; align-items: center;">
+            <!-- Live Tabs: Explore Trips | My Chats / Inbox -->
+            <div class="tn-buddies-tabs" role="tablist">
+                <button type="button" class="tn-buddy-tab active" id="tab-buddy-trips" onclick="switchBuddiesTab('trips')">
+                    <i class="fa-solid fa-compass"></i> Trips <span class="tn-tab-badge" id="buddy-trips-count">0</span>
+                </button>
+                <button type="button" class="tn-buddy-tab" id="tab-buddy-inbox" onclick="switchBuddiesTab('inbox')">
+                    <i class="fa-solid fa-comments"></i> My Chats <span class="tn-tab-badge" id="buddy-inbox-count">0</span>
+                </button>
+            </div>
+
+            <!-- Filters (shown on Trips tab) -->
+            <div id="buddy-filters-row"
+                style="display: flex; gap: 0.8rem; margin-top: 1.2rem; flex-wrap: wrap; align-items: center;">
                 <div style="position: relative; flex: 1; min-width: 220px;">
                     <i class="fa-solid fa-magnifying-glass"
                         style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #56557b;"></i>
-                    <input type="text" id="buddy-search-input"
-                        placeholder="Search destinations (e.g. Manali, Gokarna, Spiti)..."
+                    <input type="text" id="buddy-search-input" placeholder="Search origin, destination, or organizer..."
                         style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.6rem; border-radius: 12px; border: 1px solid rgba(48, 46, 92, 0.18); background: rgba(233, 232, 248, 0.6); color: #242346; outline: none;"
                         oninput="filterBuddies()">
                 </div>
                 <select id="buddy-month-select"
                     style="padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid rgba(48, 46, 92, 0.18); background: rgba(233, 232, 248, 0.85); color: #242346; outline: none; cursor: pointer; min-width: 140px;"
                     onchange="filterBuddies()">
-                    <option value="all">📅 Any Month</option>
-                    <option value="Oct">October</option>
-                    <option value="Nov">November</option>
-                    <option value="Dec">December</option>
-                    <option value="Jan">January</option>
-                    <option value="Feb">February</option>
+                    <option value="all">Any Month</option>
+                    <option value="jan">January</option>
+                    <option value="feb">February</option>
+                    <option value="mar">March</option>
+                    <option value="apr">April</option>
+                    <option value="may">May</option>
+                    <option value="jun">June</option>
+                    <option value="jul">July</option>
+                    <option value="aug">August</option>
+                    <option value="sep">September</option>
+                    <option value="oct">October</option>
+                    <option value="nov">November</option>
+                    <option value="dec">December</option>
                 </select>
                 <button onclick="clearBuddyFilters()" class="btn-small"
-                    style="background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(255, 255, 255, 0.96); color: #1F1E42; border-radius: 12px; padding: 0.75rem 1.2rem; cursor: pointer; font-weight: 600;"
+                    style="background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(48, 46, 92, 0.15); color: #1F1E42; border-radius: 12px; padding: 0.75rem 1.1rem; cursor: pointer; font-weight: 600;"
                     title="Clear filters">
                     <i class="fa-solid fa-rotate-left"></i> Reset
                 </button>
@@ -266,7 +284,13 @@
         </div>
 
         <div class="buddies-grid" id="buddies-container">
-            <!-- Dynamic Cards Will Be Injected Here -->
+            <div style="grid-column:1/-1; text-align:center; padding:2.5rem; color:var(--text-muted);">
+                <i class="fa-solid fa-spinner fa-spin fa-lg"></i> Loading live buddy trips...
+            </div>
+        </div>
+
+        <div id="buddy-inbox-container" style="display: none; margin-top: 1.5rem;">
+            <!-- Real 2-way conversations injected here -->
         </div>
 
     </main>
@@ -275,20 +299,20 @@
     <div id="join-modal" class="modal-overlay">
         <div class="modal-card">
             <h3 style="margin-top:0; color:#242346;"><i class="fa-solid fa-handshake"></i> Send Join Request</h3>
-            <p style="color: #5b7ec2; font-size: 0.9rem; margin-bottom: 1.5rem;">Introduce yourself to the trip
-                organizer.</p>
+            <p id="join-modal-subtitle" style="color: #56557b; font-size: 0.9rem; margin-bottom: 1.2rem;">Introduce
+                yourself to the trip organizer.</p>
 
-            <label style="color:#242346; display:block; margin-bottom:0.5rem;">Message</label>
+            <label style="color:#242346; display:block; margin-bottom:0.5rem; font-weight:600;">Message</label>
             <textarea id="join-message" rows="4"
-                placeholder="Hi! I'm interested in joining your trip to Manali. I love road trips..."
-                style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-family: inherit; resize: vertical; margin-bottom: 1.5rem;"></textarea>
+                placeholder="Hi! I'm interested in joining your trip. Let's coordinate dates and pickup!"
+                style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-family: inherit; resize: vertical; margin-bottom: 1.2rem;"></textarea>
 
             <div style="display: flex; gap: 1rem;">
                 <button class="btn-small"
                     style="background: transparent; border: 1px solid rgba(48, 46, 92, 0.3); color: #242346; padding: 0.8rem; border-radius: 8px; flex: 1; cursor: pointer;"
                     onclick="closeJoinModal()">Cancel</button>
-                <button class="btn-small"
-                    style="background: var(--primary); color: #242346; border: none; padding: 0.8rem; border-radius: 8px; flex: 1; font-weight: 600; cursor: pointer;"
+                <button class="btn-small" id="join-submit-btn"
+                    style="background: var(--primary); color: #242346; border: none; padding: 0.8rem; border-radius: 8px; flex: 1; font-weight: 700; cursor: pointer;"
                     onclick="submitJoinRequest()">Send Request</button>
             </div>
         </div>
@@ -297,28 +321,40 @@
     <!-- Create Trip Modal -->
     <div id="create-trip-modal" class="modal-overlay">
         <div class="modal-card">
-            <h3 style="margin-top:0; color:#242346;"><i class="fa-solid fa-map-location-dot"></i> Post a Trip</h3>
-            <p style="color: #5b7ec2; font-size: 0.9rem; margin-bottom: 1.5rem;">Looking for travel buddies? Share your
-                plan with the community.</p>
+            <h3 style="margin-top:0; color:#242346;"><i class="fa-solid fa-map-location-dot"></i> Post a Live Trip</h3>
+            <p style="color: #56557b; font-size: 0.88rem; margin-bottom: 1.2rem;">Visible to all logged-in TripoNext
+                users. Your email &amp; phone stay private.</p>
 
-            <input type="text" id="post-dest" placeholder="Destination (e.g. Manali, Himachal)"
-                style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; margin-bottom: 1rem;">
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <input type="text" id="post-dates" placeholder="Dates (e.g. 15 Oct - 20 Oct)"
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+                <input type="text" id="post-origin" placeholder="From (e.g. Delhi)"
                     style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346;">
-                <input type="number" id="post-seats" placeholder="Seats (e.g. 2)" min="1" max="10"
+                <input type="text" id="post-dest" placeholder="To (e.g. Manali)"
                     style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346;">
             </div>
 
-            <div style="margin-bottom: 1rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+                <input type="text" id="post-dates" placeholder="Dates (e.g. 15 Jan - 20 Jan)"
+                    style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346;">
+                <input type="number" id="post-seats" placeholder="Open Seats (e.g. 2)" min="1" max="20"
+                    style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346;">
+            </div>
+
+            <div style="margin-bottom: 0.85rem;">
                 <input type="text" id="post-budget" placeholder="Budget (e.g. ₹8,000 / person)"
                     style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346;">
             </div>
 
-            <div style="margin-bottom: 1.5rem;">
+            <div class="tn-inc-picker" style="margin-bottom: 0.9rem;">
+                <label class="tn-inc-chip"><input type="checkbox" value="🚗 Car / Drive" checked> 🚗 Car / Drive</label>
+                <label class="tn-inc-chip"><input type="checkbox" value="🏨 Hotel / Stay" checked> 🏨 Stay</label>
+                <label class="tn-inc-chip"><input type="checkbox" value="🚆 Train / Flight"> 🚆 Transit</label>
+                <label class="tn-inc-chip"><input type="checkbox" value="🥘 Food Split"> 🥘 Food Split</label>
+                <label class="tn-inc-chip"><input type="checkbox" value="⛺ Camping"> ⛺ Camping</label>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
                 <textarea id="post-desc" rows="3"
-                    placeholder="Describe the trip vibe (e.g. Driving down from Delhi, splitting fuel & hotel. Solang valley trek!)"
+                    placeholder="Share the plan, route vibe, pickup city, or preferred co-travelers..."
                     style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(233, 232, 248, 0.6); border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-family: inherit; resize: vertical;"></textarea>
             </div>
 
@@ -326,227 +362,309 @@
                 <button class="btn-small"
                     style="background: transparent; border: 1px solid rgba(48, 46, 92, 0.3); color: #242346; padding: 0.8rem; border-radius: 8px; flex: 1; cursor: pointer;"
                     onclick="closeCreateTripModal()">Cancel</button>
-                <button class="btn-small"
-                    style="background: var(--primary); color: #242346; border: none; padding: 0.8rem; border-radius: 8px; flex: 1; font-weight: 600; cursor: pointer;"
-                    onclick="submitCreateTrip()">Post Trip</button>
+                <button class="btn-small" id="post-trip-submit-btn"
+                    style="background: var(--primary); color: #242346; border: none; padding: 0.8rem; border-radius: 8px; flex: 1; font-weight: 700; cursor: pointer;"
+                    onclick="submitCreateTrip()">Publish Live Trip</button>
             </div>
         </div>
     </div>
 
-    <!-- Chat Modal -->
+    <!-- Real 2-Way Chat Modal -->
     <div id="chat-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center;">
         <div class="chat-modal-content">
             <div class="chat-header">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div id="chat-avatar" class="user-avatar" style="width: 38px; height: 38px; font-size: 1rem;">R
-                    </div>
+                    <div id="chat-avatar" class="user-avatar"
+                        style="width: 40px; height: 40px; font-size: 1rem; overflow: hidden;">T</div>
                     <div>
-                        <h4 id="chat-organizer-name" style="margin: 0; color: #242346; font-size: 0.95rem;">Rahul S.
+                        <h4 id="chat-organizer-name" style="margin: 0; color: #242346; font-size: 0.96rem;">Traveler
                         </h4>
-                        <span id="chat-trip-desc" style="font-size: 0.75rem; color: #34335a;"><i
-                                class="fa-solid fa-circle" style="font-size: 0.5rem;"></i> Active • Manali Trip</span>
+                        <span id="chat-trip-desc"
+                            style="font-size: 0.75rem; color: #56557b; display: inline-flex; align-items: center; gap: 5px;">
+                            <span class="tn-chat-poll-dot"></span> Live Chat
+                        </span>
                     </div>
                 </div>
                 <button onclick="closeChatModal()"
-                    style="background: none; border: none; color: #56557b; font-size: 1.2rem; cursor: pointer;"><i
+                    style="background: none; border: none; color: #56557b; font-size: 1.25rem; cursor: pointer;"><i
                         class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="chat-messages" class="chat-messages-container"></div>
-            <!-- Quick Prompts -->
-            <div
-                style="display: flex; gap: 6px; padding: 6px 12px; background: rgba(36, 35, 70, 0.3); overflow-x: auto;">
+            <div class="tn-chat-quick-bar" style="display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto;">
                 <button onclick="sendQuickPrompt('Hey! Is there still a seat available?')"
-                    style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; white-space: nowrap; cursor: pointer;">Seats
-                    available? 💺</button>
+                    style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.14); color: #34335a; font-size: 0.75rem; padding: 4px 9px; border-radius: 12px; white-space: nowrap; cursor: pointer;">Seats
+                    available?</button>
                 <button onclick="sendQuickPrompt('What is the pickup point and time?')"
-                    style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; white-space: nowrap; cursor: pointer;">Pickup
-                    location? 🚗</button>
-                <button onclick="sendQuickPrompt('Can we split hotel & fuel expenses equally?')"
-                    style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; white-space: nowrap; cursor: pointer;">Split
-                    expenses? 💸</button>
+                    style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.14); color: #34335a; font-size: 0.75rem; padding: 4px 9px; border-radius: 12px; white-space: nowrap; cursor: pointer;">Pickup
+                    point?</button>
+                <button onclick="sendQuickPrompt('Can we split stay and transport equally?')"
+                    style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.14); color: #34335a; font-size: 0.75rem; padding: 4px 9px; border-radius: 12px; white-space: nowrap; cursor: pointer;">Split
+                    budget?</button>
             </div>
             <div class="chat-input-bar">
-                <input type="text" id="chat-input" placeholder="Type a message to organizer..."
-                    style="flex: 1; padding: 0.7rem 1rem; border-radius: 8px; background: rgba(48, 46, 92, 0.07); border: 1px solid rgba(48, 46, 92, 0.12); color: #242346; outline: none;"
+                <input type="text" id="chat-input" placeholder="Write a message..."
+                    style="flex: 1; padding: 0.7rem 1rem; border-radius: 8px; background: rgba(48, 46, 92, 0.07); border: 1px solid rgba(48, 46, 92, 0.14); color: #242346; outline: none;"
                     onkeypress="if(event.key==='Enter') sendChatMessage()">
                 <button onclick="sendChatMessage()"
-                    style="background: var(--primary); color: #242346; border: none; padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer;"><i
+                    style="background: var(--primary); color: #242346; border: none; padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer;"><i
                         class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
     </div>
 
     <script>
-        let trips = [
-            {
-                id: 1,
-                user: "Rahul S.",
-                verified: true,
-                destination: "Manali, Himachal",
-                dates: "15 Oct – 20 Oct",
-                seats: 2,
-                budget: "₹8,000 / person",
-                inclusions: ["🚗 Car", "🏨 Hotel"],
-                desc: "Planning a chill road trip to Manali. Driving down from Delhi. Looking for two cool people to split the fuel and hotel costs. We will cover Solang Valley and Sissu."
-            },
-            {
-                id: 2,
-                user: "Ananya D.",
-                verified: true,
-                destination: "Gokarna, Karnataka",
-                dates: "2 Nov – 6 Nov",
-                seats: 3,
-                budget: "₹12,000 / person",
-                inclusions: ["✈️ Flights", "🏕️ Stay"],
-                desc: "Beach hopping and cafe crawling in Gokarna! Booked a beautiful beachside hostel. Hit me up if you vibe with sunsets and acoustic music."
-            },
-            {
-                id: 3,
-                user: "Vikram R.",
-                verified: false,
-                destination: "Spiti Valley Circuit",
-                dates: "10 Nov – 18 Nov",
-                seats: 1,
-                budget: "₹18,000 / person",
-                inclusions: ["🚙 4x4 SUV", "⛺ Camps"],
-                desc: "Doing the complete Spiti winter circuit. It will be freezing but epic. Need one adventurous person who can handle extreme weather and long drives."
-            },
-            {
-                id: 4,
-                user: "Priya M.",
-                verified: true,
-                destination: "Udaipur, Rajasthan",
-                dates: "24 Oct – 28 Oct",
-                seats: 2,
-                budget: "₹15,000 / person",
-                inclusions: ["🏨 Heritage Stay", "🥘 Food"],
-                desc: "A cultural and royal getaway to the city of lakes! We have booked a nice heritage property. Looking for travel buddies who love history and photography."
+        let liveTrips = [];
+        let liveConversations = [];
+        let activeTab = 'trips';
+        let selectedJoinTrip = null;
+        let currentPeerId = '';
+        let currentPeerName = '';
+        let currentChatTripId = '';
+        let currentChatTripDest = '';
+        let chatPollTimer = null;
+
+        function escBuddy(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getAuthHeaders(withJson = false) {
+            const token = localStorage.getItem('token');
+            const h = {};
+            if (withJson) h['Content-Type'] = 'application/json';
+            if (token) h['Authorization'] = `Bearer ${token}`;
+            return h;
+        }
+
+        function renderAvatarHtml(name, photoUrl, size = 45) {
+            const initial = escBuddy((name || 'T').trim().charAt(0).toUpperCase() || 'T');
+            if (photoUrl && (photoUrl.startsWith('data:image/') || photoUrl.startsWith('https://'))) {
+                return `<img src="${escBuddy(photoUrl)}" alt="${escBuddy(name)}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;">`;
             }
-        ];
+            return initial;
+        }
 
-        let currentChatBuddy = "Rahul S.";
-        let currentChatTrip = "Manali, Himachal";
+        function formatRelativeTime(iso) {
+            if (!iso) return '';
+            const diffMin = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+            if (isNaN(diffMin) || diffMin < 1) return 'Just now';
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const hr = Math.floor(diffMin / 60);
+            if (hr < 24) return `${hr}h ago`;
+            return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        }
 
-        function renderTrips(filterQuery = '', filterMonth = 'all') {
+        function switchBuddiesTab(tab) {
+            activeTab = tab;
+            const tripsTab = document.getElementById('tab-buddy-trips');
+            const inboxTab = document.getElementById('tab-buddy-inbox');
+            const filtersRow = document.getElementById('buddy-filters-row');
+            const tripsEl = document.getElementById('buddies-container');
+            const inboxEl = document.getElementById('buddy-inbox-container');
+
+            if (tab === 'inbox') {
+                tripsTab?.classList.remove('active');
+                inboxTab?.classList.add('active');
+                if (filtersRow) filtersRow.style.display = 'none';
+                if (tripsEl) tripsEl.style.display = 'none';
+                if (inboxEl) inboxEl.style.display = 'block';
+                loadConversations();
+            } else {
+                inboxTab?.classList.remove('active');
+                tripsTab?.classList.add('active');
+                if (filtersRow) filtersRow.style.display = 'flex';
+                if (inboxEl) inboxEl.style.display = 'none';
+                if (tripsEl) tripsEl.style.display = 'grid';
+                loadLiveBuddyTrips();
+            }
+        }
+
+        async function loadLiveBuddyTrips() {
             const container = document.getElementById('buddies-container');
-            container.innerHTML = '';
-
-            // Merge with current user's custom posted trips (isolated storage)
-            const localCustomTrips = window.tnGetUserStorage ? window.tnGetUserStorage('postedTrips', []) : [];
-            const escBuddy = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-            let allTrips = [...localCustomTrips, ...trips];
-
-            // Filter logic
-            const q = filterQuery.toLowerCase().trim();
-            if (q) {
-                allTrips = allTrips.filter(t =>
-                    (t.destination && t.destination.toLowerCase().includes(q)) ||
-                    (t.desc && t.desc.toLowerCase().includes(q)) ||
-                    (t.user && t.user.toLowerCase().includes(q))
-                );
-            }
-
-            if (filterMonth !== 'all') {
-                allTrips = allTrips.filter(t =>
-                    t.dates && t.dates.toLowerCase().includes(filterMonth.toLowerCase())
-                );
-            }
-
-            if (allTrips.length === 0) {
+            const q = (document.getElementById('buddy-search-input')?.value || '').trim();
+            const m = document.getElementById('buddy-month-select')?.value || 'all';
+            try {
+                const params = new URLSearchParams();
+                if (q) params.set('search', q);
+                if (m && m !== 'all') params.set('month', m);
+                const res = await fetch(`/api/buddy-trips?${params.toString()}`, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error('Could not load live buddy trips');
+                liveTrips = await res.json();
+                const badge = document.getElementById('buddy-trips-count');
+                if (badge) badge.textContent = String(liveTrips.length);
+                renderTrips(liveTrips, q, m);
+            } catch (e) {
                 container.innerHTML = `
-                    <div style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1.5rem; background: rgba(233, 232, 248, 0.5); border: 2px dashed rgba(48, 46, 92, 0.15); border-radius: 20px;">
-                        <i class="fa-solid fa-compass" style="font-size: 2.8rem; color: #df8a6c; margin-bottom: 1rem;"></i>
-                        <h3 style="color: #242346; margin: 0 0 0.5rem 0;">No matching travel trips found</h3>
-                        <p style="color: #df8a6c; font-size: 0.9rem; max-width: 440px; margin: 0 auto 1.5rem auto;">
-                            We couldn't find any trips for "${filterQuery || filterMonth}". You can be the first to post this adventure!
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: rgba(233, 232, 248, 0.4); border-radius: 18px;">
+                        <i class="fa-solid fa-wifi" style="font-size: 2rem; color: #56557b; margin-bottom: 0.7rem;"></i>
+                        <h3 style="margin: 0 0 0.4rem 0; color: #242346;">Unable to load live trips right now</h3>
+                        <p style="margin: 0 0 1rem 0; color: #56557b;">Please check your connection and try again.</p>
+                        <button class="create-trip-btn" onclick="loadLiveBuddyTrips()" style="display:inline-flex;">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderTrips(list, filterQuery = '', filterMonth = 'all') {
+            const container = document.getElementById('buddies-container');
+            if (!list || list.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1.5rem; background: rgba(233, 232, 248, 0.45); border: 2px dashed rgba(48, 46, 92, 0.16); border-radius: 20px;">
+                        <i class="fa-solid fa-compass" style="font-size: 2.8rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h3 style="color: #242346; margin: 0 0 0.5rem 0;">${filterQuery || (filterMonth && filterMonth !== 'all') ? 'No matching live trips found' : 'No buddy trips posted yet'}</h3>
+                        <p style="color: #56557b; font-size: 0.92rem; max-width: 440px; margin: 0 auto 1.4rem auto;">
+                            Be the first TripoNext traveler to publish a trip. Every other user will see it live and can message you directly!
                         </p>
-                        <button class="create-trip-btn" onclick="openCreateTripModal()" style="display: inline-flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-plus"></i> Post This Trip Now
+                        <button class="create-trip-btn" onclick="openCreateTripModal()" style="display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: #242346; border: none; font-weight: 700;">
+                            <i class="fa-solid fa-plus"></i> Post a Live Trip
                         </button>
                     </div>
                 `;
                 return;
             }
 
-            allTrips.forEach(trip => {
-                const verifiedIcon = trip.verified ? `<i class="fa-solid fa-circle-check" style="color: #f5b69e; font-size: 0.9rem;" title="Verified Traveler"></i>` : '';
+            container.innerHTML = list.map(trip => {
                 const inclusionsHTML = (trip.inclusions || []).map(inc => `<span class="inclusion-tag">${escBuddy(inc)}</span>`).join('');
-                const safeDest = escBuddy(String(trip.destination || '').replace(/'/g, ''));
-                const safeUser = escBuddy(String(trip.user || '').replace(/'/g, ''));
+                const routeText = trip.origin ? `${escBuddy(trip.origin)} → ${escBuddy(trip.destination)}` : escBuddy(trip.destination);
+                const ownerBadge = trip.is_mine
+                    ? `<span class="tn-my-trip-badge">Your Trip</span>`
+                    : '';
+                const actionsHTML = trip.is_mine
+                    ? `
+                        <button class="tn-delete-trip-btn" onclick="deleteBuddyTrip('${escBuddy(trip.id)}')" style="flex:1;">
+                            <i class="fa-solid fa-trash-can"></i> Delete Post
+                        </button>
+                        <button onclick="switchBuddiesTab('inbox')" style="background: rgba(48, 46, 92, 0.1); border: 1px solid rgba(48, 46, 92, 0.2); color: #242346; padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <i class="fa-solid fa-inbox"></i> Inbox
+                        </button>
+                    `
+                    : `
+                        <button class="join-btn" onclick="openJoinModal('${escBuddy(trip.id)}')" style="flex: 1;">
+                            <i class="fa-solid fa-paper-plane"></i> I'm Interested
+                        </button>
+                        <button class="tn-msg-btn" onclick="openChatForTrip('${escBuddy(trip.id)}')" style="background: rgba(48, 46, 92, 0.1); border: 1px solid rgba(48, 46, 92, 0.2); color: #242346; padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;" title="Message Organizer">
+                            <i class="fa-solid fa-comments"></i> Message
+                        </button>
+                    `;
 
-                const cardHTML = `
+                return `
                     <div class="buddy-card">
                         <div class="buddy-header">
                             <div class="user-info">
-                                <div class="user-avatar">${escBuddy((trip.user || 'U').charAt(0))}</div>
+                                <div class="user-avatar" style="overflow:hidden;">${renderAvatarHtml(trip.organizer_name, trip.organizer_photo_url, 45)}</div>
                                 <div class="user-details">
-                                    <h4>${escBuddy(trip.user)} ${verifiedIcon}</h4>
-                                    <span>Trip Organizer</span>
+                                    <h4 style="color:#242346;">${escBuddy(trip.organizer_name)} ${ownerBadge}</h4>
+                                    <span>${formatRelativeTime(trip.created_at) || 'Live Post'}</span>
                                 </div>
                             </div>
-                            <span class="seats-badge">${escBuddy(trip.seats)} ${trip.seats === 1 ? 'seat' : 'seats'} left</span>
+                            <span class="seats-badge">${escBuddy(trip.seats)} ${Number(trip.seats) === 1 ? 'seat' : 'seats'} left</span>
                         </div>
-                        
+
                         <div>
-                            <div class="trip-destination">${escBuddy(trip.destination)}</div>
-                            <p style="color: #34335a; font-size: 0.9rem; margin: 0.5rem 0 1rem 0; line-height: 1.4;">
-                                "${escBuddy(trip.desc)}"
+                            <div class="trip-destination tn-buddy-route" style="color:#242346;">${routeText}</div>
+                            <p style="color: #34335a; font-size: 0.9rem; margin: 0.45rem 0 0.8rem 0; line-height: 1.45;">
+                                "${escBuddy(trip.description)}"
                             </p>
                         </div>
-                        
+
                         <div class="trip-meta">
-                            <div class="meta-item">
-                                <i class="fa-regular fa-calendar"></i> ${escBuddy(trip.dates)}
-                            </div>
-                            <div class="meta-item">
-                                <i class="fa-solid fa-wallet"></i> ${escBuddy(trip.budget)}
-                            </div>
-                            <div class="inclusions" style="margin-top: 0.3rem;">
-                                ${inclusionsHTML}
-                            </div>
+                            <div class="meta-item"><i class="fa-regular fa-calendar"></i> ${escBuddy(trip.dates)}</div>
+                            <div class="meta-item"><i class="fa-solid fa-wallet"></i> ${escBuddy(trip.budget)}</div>
+                            ${trip.join_count > 0 ? `<div class="meta-item"><i class="fa-solid fa-user-check"></i> ${trip.join_count} interested</div>` : ''}
+                            ${inclusionsHTML ? `<div class="inclusions" style="margin-top:0.25rem;">${inclusionsHTML}</div>` : ''}
                         </div>
-                        
+
                         <div style="display: flex; gap: 0.6rem; margin-top: auto;">
-                            <button class="join-btn" onclick="openJoinModal(${trip.id})" style="flex: 1;">
-                                <i class="fa-solid fa-paper-plane"></i> Join Request
-                            </button>
-                            <button onclick="openChatModal('${safeUser}', '${safeDest}')" style="background: rgba(48, 46, 92, 0.1); border: 1px solid rgba(48, 46, 92, 0.2); color: #242346; padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;" title="Chat with Organizer">
-                                <i class="fa-solid fa-comments"></i> Chat
-                            </button>
+                            ${actionsHTML}
                         </div>
                     </div>
                 `;
-                container.innerHTML += cardHTML;
-            });
+            }).join('');
         }
 
+        let _buddyFilterTimer = null;
         function filterBuddies() {
-            const q = (document.getElementById('buddy-search-input')?.value || '').trim();
-            const m = document.getElementById('buddy-month-select')?.value || 'all';
-            renderTrips(q, m);
+            clearTimeout(_buddyFilterTimer);
+            _buddyFilterTimer = setTimeout(() => loadLiveBuddyTrips(), 220);
         }
 
         function clearBuddyFilters() {
-            if (document.getElementById('buddy-search-input')) document.getElementById('buddy-search-input').value = '';
-            if (document.getElementById('buddy-month-select')) document.getElementById('buddy-month-select').value = 'all';
-            renderTrips('', 'all');
+            const s = document.getElementById('buddy-search-input');
+            const m = document.getElementById('buddy-month-select');
+            if (s) s.value = '';
+            if (m) m.value = 'all';
+            loadLiveBuddyTrips();
+        }
+
+        async function deleteBuddyTrip(tripId) {
+            if (!confirm('Delete this live buddy trip post?')) return;
+            try {
+                const res = await fetch(`/api/buddy-trips/${encodeURIComponent(tripId)}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not delete trip');
+                if (window.showAppToast) window.showAppToast('Trip post deleted.', 'info');
+                loadLiveBuddyTrips();
+            } catch (e) {
+                alert(e.message || 'Delete failed.');
+            }
         }
 
         function openJoinModal(tripId) {
+            const trip = liveTrips.find(t => String(t.id) === String(tripId));
+            if (!trip) return;
+            selectedJoinTrip = trip;
+            const sub = document.getElementById('join-modal-subtitle');
+            if (sub) sub.textContent = `Send a private message to ${trip.organizer_name} for ${trip.origin ? trip.origin + ' → ' : ''}${trip.destination}.`;
+            const msgBox = document.getElementById('join-message');
+            if (msgBox) msgBox.value = `Hi ${trip.organizer_name}! I'm interested in joining your ${trip.destination} trip (${trip.dates}). Still have a spot open?`;
             document.getElementById('join-modal').style.display = 'flex';
         }
 
         function closeJoinModal() {
             document.getElementById('join-modal').style.display = 'none';
-            document.getElementById('join-message').value = '';
+            selectedJoinTrip = null;
         }
 
-        function submitJoinRequest() {
-            alert('🎉 Your join request has been sent to the organizer! You can now also message them directly via Chat.');
-            closeJoinModal();
+        async function submitJoinRequest() {
+            if (!selectedJoinTrip) return;
+            const msg = document.getElementById('join-message').value.trim();
+            const btn = document.getElementById('join-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+                const res = await fetch(`/api/buddy-trips/${encodeURIComponent(selectedJoinTrip.id)}/join`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not send request');
+                const target = selectedJoinTrip;
+                closeJoinModal();
+                if (window.showAppToast) window.showAppToast('Join request sent! Opening live chat...', 'success');
+                await loadConversations();
+                openChatModal(target.owner_id, target.organizer_name, target.organizer_photo_url, target.id, target.destination);
+            } catch (e) {
+                alert(e.message || 'Failed to send request.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Request';
+            }
         }
 
         function openCreateTripModal() {
+            const originEl = document.getElementById('post-origin');
+            if (originEl && !originEl.value) {
+                const savedOrigin = (window.tnGetUserStorage ? window.tnGetUserStorage('triponext_user_origin', '') : '') || '';
+                if (savedOrigin) originEl.value = savedOrigin;
+            }
             document.getElementById('create-trip-modal').style.display = 'flex';
         }
 
@@ -554,85 +672,165 @@
             document.getElementById('create-trip-modal').style.display = 'none';
         }
 
-        function submitCreateTrip() {
+        async function submitCreateTrip() {
+            const origin = document.getElementById('post-origin').value.trim();
             const dest = document.getElementById('post-dest').value.trim();
             const dates = document.getElementById('post-dates').value.trim();
-            const seats = document.getElementById('post-seats').value.trim() || '2';
-            const budget = document.getElementById('post-budget').value.trim() || '₹10,000 / person';
-            const desc = document.getElementById('post-desc').value.trim() || 'Looking for great travel buddies to explore!';
+            const seats = parseInt(document.getElementById('post-seats').value, 10) || 2;
+            const budget = document.getElementById('post-budget').value.trim() || 'Flexible Budget';
+            const desc = document.getElementById('post-desc').value.trim() || 'Looking for friendly travel buddies to explore together!';
+            const inclusions = [...document.querySelectorAll('.tn-inc-picker input:checked')].map(el => el.value);
 
             if (!dest) {
                 alert('Please enter a destination.');
                 return;
             }
 
-            const currentUser = JSON.parse(localStorage.getItem('user')) || { name: 'You' };
-            const newTrip = {
-                id: Date.now(),
-                user: currentUser.name,
-                verified: true,
-                destination: dest,
-                dates: dates || "Next Month",
-                seats: parseInt(seats),
-                budget: budget,
-                inclusions: ["🚗 Transport", "🏨 Hotel"],
-                desc: desc
-            };
+            const btn = document.getElementById('post-trip-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Publishing...';
 
-            const localCustomTrips = window.tnGetUserStorage ? window.tnGetUserStorage('postedTrips', []) : [];
-            localCustomTrips.unshift(newTrip);
-            if (window.tnSetUserStorage) window.tnSetUserStorage('postedTrips', localCustomTrips);
+            try {
+                const res = await fetch('/api/buddy-trips', {
+                    method: 'POST',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify({ origin, destination: dest, dates: dates || 'Flexible Dates', seats, budget, inclusions, description: desc })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not publish trip.');
 
-            closeCreateTripModal();
-            renderTrips();
-            alert('🎉 Your trip has been posted! Buddies can now see and join it.');
+                document.getElementById('post-dest').value = '';
+                document.getElementById('post-dates').value = '';
+                document.getElementById('post-seats').value = '';
+                document.getElementById('post-budget').value = '';
+                document.getElementById('post-desc').value = '';
+                closeCreateTripModal();
+                if (window.showAppToast) window.showAppToast('Trip published live for all TripoNext users!', 'success');
+                await loadLiveBuddyTrips();
+            } catch (e) {
+                alert(e.message || 'Failed to publish trip.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Publish Live Trip';
+            }
         }
 
         // ==========================================
-        // BUDDY CHAT SYSTEM
+        // REAL 2-WAY INBOX & LIVE CHAT
         // ==========================================
-        async function openChatModal(organizerName, tripDest) {
-            currentChatBuddy = organizerName;
-            currentChatTrip = tripDest;
-            document.getElementById('chat-organizer-name').textContent = organizerName;
-            document.getElementById('chat-avatar').textContent = organizerName.charAt(0);
-            document.getElementById('chat-trip-desc').innerHTML = `<i class="fa-solid fa-circle" style="font-size: 0.5rem;"></i> Active • ${tripDest}`;
+        async function loadConversations() {
+            const container = document.getElementById('buddy-inbox-container');
+            try {
+                const res = await fetch('/api/conversations', { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error('Failed to load inbox');
+                liveConversations = await res.json();
+                const unreadTotal = liveConversations.reduce((acc, c) => acc + (c.unread_count || 0), 0);
+                const badge = document.getElementById('buddy-inbox-count');
+                if (badge) badge.textContent = unreadTotal > 0 ? `${unreadTotal} new` : String(liveConversations.length);
+
+                if (container && activeTab === 'inbox') {
+                    if (liveConversations.length === 0) {
+                        container.innerHTML = `
+                            <div style="text-align:center; padding:3rem 1.5rem; background:rgba(233,232,248,0.4); border:2px dashed rgba(48,46,92,0.16); border-radius:18px;">
+                                <i class="fa-regular fa-comments" style="font-size:2.5rem; color:var(--primary); margin-bottom:0.8rem;"></i>
+                                <h3 style="margin:0 0 0.4rem 0; color:#242346;">No chats yet</h3>
+                                <p style="margin:0; color:#56557b; font-size:0.9rem;">Message an organizer from Explore Trips, or wait for interested travelers to contact you.</p>
+                            </div>
+                        `;
+                    } else {
+                        container.innerHTML = liveConversations.map(c => `
+                            <div class="tn-inbox-card" onclick="openChatFromInbox('${escBuddy(c.peer_id)}')">
+                                <div class="user-avatar" style="width:46px;height:46px;flex-shrink:0;overflow:hidden;">${renderAvatarHtml(c.peer_name, c.peer_photo_url, 46)}</div>
+                                <div style="flex:1; min-width:0;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                        <h4 style="margin:0; color:#242346; font-size:0.98rem;">${escBuddy(c.peer_name)}</h4>
+                                        <span style="font-size:0.74rem; color:#56557b;">${formatRelativeTime(c.last_timestamp)}</span>
+                                    </div>
+                                    <div style="font-size:0.74rem; color:var(--primary); font-weight:600; margin:2px 0;">${escBuddy(c.trip_destination || 'Trip Chat')}</div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                        <p style="margin:0; font-size:0.84rem; color:#56557b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                            ${c.last_sender_is_mine ? 'You: ' : ''}${escBuddy(c.last_message)}
+                                        </p>
+                                        ${c.unread_count > 0 ? `<span class="tn-unread-pill">${c.unread_count}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (e) {
+                console.warn('Inbox load error:', e);
+            }
+        }
+
+        function openChatForTrip(tripId) {
+            const trip = liveTrips.find(t => String(t.id) === String(tripId));
+            if (!trip) return;
+            openChatModal(trip.owner_id, trip.organizer_name, trip.organizer_photo_url, trip.id, trip.destination);
+        }
+
+        function openChatFromInbox(peerId) {
+            const conv = liveConversations.find(c => String(c.peer_id) === String(peerId));
+            if (!conv) return;
+            openChatModal(conv.peer_id, conv.peer_name, conv.peer_photo_url, conv.trip_id || '', conv.trip_destination || 'Trip Chat');
+        }
+
+        async function openChatModal(peerId, peerName, peerPhoto, tripId, tripDest) {
+            currentPeerId = String(peerId || '');
+            currentPeerName = peerName || 'Traveler';
+            currentChatTripId = String(tripId || '');
+            currentChatTripDest = tripDest || 'Trip Chat';
+
+            document.getElementById('chat-organizer-name').textContent = currentPeerName;
+            document.getElementById('chat-avatar').innerHTML = renderAvatarHtml(currentPeerName, peerPhoto, 40);
+            document.getElementById('chat-trip-desc').innerHTML = `<span class="tn-chat-poll-dot"></span> Live • ${escBuddy(currentChatTripDest)}`;
             document.getElementById('chat-modal').style.display = 'flex';
-            await loadChatMessages();
+
+            await loadChatMessages(true);
+            clearInterval(chatPollTimer);
+            chatPollTimer = setInterval(() => loadChatMessages(false), 4000);
         }
 
         function closeChatModal() {
+            clearInterval(chatPollTimer);
+            chatPollTimer = null;
             document.getElementById('chat-modal').style.display = 'none';
+            loadConversations();
         }
 
-        async function loadChatMessages() {
+        async function loadChatMessages(showLoading = false) {
             const container = document.getElementById('chat-messages');
-            container.innerHTML = '<div style="text-align:center; color:#df8a6c; font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Loading messages...</div>';
-
-            let msgs = [];
-            try {
-                const res = await fetch(`/api/messages?buddy=${encodeURIComponent(currentChatBuddy)}`);
-                if (res.ok) msgs = await res.json();
-            } catch (e) { }
-
-            if (!msgs || msgs.length === 0) {
-                msgs = [
-                    { sender_name: currentChatBuddy, message: `Hey there! Super glad you are interested in the ${currentChatTrip} trip. Feel free to ask anything!` }
-                ];
+            if (!container || !currentPeerId) return;
+            if (showLoading) {
+                container.innerHTML = '<div style="text-align:center; color:#56557b; font-size:0.85rem; padding:1rem;"><i class="fa-solid fa-spinner fa-spin"></i> Loading conversation...</div>';
             }
 
-            renderMessageBubbles(msgs);
+            try {
+                const params = new URLSearchParams({ peerId: currentPeerId });
+                if (currentChatTripId) params.set('tripId', currentChatTripId);
+                const res = await fetch(`/api/messages?${params.toString()}`, { headers: getAuthHeaders() });
+                if (!res.ok) return;
+                const msgs = await res.json();
+                renderMessageBubbles(msgs);
+            } catch (e) { }
         }
 
         function renderMessageBubbles(msgs) {
             const container = document.getElementById('chat-messages');
-            const escMsg = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-            const myName = (JSON.parse(localStorage.getItem('user') || '{}')).name;
+            if (!container) return;
+            const myUser = JSON.parse(localStorage.getItem('user') || '{}');
+            const myId = String(myUser.id || '');
+            if (!msgs || msgs.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:#56557b; font-size:0.86rem; padding:2rem 1rem;">Start the conversation with <strong>${escBuddy(currentPeerName)}</strong>! Messages are private between you two.</div>`;
+                return;
+            }
             container.innerHTML = msgs.map(m => {
-                const isMine = m.sender_name === 'You' || (myName && m.sender_name === myName);
+                const isMine = myId && String(m.sender_id) === myId;
+                const tStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                 return `
                     <div class="chat-bubble ${isMine ? 'mine' : 'theirs'}">
-                        ${escMsg(m.message)}
+                        <div>${escBuddy(m.message)}</div>
+                        ${tStr ? `<div style="font-size:0.65rem; opacity:0.72; margin-top:3px; text-align:right;">${escBuddy(tStr)}</div>` : ''}
                     </div>
                 `;
             }).join('');
@@ -642,52 +840,38 @@
         async function sendChatMessage() {
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
-            if (!text) return;
+            if (!text || !currentPeerId) return;
 
             input.value = '';
-            const container = document.getElementById('chat-messages');
-            const escMsg = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-
-            // Optimistic render (XSS-safe)
-            container.innerHTML += `<div class="chat-bubble mine">${escMsg(text)}</div>`;
-            container.scrollTop = container.scrollHeight;
-
-            const currentUser = JSON.parse(localStorage.getItem('user'))?.name || 'You';
-
             try {
                 const res = await fetch('/api/messages', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getAuthHeaders(true),
                     body: JSON.stringify({
-                        sender_name: currentUser,
-                        receiver_name: currentChatBuddy,
-                        trip_destination: currentChatTrip,
+                        receiver_id: currentPeerId,
+                        receiver_name: currentPeerName,
+                        trip_id: currentChatTripId,
+                        trip_destination: currentChatTripDest,
                         message: text
                     })
                 });
-                if (res.ok) {
-                    // Check for simulated auto reply after 1.5s
-                    setTimeout(async () => {
-                        const r = await fetch(`/api/messages?buddy=${encodeURIComponent(currentChatBuddy)}`);
-                        if (r.ok) {
-                            const updated = await r.json();
-                            renderMessageBubbles(updated);
-                        }
-                    }, 1500);
-                }
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not send message.');
+                await loadChatMessages(false);
             } catch (e) {
-                console.warn('Backend chat offline');
+                alert(e.message || 'Failed to send message.');
             }
         }
 
         function sendQuickPrompt(promptText) {
-            document.getElementById('chat-input').value = promptText;
+            const input = document.getElementById('chat-input');
+            if (input) input.value = promptText;
             sendChatMessage();
         }
 
-        // Initialize
         document.addEventListener('DOMContentLoaded', () => {
-            renderTrips();
+            loadLiveBuddyTrips();
+            loadConversations();
         });
     </script>
 
@@ -703,7 +887,7 @@
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
 
-    <script src="script.js?v=44"></script>
+    <script src="script.js?v=45"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

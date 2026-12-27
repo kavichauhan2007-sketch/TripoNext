@@ -50,7 +50,7 @@ html.dark-mode {
     --bg-dark: #0B0B0C !important;
     --bg-card: #141417 !important;
     --text-main: #F4F4F6 !important;
-    --text-muted: #8A8D93 !important;
+    --text-muted: #B2B6C0 !important;
     color-scheme: dark !important;
     background-color: #0B0B0C !important;
     background: #0B0B0C !important;
@@ -1628,5 +1628,329 @@ html.dark-mode .search-group-origin input {
 }
 
 html.dark-mode .search-group-origin input::placeholder {
-    color: #8A8D93 !important;
+    color: #A0A5B0 !important;
+}
+
+/* ============================================================================
+   v3.0.0 — SMOKY GREY TEXT CONTRAST FIX (Login, Footers, All Pages & Modals)
+   Ensures zero dark-navy / invisible text anywhere on obsidian dark surfaces.
+   ============================================================================ */
+html.dark-mode p,
+html.dark-mode .text-muted,
+html.dark-mode .subtitle,
+html.dark-mode .toggle-auth,
+html.dark-mode .settings-item-subtitle,
+html.dark-mode .privacy-toggle-sub,
+html.dark-mode .user-details span,
+html.dark-mode .meta-item,
+html.dark-mode .ed-hero-subtitle {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode .card h3,
+html.dark-mode .card h3 span,
+html.dark-mode .card h3 i,
+html.dark-mode .weather-card h3,
+html.dark-mode .weather-card .temp,
+html.dark-mode #real-weather-temp,
+html.dark-mode .currency-card h3,
+html.dark-mode .budget-card h3,
+html.dark-mode .map-card h3,
+html.dark-mode .modal-content h3,
+html.dark-mode .tn-voice-dialog h3,
+html.dark-mode .tn-crop-header h3 {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .card h3 i,
+html.dark-mode .tn-voice-dialog h3 i,
+html.dark-mode .tn-crop-header h3 i {
+    color: #FF5C75 !important;
+    -webkit-text-fill-color: #FF5C75 !important;
+}
+
+/* Dark-mode inputs inside cards & modals (fix white-on-white Currency & Voice inputs!) */
+html.dark-mode .tn-voice-dialog input,
+html.dark-mode #voice-custom-query,
+html.dark-mode .currency-card input,
+html.dark-mode .currency-card select,
+html.dark-mode .card .glass-select,
+html.dark-mode .modal-content .glass-select,
+html.dark-mode .modal-content input[type="text"],
+html.dark-mode .modal-content input[type="number"],
+html.dark-mode .modal-content textarea {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(178, 182, 192, 0.28) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-voice-dialog input::placeholder,
+html.dark-mode #voice-custom-query::placeholder,
+html.dark-mode .currency-card input::placeholder {
+    color: #9FA5B0 !important;
+    -webkit-text-fill-color: #9FA5B0 !important;
+}
+
+html.dark-mode #real-weather-feels,
+html.dark-mode #dest-tz-abbr {
+    color: #B8BCC6 !important;
+    -webkit-text-fill-color: #B8BCC6 !important;
+}
+
+html.dark-mode #dest-local-time {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode #weather-extra-metrics > span {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #D8DCE4 !important;
+}
+
+/* Rescue inline dark-navy text colors across ALL pages */
+html.dark-mode [style*="color: #242346"],
+html.dark-mode [style*="color:#242346"],
+html.dark-mode [style*="color: #1F1E42"],
+html.dark-mode [style*="color:#1F1E42"],
+html.dark-mode [style*="color: #1C1B3A"],
+html.dark-mode [style*="color:#1C1B3A"],
+html.dark-mode [style*="color: #1c1b3a"],
+html.dark-mode [style*="color:#1c1b3a"] {
+    color: #E6E8EE !important;
+}
+
+html.dark-mode [style*="color: #34335a"],
+html.dark-mode [style*="color:#34335a"],
+html.dark-mode [style*="color: #302e5c"],
+html.dark-mode [style*="color:#302e5c"],
+html.dark-mode [style*="color: #3e3c72"],
+html.dark-mode [style*="color:#3e3c72"],
+html.dark-mode [style*="color: #56557b"],
+html.dark-mode [style*="color:#56557b"],
+html.dark-mode [style*="color: #5b7ec2"],
+html.dark-mode [style*="color:#5b7ec2"],
+html.dark-mode [style*="color: #a88e66"],
+html.dark-mode [style*="color:#a88e66"],
+html.dark-mode [style*="color: #df8a6c"],
+html.dark-mode [style*="color:#df8a6c"] {
+    color: #B8BCC6 !important;
+}
+
+/* Footers on ALL pages (index, explore, mytrips, buddies, community) */
+html.dark-mode footer {
+    background: rgba(13, 13, 16, 0.94) !important;
+    border-top: 1px solid rgba(178, 182, 192, 0.2) !important;
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode footer p,
+html.dark-mode footer span {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode footer a,
+html.dark-mode footer a i {
+    color: #D6DAE2 !important;
+    text-decoration: none;
+}
+
+html.dark-mode footer a:hover,
+html.dark-mode footer a:hover i {
+    color: #FF6B81 !important;
+}
+
+/* Login Page (Password + Email OTP + Register + MFA) */
+html.dark-mode body.login-bg .auth-overlay {
+    background: linear-gradient(145deg, rgba(11, 11, 12, 0.86) 0%, rgba(16, 17, 20, 0.72) 100%) !important;
+}
+
+html.dark-mode body.login-bg .auth-wrapper {
+    background: rgba(18, 19, 23, 0.92) !important;
+    border: 1px solid rgba(178, 182, 192, 0.22) !important;
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark-mode body.login-bg .ed-auth-brand {
+    color: #D4D7DF !important;
+}
+
+html.dark-mode body.login-bg .auth-card h2 {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.login-bg .auth-card p.subtitle,
+html.dark-mode body.login-bg .toggle-auth,
+html.dark-mode body.login-bg .otp-meta-row,
+html.dark-mode body.login-bg label {
+    color: #B8BCC6 !important;
+}
+
+html.dark-mode body.login-bg .toggle-auth a,
+html.dark-mode body.login-bg .otp-link-btn {
+    color: #FF7A8F !important;
+}
+
+html.dark-mode body.login-bg .input-group {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(178, 182, 192, 0.22) !important;
+}
+
+html.dark-mode body.login-bg .input-group input {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode body.login-bg .input-group input::placeholder {
+    color: #9CA1AC !important;
+    -webkit-text-fill-color: #9CA1AC !important;
+}
+
+html.dark-mode body.login-bg .input-group i {
+    color: #FF5C75 !important;
+}
+
+html.dark-mode body.login-bg .auth-mode-tabs {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(178, 182, 192, 0.2) !important;
+}
+
+html.dark-mode body.login-bg .auth-mode-tab:not(.active) {
+    color: #B8BCC6 !important;
+}
+
+html.dark-mode body.login-bg .auth-btn-secondary,
+html.dark-mode body.login-bg #mfa-toggle-recovery-btn,
+html.dark-mode body.login-bg #mfa-send-email-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(178, 182, 192, 0.28) !important;
+    color: #D8DCE4 !important;
+}
+
+html.dark-mode body.login-bg #mfa-timer,
+html.dark-mode body.login-bg #mfa-attempts-count {
+    color: #F4F4F6 !important;
+}
+
+/* Cropper, Voice Planner & Live Buddies Dark Mode */
+html.dark-mode .tn-crop-dialog,
+html.dark-mode .tn-voice-dialog {
+    background: #141519 !important;
+    border: 1px solid rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-crop-header h3 {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-crop-header p,
+html.dark-mode .tn-crop-close,
+html.dark-mode .tn-crop-zoom-label,
+html.dark-mode .tn-voice-status {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .tn-crop-zoom-step,
+html.dark-mode .tn-crop-btn-secondary,
+html.dark-mode .tn-voice-lang-btn:not(.active),
+html.dark-mode .tn-voice-examples button {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(178, 182, 192, 0.24) !important;
+    color: #D8DCE4 !important;
+}
+
+html.dark-mode .tn-crop-btn-primary,
+html.dark-mode .tn-voice-lang-btn.active,
+html.dark-mode .tn-voice-plan-btn {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-voice-chip {
+    background: rgba(200, 16, 46, 0.2) !important;
+    border-color: rgba(255, 92, 117, 0.4) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-voice-chip.muted {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(178, 182, 192, 0.2) !important;
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .tn-buddies-tabs {
+    background: #141519 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+}
+
+html.dark-mode .tn-buddy-tab {
+    color: #B8BCC6 !important;
+}
+
+html.dark-mode .tn-buddy-tab.active {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-inbox-card {
+    background: #16171C !important;
+    border-color: rgba(178, 182, 192, 0.2) !important;
+}
+
+html.dark-mode .tn-inc-chip {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #D8DCE4 !important;
+}
+
+html.dark-mode .tn-my-trip-badge {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+}
+
+html.dark-mode .tn-delete-trip-btn {
+    background: rgba(220, 38, 38, 0.16) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #fca5a5 !important;
+}
+
+html.dark-mode .tn-chat-quick-bar button {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #D4D7DF !important;
+}
+
+html.dark-mode .join-btn,
+html.dark-mode #post-trip-submit-btn,
+html.dark-mode #join-submit-btn,
+html.dark-mode .create-trip-btn {
+    color: #FFFFFF !important;
+}
+
+/* Ensure dark-mode inputs/selects/textareas keep readable text + placeholders */
+html.dark-mode input,
+html.dark-mode textarea,
+html.dark-mode select {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+    color: #9FA5B0 !important;
+}
+
+/* Light-text safety on solid white Reset buttons in dark mode */
+html.dark-mode button[onclick="clearBuddyFilters()"],
+html.dark-mode .tn-msg-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.28) !important;
+    color: #E4E7ED !important;
 }

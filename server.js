@@ -1279,19 +1279,24 @@ app.post('/api/hidden-gems', authenticateToken, async (req, res) => {
 });
 
 // Shared fast Gemini caller with official current models & safe timeout
-async function callGeminiFast(prompt, timeoutMs = 12000) {
+async function callGeminiFast(prompt, timeoutMs = 15000) {
     const apiKey = (process.env.GEMINI_API_KEY || '').trim();
     if (!apiKey) {
         console.warn('[Gemini] GEMINI_API_KEY is not set.');
         return { text: null, model: null, error: 'missing_key' };
     }
-    const candidateModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const candidateModels = [
+        'gemini-3.8-flash',
+        'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-flash-latest'
+    ];
     const ai = new GoogleGenAI({ apiKey });
     let lastError = null;
 
     for (const model of candidateModels) {
         try {
-            const perModelTimeout = model.includes('2.5-flash') ? timeoutMs : 9000;
+            const perModelTimeout = model.includes('3.8') ? timeoutMs : 10000;
             const timeoutPromise = new Promise((_, reject) =>
                 setTimeout(() => reject(new Error(`Timeout after ${perModelTimeout}ms`)), perModelTimeout)
             );
@@ -1316,7 +1321,7 @@ async function callGeminiFast(prompt, timeoutMs = 12000) {
         } catch (e) {
             lastError = e && e.message ? e.message : String(e);
             console.warn(`[Gemini:${model}] failed:`, lastError);
-            // Move to next fallback model even on timeout or 404/429
+            // Move to next fallback model on timeout, 404, or 429
         }
     }
     return { text: null, model: null, error: lastError || 'all_models_failed' };
@@ -1430,65 +1435,332 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
     res.json(dynamicPlan);
 });
 
-// API: Get Buddy Messages / Chats (STRICTLY private to authenticated user)
-app.get('/api/messages', authenticateToken, async (req, res) => {
-    const { buddy } = req.query;
+// ========================================================
+// LIVE MULTI-USER BUDDY TRIPS & 2-WAY PRIVATE MESSAGING
+// ========================================================
+
+// Helper: fetch safe public profile display (NEVER leaks email/phone/password)
+async function getPublicUserDisplay(userId, fallbackName = 'Traveler') {
+    if (!userId) return { name: fallbackName, photo_url: '' };
+    try {
+        const u = await db.get('users', String(userId));
+        if (!u) return { name: fallbackName, photo_url: '' };
+        return {
+            name: u.name || fallbackName,
+            photo_url: u.photo_url || ''
+        };
+    } catch (e) {
+        return { name: fallbackName, photo_url: '' };
+    }
+}
+
+// API: Get ALL live buddy trips posted by real TripoNext users
+app.get('/api/buddy-trips', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
+    const searchQ = String(req.query.search || '').toLowerCase().trim();
+    const monthQ = String(req.query.month || '').toLowerCase().trim();
+    try {
+        let trips = await db.find('buddy_trips', [], { orderBy: 'created_at', orderDir: 'desc', limit: 100 });
+        if (searchQ) {
+            trips = trips.filter(t =>
+                String(t.origin || '').toLowerCase().includes(searchQ) ||
+                String(t.destination || '').toLowerCase().includes(searchQ) ||
+                String(t.description || '').toLowerCase().includes(searchQ) ||
+                String(t.organizer_name || '').toLowerCase().includes(searchQ)
+            );
+        }
+        if (monthQ && monthQ !== 'all') {
+            trips = trips.filter(t => String(t.dates || '').toLowerCase().includes(monthQ));
+        }
+
+        // Batch-lookup unique owner public profiles (name + avatar photo only)
+        const ownerIds = [...new Set(trips.map(t => String(t.owner_id || '')).filter(Boolean))];
+        const profileMap = new Map();
+        await Promise.all(ownerIds.map(async oid => {
+            profileMap.set(oid, await getPublicUserDisplay(oid, 'Traveler'));
+        }));
+
+        const enriched = trips.map(t => {
+            const oid = String(t.owner_id || '');
+            const pub = profileMap.get(oid) || { name: t.organizer_name || 'Traveler', photo_url: '' };
+            return {
+                id: t.id,
+                owner_id: oid,
+                organizer_name: pub.name || t.organizer_name || 'Traveler',
+                organizer_photo_url: pub.photo_url || '',
+                origin: t.origin || '',
+                destination: t.destination || '',
+                dates: t.dates || 'Flexible Dates',
+                seats: Number(t.seats) || 1,
+                budget: t.budget || 'Flexible Budget',
+                inclusions: Array.isArray(t.inclusions) ? t.inclusions : [],
+                description: t.description || '',
+                status: t.status || 'open',
+                join_count: Number(t.join_count) || 0,
+                is_mine: oid === userId,
+                created_at: t.created_at
+            };
+        });
+
+        res.json(enriched);
+    } catch (e) {
+        console.error('Get buddy trips error:', e);
+        res.status(500).json({ error: 'Database error fetching buddy trips' });
+    }
+});
+
+// API: Post a new live buddy trip visible to all TripoNext users
+app.post('/api/buddy-trips', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
+    const { origin = '', destination = '', dates = '', seats = 2, budget = '', inclusions = [], description = '' } = req.body || {};
+    const destClean = String(destination).trim().slice(0, 120);
+    if (!destClean) return res.status(400).json({ error: 'Destination is required.' });
+
+    const safeInclusions = Array.isArray(inclusions)
+        ? inclusions.map(i => String(i || '').trim().slice(0, 40)).filter(Boolean).slice(0, 8)
+        : [];
+    const seatNum = Math.min(Math.max(parseInt(seats, 10) || 2, 1), 20);
+
+    try {
+        const pub = await getPublicUserDisplay(userId, req.user.name || 'Traveler');
+        const created = await db.insert('buddy_trips', {
+            owner_id: userId,
+            organizer_name: pub.name,
+            origin: String(origin).trim().slice(0, 100),
+            destination: destClean,
+            dates: String(dates || 'Flexible Dates').trim().slice(0, 100),
+            seats: seatNum,
+            budget: String(budget || 'Flexible Budget').trim().slice(0, 80),
+            inclusions: safeInclusions,
+            description: String(description || 'Looking for friendly travel buddies to explore together!').trim().slice(0, 800),
+            status: 'open',
+            join_count: 0,
+            created_at: new Date().toISOString()
+        });
+        res.json({
+            success: true,
+            trip: {
+                ...created,
+                organizer_photo_url: pub.photo_url || '',
+                is_mine: true
+            }
+        });
+    } catch (e) {
+        console.error('Create buddy trip error:', e);
+        res.status(500).json({ error: 'Database error creating buddy trip' });
+    }
+});
+
+// API: Delete own buddy trip (strict owner check)
+app.delete('/api/buddy-trips/:id', authenticateToken, async (req, res) => {
+    const tripId = String(req.params.id);
     const userId = String(req.user.id);
     try {
-        const allUserMsgs = await db.find('buddy_messages', [], { orderBy: 'timestamp', orderDir: 'asc', limit: 200 });
-        const mine = allUserMsgs.filter(m =>
-            (String(m.sender_id) === userId || String(m.receiver_id) === userId || String(m.owner_id) === userId) &&
-            (!buddy || m.receiver_name === buddy || m.sender_name === buddy)
-        );
-        res.json(mine);
+        const existing = await db.get('buddy_trips', tripId);
+        if (!existing) return res.status(404).json({ error: 'Buddy trip not found' });
+        if (String(existing.owner_id) !== userId) {
+            return res.status(403).json({ error: 'Unauthorized: you can only delete your own posted trips.' });
+        }
+        await db.delete('buddy_trips', tripId);
+        res.json({ success: true, deletedId: tripId });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error deleting buddy trip' });
+    }
+});
+
+// API: Send real Join Request -> notifies organizer + opens real 2-way chat thread!
+app.post('/api/buddy-trips/:id/join', authenticateToken, async (req, res) => {
+    const tripId = String(req.params.id);
+    const userId = String(req.user.id);
+    const customMsg = String((req.body && req.body.message) || '').trim().slice(0, 600);
+    try {
+        const trip = await db.get('buddy_trips', tripId);
+        if (!trip) return res.status(404).json({ error: 'Buddy trip not found' });
+        if (String(trip.owner_id) === userId) {
+            return res.status(400).json({ error: 'You cannot send a join request to your own trip.' });
+        }
+
+        const senderPub = await getPublicUserDisplay(userId, req.user.name || 'Traveler');
+        const ownerPub = await getPublicUserDisplay(trip.owner_id, trip.organizer_name || 'Organizer');
+        const msgText = customMsg || `Hi ${ownerPub.name}! I'm interested in joining your ${trip.origin ? trip.origin + ' → ' : ''}${trip.destination} trip.`;
+
+        const joinReq = await db.insert('buddy_join_requests', {
+            trip_id: tripId,
+            trip_destination: trip.destination,
+            owner_id: String(trip.owner_id),
+            requester_id: userId,
+            requester_name: senderPub.name,
+            message: msgText,
+            status: 'pending',
+            created_at: new Date().toISOString()
+        });
+
+        await db.update('buddy_trips', tripId, {
+            join_count: (Number(trip.join_count) || 0) + 1
+        });
+
+        // Create real notification for organizer
+        await db.insert('notifications', {
+            user_id: String(trip.owner_id),
+            type: 'buddy',
+            title: `New Buddy Request for ${trip.destination}`,
+            message: `${senderPub.name}: "${msgText.slice(0, 120)}"`,
+            actionType: 'buddy',
+            trip_id: tripId,
+            peer_id: userId,
+            is_read: 0,
+            created_at: new Date().toISOString()
+        });
+
+        // Create real starter chat message so organizer immediately sees thread in Inbox
+        await db.insert('buddy_messages', {
+            owner_id: userId,
+            sender_id: userId,
+            receiver_id: String(trip.owner_id),
+            sender_name: senderPub.name,
+            receiver_name: ownerPub.name,
+            trip_id: tripId,
+            trip_destination: trip.destination,
+            message: msgText,
+            is_read: 0,
+            timestamp: new Date().toISOString()
+        });
+
+        res.json({ success: true, request: joinReq });
+    } catch (e) {
+        console.error('Join buddy trip error:', e);
+        res.status(500).json({ error: 'Database error sending join request' });
+    }
+});
+
+// API: Get real 2-way conversations / Inbox for the authenticated user
+app.get('/api/conversations', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
+    try {
+        const allMsgs = await db.find('buddy_messages', [], { orderBy: 'timestamp', orderDir: 'desc', limit: 400 });
+        const threadMap = new Map();
+
+        for (const m of allMsgs) {
+            const sId = String(m.sender_id || '');
+            const rId = String(m.receiver_id || '');
+            if (sId !== userId && rId !== userId) continue;
+            const peerId = sId === userId ? rId : sId;
+            if (!peerId || peerId.startsWith('buddy:') || peerId === userId) continue;
+
+            if (!threadMap.has(peerId)) {
+                threadMap.set(peerId, {
+                    peer_id: peerId,
+                    peer_name: sId === userId ? (m.receiver_name || 'Traveler') : (m.sender_name || 'Traveler'),
+                    trip_id: m.trip_id || '',
+                    trip_destination: m.trip_destination || 'Trip Chat',
+                    last_message: m.message || '',
+                    last_timestamp: m.timestamp || m.created_at || new Date().toISOString(),
+                    last_sender_is_mine: sId === userId,
+                    unread_count: 0
+                });
+            }
+            if (rId === userId && !m.is_read) {
+                threadMap.get(peerId).unread_count += 1;
+            }
+        }
+
+        const threads = [...threadMap.values()];
+        await Promise.all(threads.map(async t => {
+            const pub = await getPublicUserDisplay(t.peer_id, t.peer_name);
+            t.peer_name = pub.name;
+            t.peer_photo_url = pub.photo_url || '';
+        }));
+
+        threads.sort((a, b) => String(b.last_timestamp).localeCompare(String(a.last_timestamp)));
+        res.json(threads);
+    } catch (e) {
+        console.error('Get conversations error:', e);
+        res.status(500).json({ error: 'Database error fetching conversations' });
+    }
+});
+
+// API: Get 2-Way Buddy Messages (STRICTLY private to the 2 participants!)
+app.get('/api/messages', authenticateToken, async (req, res) => {
+    const { peerId, tripId } = req.query;
+    const userId = String(req.user.id);
+    const peerClean = peerId ? String(peerId).trim() : '';
+    if (!peerClean || peerClean.startsWith('buddy:')) {
+        return res.json([]);
+    }
+
+    try {
+        const allMsgs = await db.find('buddy_messages', [], { orderBy: 'timestamp', orderDir: 'asc', limit: 400 });
+        const thread = allMsgs.filter(m => {
+            const sId = String(m.sender_id || '');
+            const rId = String(m.receiver_id || '');
+            const isPair = (sId === userId && rId === peerClean) || (sId === peerClean && rId === userId);
+            if (!isPair) return false;
+            if (tripId && m.trip_id && String(m.trip_id) !== String(tripId)) return false;
+            return true;
+        });
+
+        // Mark unread incoming messages as read
+        for (const m of thread) {
+            if (String(m.receiver_id) === userId && !m.is_read) {
+                db.update('buddy_messages', m.id, { is_read: 1 }).catch(() => { });
+                m.is_read = 1;
+            }
+        }
+
+        res.json(thread);
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching messages' });
     }
 });
 
-// API: Send Buddy Message (strictly scoped to authenticated user)
+// API: Send Real 2-Way Buddy Message (NO dummy auto-replies!)
 app.post('/api/messages', authenticateToken, async (req, res) => {
-    const { receiver_name, trip_destination, message } = req.body;
+    const { receiver_id, receiver_name, trip_id = '', trip_destination = 'Trip Chat', message } = req.body || {};
     const userId = String(req.user.id);
-    const senderName = req.user.name || 'You';
-    if (!message || !receiver_name) return res.status(400).json({ error: 'Message and receiver are required' });
+    const recvId = String(receiver_id || '').trim();
+    const cleanMsg = String(message || '').trim().slice(0, 1000);
+
+    if (!cleanMsg) return res.status(400).json({ error: 'Message text is required.' });
+    if (!recvId || recvId.startsWith('buddy:')) return res.status(400).json({ error: 'Valid recipient user is required.' });
+    if (recvId === userId) return res.status(400).json({ error: 'You cannot send a message to yourself.' });
 
     try {
+        const receiver = await db.get('users', recvId);
+        if (!receiver) return res.status(404).json({ error: 'Recipient account not found.' });
+
+        const senderPub = await getPublicUserDisplay(userId, req.user.name || 'Traveler');
+        const safeDest = String(trip_destination || 'Trip Chat').trim().slice(0, 100);
+        const nowIso = new Date().toISOString();
+
         const newMsg = await db.insert('buddy_messages', {
             owner_id: userId,
             sender_id: userId,
-            receiver_id: `buddy:${receiver_name}`,
-            sender_name: senderName,
-            receiver_name: String(receiver_name).trim().slice(0, 80),
-            trip_destination: String(trip_destination || "Trip").trim().slice(0, 100),
-            message: String(message).trim().slice(0, 1000),
-            timestamp: new Date().toISOString()
+            receiver_id: recvId,
+            sender_name: senderPub.name,
+            receiver_name: receiver.name || String(receiver_name || 'Traveler').trim().slice(0, 80),
+            trip_id: String(trip_id || '').slice(0, 80),
+            trip_destination: safeDest,
+            message: cleanMsg,
+            is_read: 0,
+            timestamp: nowIso
         });
 
-        const autoReplies = {
-            "Rahul S.": "Hey! Thanks for messaging. We have 2 spots left for Manali. Are you comfortable with a road trip from Delhi?",
-            "Ananya D.": "Awesome! We're doing Gokarna next month. Let me know if you prefer beach hostel or private room!",
-            "Vikram R.": "Spiti requires heavy winter jackets! Let me know if you have road-trip experience.",
-            "Priya M.": "Udaipur is magical! We booked a heritage haveli near Lake Pichola. Super happy to have you join!"
-        };
+        // Notify recipient in real time
+        await db.insert('notifications', {
+            user_id: recvId,
+            type: 'buddy_message',
+            title: `Message from ${senderPub.name}`,
+            message: `${cleanMsg.slice(0, 120)}`,
+            actionType: 'buddy',
+            trip_id: String(trip_id || ''),
+            peer_id: userId,
+            is_read: 0,
+            created_at: nowIso
+        });
 
         res.json({ success: true, id: newMsg.id, message: newMsg });
-
-        if (autoReplies[receiver_name]) {
-            setTimeout(async () => {
-                await db.insert('buddy_messages', {
-                    owner_id: userId,
-                    sender_id: `buddy:${receiver_name}`,
-                    receiver_id: userId,
-                    sender_name: receiver_name,
-                    receiver_name: senderName,
-                    trip_destination: String(trip_destination || "Trip").trim().slice(0, 100),
-                    message: autoReplies[receiver_name],
-                    timestamp: new Date().toISOString()
-                });
-            }, 1200);
-        }
     } catch (e) {
+        console.error('Send message error:', e);
         res.status(500).json({ error: 'Database error saving message' });
     }
 });
@@ -1764,6 +2036,10 @@ app.delete('/api/user/account', authenticateToken, async (req, res) => {
             { col: 'trip_expenses', field: 'user_id' },
             { col: 'bookings', field: 'user_id' },
             { col: 'notifications', field: 'user_id' },
+            { col: 'buddy_trips', field: 'owner_id' },
+            { col: 'buddy_join_requests', field: 'requester_id' },
+            { col: 'buddy_messages', field: 'sender_id' },
+            { col: 'buddy_messages', field: 'receiver_id' },
             { col: 'buddy_messages', field: 'owner_id' },
             { col: 'support_tickets', field: 'user_id' },
             { col: 'mfa_recovery_codes', field: 'user_id' },
@@ -2055,7 +2331,7 @@ Return strictly valid JSON only without markdown or codeblocks:
             if (parsed && Array.isArray(parsed.hotels) && parsed.hotels.length > 0) {
                 return { source: 'gemini-live', hotels: parsed.hotels };
             }
-        } catch (e) {}
+        } catch (e) { }
         return null;
     })();
 
@@ -2110,7 +2386,7 @@ Return strictly valid JSON only without markdown or codeblocks:
                     return { source: 'openstreetmap-live', hotels: realHotels };
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
         return null;
     })();
 
@@ -2172,7 +2448,7 @@ app.get('/api/bookings/flights', async (req, res) => {
         const [c1, c2] = await Promise.all([geocodePlaceCached(origin), geocodePlaceCached(destination)]);
         const d = haversineKm(c1, c2);
         if (d) distanceKm = d;
-    } catch (e) {}
+    } catch (e) { }
 
     const flightMins = Math.max(55, Math.round((distanceKm / 720) * 60 + 35));
     const durStr = `${Math.floor(flightMins / 60)}h ${flightMins % 60}m`;
@@ -2245,7 +2521,7 @@ app.get('/api/bookings/cabs', async (req, res) => {
         const [c1, c2] = await Promise.all([geocodePlaceCached(origin), geocodePlaceCached(destination)]);
         const d = haversineKm(c1, c2);
         if (d) distanceKm = Math.round(d * 1.25); // Road factor
-    } catch (e) {}
+    } catch (e) { }
 
     const sedanFare = Math.max(349, Math.round(150 + distanceKm * 16));
     const suvFare = Math.max(549, Math.round(250 + distanceKm * 22));
@@ -2284,7 +2560,7 @@ app.get('/api/bookings/buses', async (req, res) => {
         const [c1, c2] = await Promise.all([geocodePlaceCached(origin), geocodePlaceCached(destination)]);
         const d = haversineKm(c1, c2);
         if (d) distanceKm = Math.round(d * 1.3);
-    } catch (e) {}
+    } catch (e) { }
 
     const busHours = Math.max(2, Math.round(distanceKm / 48));
     const baseBusFare = Math.max(399, Math.round(250 + distanceKm * 1.8));
@@ -2330,7 +2606,7 @@ app.post('/api/bookings/create', authenticateToken, async (req, res) => {
         origin = '',
         travel_date = new Date().toISOString().split('T')[0],
         payment_method = 'UPI',
-        txn_id = `TXN-TN-${Date.now().toString().slice(-8)}${Math.floor(1000 + Math.random()*9000)}`,
+        txn_id = `TXN-TN-${Date.now().toString().slice(-8)}${Math.floor(1000 + Math.random() * 9000)}`,
         guest_name,
         guest_phone = '',
         guest_email,
@@ -2340,7 +2616,7 @@ app.post('/api/bookings/create', authenticateToken, async (req, res) => {
     if (!title) return res.status(400).json({ error: 'Booking title is required' });
 
     const typePrefix = type === 'flight' ? 'FLT' : type === 'hotel' ? 'HTL' : type === 'cab' ? 'CAB' : 'BUS';
-    const bookingRef = `TN-${typePrefix}-${Math.floor(100000 + Math.random()*900000)}`;
+    const bookingRef = `TN-${typePrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
 
     try {
         const booking = await db.insert('bookings', {
@@ -2447,7 +2723,7 @@ if (!process.env.VERCEL) {
                 console.log(`[Server] Also accessible on http://localhost:3000`);
             });
             altServer.on('error', () => { /* port 3000 in use, ignore gracefully */ });
-        } catch(e) {}
+        } catch (e) { }
     }
 }
 

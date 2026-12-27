@@ -10,17 +10,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Login - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=290" defer></script>
+    <script src="app-updater.js?v=300" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=47">
+    <link rel="stylesheet" href="style.css?v=49">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=8">
-    <link rel="stylesheet" href="dark-mode.css?v=11">
+    <link rel="stylesheet" href="dark-mode.css?v=13">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -181,14 +181,17 @@
                         <span>TripoNext · Concierge</span>
                     </div>
                     <h2>Welcome Back</h2>
-                    <p class="subtitle" style="margin-bottom: 1.15rem;">Sign in with your password or an instant 6-digit email OTP.</p>
+                    <p class="subtitle" style="margin-bottom: 1.15rem;">Sign in with your password or an instant 6-digit
+                        email OTP.</p>
 
                     <!-- Auth Mode Tabs: Password | Email OTP -->
                     <div class="auth-mode-tabs" role="tablist" aria-label="Sign in method">
-                        <button type="button" class="auth-mode-tab active" id="tab-pw-login" onclick="switchLoginMethod('password')" role="tab" aria-selected="true">
+                        <button type="button" class="auth-mode-tab active" id="tab-pw-login"
+                            onclick="switchLoginMethod('password')" role="tab" aria-selected="true">
                             <i class="fa-solid fa-lock"></i> Password
                         </button>
-                        <button type="button" class="auth-mode-tab" id="tab-otp-login" onclick="switchLoginMethod('otp')" role="tab" aria-selected="false">
+                        <button type="button" class="auth-mode-tab" id="tab-otp-login"
+                            onclick="switchLoginMethod('otp')" role="tab" aria-selected="false">
                             <i class="fa-solid fa-envelope-open-text"></i> Email OTP
                         </button>
                     </div>
@@ -212,11 +215,13 @@
                         <form id="otp-request-form">
                             <div class="input-group">
                                 <i class="fa-solid fa-envelope"></i>
-                                <input type="email" id="otp-email" placeholder="Enter your email address" required autocomplete="email">
+                                <input type="email" id="otp-email" placeholder="Enter your email address" required
+                                    autocomplete="email">
                             </div>
                             <div class="input-group">
                                 <i class="fa-solid fa-user"></i>
-                                <input type="text" id="otp-name" placeholder="Full Name (optional for new users)" autocomplete="name">
+                                <input type="text" id="otp-name" placeholder="Full Name (optional for new users)"
+                                    autocomplete="name">
                             </div>
                             <button type="submit" id="otp-send-btn" class="auth-btn">
                                 <i class="fa-solid fa-paper-plane" style="margin-right: 6px;"></i> Send 6-Digit OTP
@@ -226,12 +231,14 @@
                         <form id="otp-verify-form" style="display: none;">
                             <div class="input-group otp-code-group">
                                 <i class="fa-solid fa-key"></i>
-                                <input type="text" id="otp-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="6"
-                                    placeholder="• • • • • •" autocomplete="one-time-code" required>
+                                <input type="text" id="otp-code-input" inputmode="numeric" pattern="[0-9]*"
+                                    maxlength="6" placeholder="• • • • • •" autocomplete="one-time-code" required>
                             </div>
                             <div class="otp-meta-row">
-                                <span><i class="fa-regular fa-clock"></i> Expires: <strong id="otp-expiry-timer">05:00</strong></span>
-                                <button type="button" id="otp-resend-btn" class="otp-link-btn" onclick="resendLoginOtp()" disabled>Resend in 30s</button>
+                                <span><i class="fa-regular fa-clock"></i> Expires: <strong
+                                        id="otp-expiry-timer">05:00</strong></span>
+                                <button type="button" id="otp-resend-btn" class="otp-link-btn"
+                                    onclick="resendLoginOtp()" disabled>Resend in 30s</button>
                             </div>
                             <button type="submit" id="otp-verify-btn" class="auth-btn">
                                 <i class="fa-solid fa-shield-check" style="margin-right: 6px;"></i> Verify &amp; Login
@@ -248,7 +255,8 @@
                         <i class="fa-solid fa-user-shield" style="color: #C46F4E;"></i> Create Your Private Account
                     </button>
 
-                    <div style="margin-top: 1rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <div
+                        style="margin-top: 1rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px;">
                         <i class="fa-solid fa-lock" style="color: var(--primary);"></i>
                         <span>Every account has isolated trips, bookings &amp; profile data.</span>
                     </div>

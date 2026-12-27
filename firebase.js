@@ -446,43 +446,8 @@ async function seedInitialFirestoreData() {
             console.log('[Firebase Firestore] Seeded initial Hidden Gems collection.');
         }
 
-        const notifsCount = await dbService.count('notifications');
-        if (notifsCount === 0) {
-            const seedNotifs = [
-                { title: "Buddy Request Accepted 🎉", message: "Rahul S. accepted your join request for the Manali Roadtrip! Say hi in chat.", type: "buddy", is_read: 0 },
-                { title: "Weather Update ☀️", message: "Sunny skies and clear weather expected for your upcoming trip.", type: "weather", is_read: 0 },
-                { title: "Expense Splitter Active 💸", message: "Keep track of who paid what during your adventures with the new Expense Splitter in My Trips.", type: "system", is_read: 0 }
-            ];
-            for (const notif of seedNotifs) {
-                await dbService.insert('notifications', notif);
-            }
-            console.log('[Firebase Firestore] Seeded initial Notifications collection.');
-        }
-
-        const photosCount = await dbService.count('trip_photos');
-        if (photosCount === 0) {
-            const seedPhotos = [
-                { author_name: "Amit K.", destination: "Jaipur, India", caption: "Pink City sunset from the secret fort ridge. Unmatched vibes!", photo_url: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80", likes: 42 },
-                { author_name: "Pooja V.", destination: "Kyoto, Japan", caption: "Early morning serenity in Arashiyama bamboo path before crowds arrived 🎋", photo_url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80", likes: 58 },
-                { author_name: "Sneha M.", destination: "Paris, France", caption: "Croissant & coffee near Montmartre secret vineyard alley ☕✨", photo_url: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80", likes: 37 }
-            ];
-            for (const photo of seedPhotos) {
-                await dbService.insert('trip_photos', photo);
-            }
-            console.log('[Firebase Firestore] Seeded initial Trip Photos collection.');
-        }
-
-        const messagesCount = await dbService.count('buddy_messages');
-        if (messagesCount === 0) {
-            const seedMessages = [
-                { sender_id: "1", sender_name: "Rahul S.", receiver_name: "You", trip_destination: "Manali, Himachal", message: "Hey! Super excited for the Manali road trip. We're planning to stop by Solang Valley and Sissu waterfall." },
-                { sender_id: "2", sender_name: "Ananya D.", receiver_name: "You", trip_destination: "Gokarna, Karnataka", message: "Hi buddy! Kudle beach hostel is booked. Don't forget your trekking shoes for the beach trail!" }
-            ];
-            for (const msg of seedMessages) {
-                await dbService.insert('buddy_messages', msg);
-            }
-            console.log('[Firebase Firestore] Seeded initial Buddy Messages collection.');
-        }
+        // Dummy notifications, trip_photos, and buddy_messages seeding removed in v3.0.0
+        // so every user only sees 100% real, live community & account data.
 
         // Seed demo 2FA account
         const existingDemo = await dbService.findOne('users', [{ field: 'email', op: '==', value: 'demo2fa@triponext.com' }]);
