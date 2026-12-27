@@ -993,6 +993,341 @@ html.dark-mode body.login-bg .auth-overlay::after {
     }
 }
 
+/* ============================================================================
+   PROFILE / SETTINGS HUB MODAL & TOOLBOX ASSISTANT (Dark Mode v4)
+   ============================================================================ */
+html.dark-mode .settings-hub-modal {
+    background: rgba(5, 5, 7, 0.84) !important;
+}
+
+html.dark-mode .settings-hub-dialog {
+    background: #121215 !important;
+    background-image: none !important;
+    border: 1px solid rgba(138, 141, 147, 0.25) !important;
+    border-bottom: 2px solid #C8102E !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 28px rgba(200, 16, 46, 0.16) !important;
+}
+
+html.dark-mode .profile-cover-banner {
+    border-bottom: none !important;
+}
+
+html.dark-mode .profile-cover-banner::before {
+    inset: -1px !important;
+    background: linear-gradient(180deg, rgba(11, 11, 12, 0.3) 0%, #121215 100%) !important;
+}
+
+html.dark-mode .profile-badge-gold,
+html.dark-mode .profile-change-cover-btn,
+html.dark-mode .profile-cover-close-btn,
+html.dark-mode .profile-cover-tagline span,
+html.dark-mode .profile-edit-btn {
+    background: rgba(20, 20, 24, 0.9) !important;
+    border: 1px solid rgba(138, 141, 147, 0.34) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark-mode .profile-badge-gold i {
+    color: #FF4D6A !important;
+}
+
+html.dark-mode .profile-cover-close-btn:hover,
+html.dark-mode .profile-change-cover-btn:hover,
+html.dark-mode .profile-edit-btn:hover {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .profile-cover-picker-tray {
+    background: #18191E !important;
+    border-color: rgba(138, 141, 147, 0.25) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark-mode .profile-cover-picker-tray span,
+html.dark-mode .profile-cover-picker-tray button {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .cover-preset-thumb span {
+    background: rgba(11, 11, 12, 0.86) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .profile-avatar-large {
+    background: linear-gradient(135deg, #272830 0%, #141418 100%) !important;
+    border: 3px solid #C8102E !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 22px rgba(200, 16, 46, 0.38), 0 10px 26px rgba(0, 0, 0, 0.72) !important;
+}
+
+html.dark-mode #profile-name-display,
+html.dark-mode .profile-details-block h3,
+html.dark-mode .travel-stat-item .stat-number,
+html.dark-mode .settings-item-title,
+html.dark-mode #edit-profile-form h4 {
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .profile-details-block i.fa-circle-check {
+    color: #FF4D6A !important;
+}
+
+html.dark-mode .profile-bio-text,
+html.dark-mode .travel-stat-item .stat-label,
+html.dark-mode .settings-item-subtitle,
+html.dark-mode .settings-hub-dialog [style*="color:#56557b"],
+html.dark-mode .settings-hub-dialog [style*="color: #56557b"],
+html.dark-mode .settings-hub-dialog [style*="color:#a88e66"] {
+    color: #A5A8B0 !important;
+}
+
+html.dark-mode .profile-meta-row span {
+    background: #1A1B21 !important;
+    border: 1px solid rgba(138, 141, 147, 0.24) !important;
+    color: #D2D4D8 !important;
+}
+
+html.dark-mode .profile-meta-row a {
+    color: #FF5C75 !important;
+}
+
+html.dark-mode .profile-meta-row i {
+    color: #C8102E !important;
+}
+
+html.dark-mode .profile-travel-stats {
+    background: #18191E !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+}
+
+html.dark-mode .travel-stat-divider {
+    background: rgba(138, 141, 147, 0.22) !important;
+}
+
+html.dark-mode #profile-completed-trips-count {
+    color: #FF5C75 !important;
+}
+
+html.dark-mode .settings-item-row {
+    background: #18191E !important;
+    border: 1px solid rgba(138, 141, 147, 0.2) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .settings-item-row:hover {
+    background: #202128 !important;
+    border-color: rgba(200, 16, 46, 0.45) !important;
+}
+
+html.dark-mode .settings-item-icon {
+    background: rgba(200, 16, 46, 0.16) !important;
+    color: #FF5C75 !important;
+    border: 1px solid rgba(200, 16, 46, 0.26) !important;
+}
+
+html.dark-mode .settings-item-right {
+    color: #8A8D93 !important;
+}
+
+html.dark-mode .settings-item-right span {
+    background: rgba(200, 16, 46, 0.16) !important;
+    color: #F4F4F6 !important;
+    border: 1px solid rgba(200, 16, 46, 0.28) !important;
+}
+
+/* App Preferences box & Edit Profile form inside Settings Hub */
+html.dark-mode .settings-hub-dialog #edit-profile-form,
+html.dark-mode .settings-hub-dialog > div:last-child > div[style*="border-radius:16px"] {
+    background: #18191E !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+}
+
+html.dark-mode .settings-hub-dialog select,
+html.dark-mode .settings-hub-dialog input[type="text"],
+html.dark-mode .settings-hub-dialog input[type="url"],
+html.dark-mode #settings-theme,
+html.dark-mode #settings-toasts {
+    background: #22232B !important;
+    border: 1px solid rgba(138, 141, 147, 0.32) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .settings-hub-dialog label {
+    color: #B8BBC2 !important;
+}
+
+html.dark-mode .settings-hub-dialog button[onclick="saveProfileChanges()"],
+html.dark-mode .settings-hub-dialog button[onclick="applyCustomCoverUrl()"] {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .settings-hub-dialog button[onclick="logout()"] {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border: 1px solid rgba(200, 16, 46, 0.45) !important;
+    color: #FF5C75 !important;
+}
+
+html.dark-mode .settings-hub-dialog [style*="border-top:1px solid"] {
+    border-top-color: rgba(138, 141, 147, 0.2) !important;
+}
+
+html.dark-mode .settings-hub-dialog [style*="color:#5b7ec2"] {
+    color: #FF5C75 !important;
+}
+
+/* Toolbox Modal & AI Assistant (All 4 tabs crystal clear!) */
+html.dark-mode #toolbox-modal,
+html.dark-mode .toolbox-modal {
+    background: #121215 !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    border-bottom: 2px solid #C8102E !important;
+    box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85), 0 0 26px rgba(200, 16, 46, 0.18) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .toolbox-header {
+    background: #17171B !important;
+    border-bottom: 1px solid rgba(138, 141, 147, 0.22) !important;
+}
+
+html.dark-mode .toolbox-header h4 {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .toolbox-header h4 i {
+    color: #C8102E !important;
+}
+
+html.dark-mode .toolbox-header button {
+    color: #D2D4D8 !important;
+}
+
+html.dark-mode .toolbox-tabs {
+    background: #0E0E11 !important;
+    border-bottom: 1px solid rgba(138, 141, 147, 0.2) !important;
+}
+
+html.dark-mode .toolbox-tab-btn {
+    color: #9EA1A8 !important;
+    background: transparent !important;
+}
+
+html.dark-mode .toolbox-tab-btn.active {
+    color: #FFFFFF !important;
+    border-bottom-color: #C8102E !important;
+    background: rgba(200, 16, 46, 0.14) !important;
+}
+
+html.dark-mode .toolbox-body {
+    background: #121215 !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tb-ai-welcome {
+    background: #18191E !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .tb-ai-welcome-badge {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border: 1px solid rgba(200, 16, 46, 0.42) !important;
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .tb-ai-welcome h5 {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tb-ai-welcome p {
+    color: #B4B7BD !important;
+}
+
+html.dark-mode .tb-ai-chips button {
+    background: #202128 !important;
+    border: 1px solid rgba(138, 141, 147, 0.26) !important;
+    color: #E8E9EC !important;
+}
+
+html.dark-mode .tb-ai-chips button:hover {
+    background: rgba(200, 16, 46, 0.2) !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tb-ai-msg.user {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(200, 16, 46, 0.35) !important;
+}
+
+html.dark-mode .tb-ai-msg.bot {
+    background: #1B1C22 !important;
+    border: 1px solid rgba(138, 141, 147, 0.24) !important;
+    color: #F4F4F6 !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .tb-ai-msg.bot strong {
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .tb-ai-msg.bot i.fa-spinner {
+    color: #FF4D6A !important;
+}
+
+html.dark-mode .tb-ai-input-bar {
+    border-top-color: rgba(138, 141, 147, 0.2) !important;
+}
+
+html.dark-mode .tb-ai-input-bar input {
+    background: #1C1D24 !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tb-ai-input-bar input::placeholder {
+    color: #8A8D93 !important;
+}
+
+html.dark-mode .tb-ai-input-bar input:focus {
+    border-color: #C8102E !important;
+    box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.28) !important;
+    outline: none !important;
+}
+
+html.dark-mode .tb-ai-input-bar button {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
+    border-color: rgba(255, 80, 106, 0.35) !important;
+    color: #FFFFFF !important;
+}
+
+/* Currency / Phrases / SOS inner elements in Dark Mode */
+html.dark-mode .toolbox-body label,
+html.dark-mode .toolbox-body [style*="color:#56557b"],
+html.dark-mode .toolbox-body [style*="color: #56557b"] {
+    color: #B4B7BD !important;
+}
+
+html.dark-mode .toolbox-body [style*="color:#242346"],
+html.dark-mode .toolbox-body [style*="color: #242346"] {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .toolbox-body input,
+html.dark-mode .toolbox-body select {
+    background: #1C1D24 !important;
+    border: 1px solid rgba(138, 141, 147, 0.28) !important;
+    color: #F4F4F6 !important;
+}
+
 /* Home Desktop Destination Cards: crisp eyebrow & deeper gradient scrim */
 @media (min-width: 869px) {
     html.dark-mode .ed-dest-info {

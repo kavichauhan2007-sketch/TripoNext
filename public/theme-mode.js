@@ -97,6 +97,10 @@
         updateToggleButtons(document.documentElement.classList.contains('dark-mode'));
     }
 
+    function removeAnyNavbarToggle() {
+        document.querySelectorAll('.tn-theme-toggle-btn').forEach(btn => btn.remove());
+    }
+
     // Immediate pre-paint apply (zero FOUC)
     applyTheme(getSavedTheme(), false);
 
@@ -106,7 +110,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         applyTheme(getSavedTheme(), false);
-        injectNavbarToggle();
+        removeAnyNavbarToggle();
         // Re-sync after mobile-shell.js creates showcase/login frames
         setTimeout(() => swapHeroArtwork(document.documentElement.classList.contains('dark-mode')), 80);
     });
