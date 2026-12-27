@@ -20,6 +20,11 @@
         font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
     }
 
+    html:not(.dark-mode) {
+        background-color: #CFE2FA;
+        color-scheme: light;
+    }
+
     body:not(.login-bg) {
         background: linear-gradient(180deg, #8DB9F0 0%, #A9CBF4 36%, #CCE0F9 68%, #F2D3C4 100%) !important;
         background-attachment: scroll !important;

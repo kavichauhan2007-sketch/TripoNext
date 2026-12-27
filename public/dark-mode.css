@@ -51,7 +51,26 @@ html.dark-mode {
     --bg-card: #141417 !important;
     --text-main: #F4F4F6 !important;
     --text-muted: #8A8D93 !important;
-    color-scheme: dark;
+    color-scheme: dark !important;
+    background-color: #0B0B0C !important;
+    background: #0B0B0C !important;
+}
+
+/* Safe-area bottom bar fill (matches active theme on Android gesture bar / PWA / iOS) */
+#tn-safe-bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: env(safe-area-inset-bottom, 0px);
+    background: #CFE2FA;
+    z-index: 9985;
+    pointer-events: none;
+    transition: background-color 0.2s ease;
+}
+
+html.dark-mode #tn-safe-bottom-bar {
+    background: #0B0B0C !important;
 }
 
 html.dark-mode body,

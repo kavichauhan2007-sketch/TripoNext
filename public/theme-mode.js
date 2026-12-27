@@ -29,14 +29,54 @@
     const SUN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>';
     const MOON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
 
+    function syncSystemBars(isDark) {
+        const isMobile = typeof window !== 'undefined' && window.innerWidth <= 868;
+        const statusColor = isDark ? '#0B0B0C' : '#8DB9F0';
+        const navColor = isDark ? '#0B0B0C' : (isMobile ? '#CFE2FA' : '#8DB9F0');
+
+        document.documentElement.style.backgroundColor = navColor;
+
+        let metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (!metaTheme && document.head) {
+            metaTheme = document.createElement('meta');
+            metaTheme.setAttribute('name', 'theme-color');
+            document.head.appendChild(metaTheme);
+        }
+        if (metaTheme) metaTheme.setAttribute('content', statusColor);
+
+        let metaScheme = document.querySelector('meta[name="color-scheme"]');
+        if (!metaScheme && document.head) {
+            metaScheme = document.createElement('meta');
+            metaScheme.setAttribute('name', 'color-scheme');
+            document.head.appendChild(metaScheme);
+        }
+        if (metaScheme) metaScheme.setAttribute('content', isDark ? 'dark' : 'light');
+
+        if (document.body) {
+            let safeBottom = document.getElementById('tn-safe-bottom-bar');
+            if (!safeBottom) {
+                safeBottom = document.createElement('div');
+                safeBottom.id = 'tn-safe-bottom-bar';
+                document.body.appendChild(safeBottom);
+            }
+            safeBottom.style.backgroundColor = navColor;
+        }
+
+        // Sync native Android APK status bar & gesture navigation bar when running in Capacitor
+        try {
+            if (window.TripoNextNative && typeof window.TripoNextNative.setSystemBars === 'function') {
+                window.TripoNextNative.setSystemBars(statusColor, navColor, isDark);
+            }
+        } catch (e) {}
+    }
+
     function updateToggleButtons(isDark) {
         document.querySelectorAll('.tn-theme-toggle-btn').forEach(btn => {
             btn.setAttribute('aria-label', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
             btn.setAttribute('title', isDark ? 'Light Mode' : 'Dark Mode');
             btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
         });
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0B0B0C' : '#8db9f0');
+        syncSystemBars(isDark);
     }
 
     function applyTheme(mode, persist = true) {
