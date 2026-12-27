@@ -5086,4 +5086,153 @@ body {
     border-radius: 18px;
 }
 
+/* ========================================================
+   IN-APP HYBRID UPDATE POPUP & BADGE (LIGHT MODE)
+   ======================================================== */
+.app-update-pill {
+    background: rgba(91, 126, 194, 0.16);
+    color: #34335a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.73rem;
+    font-weight: 700;
+}
+
+.app-update-pill.has-update {
+    background: linear-gradient(135deg, #5b7ec2 0%, #34335a 100%);
+    color: #ffffff;
+}
+
+.tn-update-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10080;
+    background: rgba(20, 22, 46, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.tn-update-card {
+    width: 100%;
+    max-width: 370px;
+    background: linear-gradient(165deg, #f1f4fd 0%, #e7e9f8 55%, #f9e3d8 100%);
+    border: 1px solid rgba(52, 51, 90, 0.16);
+    border-radius: 24px;
+    padding: 1.5rem 1.35rem 1.25rem;
+    text-align: center;
+    color: #242346;
+    box-shadow: 0 24px 60px rgba(24, 24, 54, 0.32);
+}
+
+.tn-update-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #5b7ec2 0%, #34335a 100%);
+    color: #ffffff;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.7rem;
+    box-shadow: 0 10px 24px rgba(52, 51, 90, 0.25);
+}
+
+.tn-update-badge {
+    display: table;
+    margin: 0 auto 0.5rem;
+    background: rgba(91, 126, 194, 0.18);
+    color: #34335a;
+    border: 1px solid rgba(91, 126, 194, 0.35);
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.tn-update-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1c1b3a;
+}
+
+.tn-update-sub {
+    margin: 0.3rem 0 0.9rem;
+    font-size: 0.82rem;
+    color: #56557b;
+}
+
+.tn-update-notes {
+    list-style: none;
+    padding: 0.75rem 0.9rem;
+    margin: 0 0 1rem;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(48, 46, 92, 0.1);
+    border-radius: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.tn-update-notes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #242346;
+    line-height: 1.35;
+}
+
+.tn-update-notes li i {
+    color: #5b7ec2;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.tn-update-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.tn-update-primary-btn {
+    flex: 1.5;
+    padding: 0.72rem 1rem;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #242346 0%, #3d4e81 100%);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.tn-update-later-btn {
+    flex: 0.7;
+    padding: 0.72rem 0.85rem;
+    border-radius: 14px;
+    border: 1px solid rgba(48, 46, 92, 0.2);
+    background: rgba(255, 255, 255, 0.55);
+    color: #34335a;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tn-update-hint {
+    margin-top: 0.7rem;
+    font-size: 0.7rem;
+    color: #56557b;
+    line-height: 1.35;
+}
+
 

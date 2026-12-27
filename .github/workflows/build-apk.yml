@@ -14,6 +14,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -64,3 +66,17 @@ jobs:
         with:
           name: TripoNext-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish Public Direct-Download Release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./public/app-version.json').version")
+          TAG="v${VERSION}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk TripoNext-latest.apk
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" TripoNext-latest.apk --clobber
+            gh release edit "$TAG" --latest --title "TripoNext v${VERSION}" --notes "Direct Android APK download for TripoNext v${VERSION}. Install over your existing app to keep your login & data."
+          else
+            gh release create "$TAG" TripoNext-latest.apk --latest --title "TripoNext v${VERSION}" --notes "Direct Android APK download for TripoNext v${VERSION}. Install over your existing app to keep your login & data."
+          fi

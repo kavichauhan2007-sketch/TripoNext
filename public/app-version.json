@@ -1,0 +1,14 @@
+{
+  "version": "2.6.0",
+  "build": 260,
+  "released_at": "2026-12-27",
+  "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
+  "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
+  "force_update": false,
+  "notes": [
+    "Strict per-user login & isolated activity",
+    "Gallery profile photo upload & removal",
+    "Privacy toggles, data export & account delete",
+    "One-tap in-app APK update checker"
+  ]
+}

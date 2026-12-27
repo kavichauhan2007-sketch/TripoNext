@@ -2210,6 +2210,23 @@ window.openGlobalSettings = async function () {
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
+
+            <!-- App Updates (Hybrid OTA Check) -->
+            <div class="settings-item-row" onclick="if(window.checkForTripoNextUpdate) window.checkForTripoNextUpdate(true)">
+                <div class="settings-item-left">
+                    <div class="settings-item-icon" style="background:rgba(91, 126, 194, 0.16); color:#5b7ec2;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                    </div>
+                    <div>
+                        <div class="settings-item-title">App Updates</div>
+                        <div class="settings-item-subtitle" id="app-update-status-sub">${window._latestTripoNextUpdate ? 'Tap to install v' + esc(window._latestTripoNextUpdate.version) + ' APK update' : 'Up to date · Check anytime'}</div>
+                    </div>
+                </div>
+                <div class="settings-item-right">
+                    <span id="app-update-status-badge" class="app-update-pill ${window._latestTripoNextUpdate ? 'has-update' : ''}">${window._latestTripoNextUpdate ? 'v' + esc(window._latestTripoNextUpdate.version) + ' New' : 'v' + esc(window.TRIPONEXT_APP_VERSION || '2.6.0')}</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </div>
         </div>
 
         <!-- 3. APP THEME & PREFERENCES -->
@@ -2271,7 +2288,7 @@ window.openGlobalSettings = async function () {
 
         <!-- 4. LOGOUT & FOOTER -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(48, 46, 92, 0.08);">
-            <span style="font-size:0.75rem; color:#a88e66;">TripoNext v2.5 • Premium Travel Companion</span>
+            <span style="font-size:0.75rem; color:#a88e66;">TripoNext v${esc(window.TRIPONEXT_APP_VERSION || '2.6.0')} • Premium Travel Companion</span>
             <button onclick="logout()" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; border-radius:8px; padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer;">
                 <i class="fa-solid fa-right-from-bracket"></i> Log Out
             </button>

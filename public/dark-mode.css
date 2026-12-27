@@ -1451,3 +1451,67 @@ html.dark-mode .delete-account-dialog input {
     background: #1C1D24 !important;
     color: #F4F4F6 !important;
 }
+
+/* ========================================================
+   IN-APP HYBRID UPDATE POPUP & BADGE (DARK OBSIDIAN)
+   ======================================================== */
+html.dark-mode .app-update-pill {
+    background: rgba(138, 141, 147, 0.2) !important;
+    color: #E2E4EA !important;
+}
+
+html.dark-mode .app-update-pill.has-update {
+    background: linear-gradient(135deg, #C8102E 0%, #8F0A20 100%) !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-update-card {
+    background: linear-gradient(165deg, #16171E 0%, #0E0F13 100%) !important;
+    border: 1px solid rgba(200, 16, 46, 0.38) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
+}
+
+html.dark-mode .tn-update-icon {
+    background: linear-gradient(135deg, #C8102E 0%, #8F0A20 100%) !important;
+    box-shadow: 0 10px 24px rgba(200, 16, 46, 0.38) !important;
+}
+
+html.dark-mode .tn-update-badge {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border-color: rgba(255, 92, 117, 0.42) !important;
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .tn-update-title {
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-update-sub,
+html.dark-mode .tn-update-hint {
+    color: #A0A4AD !important;
+}
+
+html.dark-mode .tn-update-notes {
+    background: #1B1C24 !important;
+    border-color: rgba(138, 141, 147, 0.2) !important;
+}
+
+html.dark-mode .tn-update-notes li {
+    color: #E8E9EE !important;
+}
+
+html.dark-mode .tn-update-notes li i {
+    color: #FF4D6A !important;
+}
+
+html.dark-mode .tn-update-primary-btn {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
+    box-shadow: 0 8px 20px rgba(200, 16, 46, 0.4) !important;
+}
+
+html.dark-mode .tn-update-later-btn {
+    background: #1C1D24 !important;
+    border-color: rgba(138, 141, 147, 0.3) !important;
+    color: #D4D7DD !important;
+}

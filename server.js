@@ -3,6 +3,7 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const { GoogleGenAI } = require('@google/genai');
 require('dotenv').config();
@@ -81,6 +82,30 @@ app.get('/api/health', (req, res) => {
         timestamp: new Date().toISOString(),
         uptime: Math.floor(process.uptime())
     });
+});
+
+// Public App Version endpoint (powers Hybrid In-App APK Update Popup)
+app.get('/api/app/version', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    try {
+        const versionPath = path.join(__dirname, 'public', 'app-version.json');
+        const raw = fs.readFileSync(versionPath, 'utf8');
+        const cfg = JSON.parse(raw);
+        const notesEnv = process.env.APP_UPDATE_NOTES
+            ? process.env.APP_UPDATE_NOTES.split('|').map(s => s.trim()).filter(Boolean)
+            : null;
+        res.json({
+            version: process.env.APP_LATEST_VERSION || cfg.version || '2.6.0',
+            build: Number(process.env.APP_LATEST_BUILD || cfg.build || 260),
+            released_at: cfg.released_at || new Date().toISOString().slice(0, 10),
+            apk_url: process.env.APP_APK_URL || cfg.apk_url || 'https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk',
+            release_page_url: cfg.release_page_url || 'https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest',
+            force_update: process.env.APP_FORCE_UPDATE === 'true' || Boolean(cfg.force_update),
+            notes: notesEnv || (Array.isArray(cfg.notes) ? cfg.notes : [])
+        });
+    } catch (e) {
+        res.status(500).json({ error: 'Unable to read app version metadata' });
+    }
 });
 
 // In-memory cache for API catalog responses
