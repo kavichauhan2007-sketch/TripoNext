@@ -9,17 +9,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Find Travel Buddies - TripoNext</title>
-    <script src="api-config.js?v=1"></script>
+    <script src="api-config.js?v=2"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=42">
+    <link rel="stylesheet" href="style.css?v=43">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=5">
+    <link rel="stylesheet" href="dark-mode.css?v=7">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -429,8 +429,9 @@
             const container = document.getElementById('buddies-container');
             container.innerHTML = '';
 
-            // Merge with any custom posted trips stored in localStorage
-            const localCustomTrips = JSON.parse(localStorage.getItem('postedTrips') || '[]');
+            // Merge with current user's custom posted trips (isolated storage)
+            const localCustomTrips = window.tnGetUserStorage ? window.tnGetUserStorage('postedTrips', []) : [];
+            const escBuddy = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
             let allTrips = [...localCustomTrips, ...trips];
 
             // Filter logic
@@ -467,36 +468,36 @@
 
             allTrips.forEach(trip => {
                 const verifiedIcon = trip.verified ? `<i class="fa-solid fa-circle-check" style="color: #f5b69e; font-size: 0.9rem;" title="Verified Traveler"></i>` : '';
-                const inclusionsHTML = (trip.inclusions || []).map(inc => `<span class="inclusion-tag">${inc}</span>`).join('');
-                const safeDest = (trip.destination || '').replace(/'/g, "\\'");
-                const safeUser = (trip.user || '').replace(/'/g, "\\'");
+                const inclusionsHTML = (trip.inclusions || []).map(inc => `<span class="inclusion-tag">${escBuddy(inc)}</span>`).join('');
+                const safeDest = escBuddy(String(trip.destination || '').replace(/'/g, ''));
+                const safeUser = escBuddy(String(trip.user || '').replace(/'/g, ''));
 
                 const cardHTML = `
                     <div class="buddy-card">
                         <div class="buddy-header">
                             <div class="user-info">
-                                <div class="user-avatar">${(trip.user || 'U').charAt(0)}</div>
+                                <div class="user-avatar">${escBuddy((trip.user || 'U').charAt(0))}</div>
                                 <div class="user-details">
-                                    <h4>${trip.user} ${verifiedIcon}</h4>
+                                    <h4>${escBuddy(trip.user)} ${verifiedIcon}</h4>
                                     <span>Trip Organizer</span>
                                 </div>
                             </div>
-                            <span class="seats-badge">${trip.seats} ${trip.seats === 1 ? 'seat' : 'seats'} left</span>
+                            <span class="seats-badge">${escBuddy(trip.seats)} ${trip.seats === 1 ? 'seat' : 'seats'} left</span>
                         </div>
                         
                         <div>
-                            <div class="trip-destination">${trip.destination}</div>
+                            <div class="trip-destination">${escBuddy(trip.destination)}</div>
                             <p style="color: #34335a; font-size: 0.9rem; margin: 0.5rem 0 1rem 0; line-height: 1.4;">
-                                "${trip.desc}"
+                                "${escBuddy(trip.desc)}"
                             </p>
                         </div>
                         
                         <div class="trip-meta">
                             <div class="meta-item">
-                                <i class="fa-regular fa-calendar"></i> ${trip.dates}
+                                <i class="fa-regular fa-calendar"></i> ${escBuddy(trip.dates)}
                             </div>
                             <div class="meta-item">
-                                <i class="fa-solid fa-wallet"></i> ${trip.budget}
+                                <i class="fa-solid fa-wallet"></i> ${escBuddy(trip.budget)}
                             </div>
                             <div class="inclusions" style="margin-top: 0.3rem;">
                                 ${inclusionsHTML}
@@ -576,9 +577,9 @@
                 desc: desc
             };
 
-            const localCustomTrips = JSON.parse(localStorage.getItem('postedTrips') || '[]');
+            const localCustomTrips = window.tnGetUserStorage ? window.tnGetUserStorage('postedTrips', []) : [];
             localCustomTrips.unshift(newTrip);
-            localStorage.setItem('postedTrips', JSON.stringify(localCustomTrips));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('postedTrips', localCustomTrips);
 
             closeCreateTripModal();
             renderTrips();
@@ -623,11 +624,13 @@
 
         function renderMessageBubbles(msgs) {
             const container = document.getElementById('chat-messages');
+            const escMsg = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+            const myName = (JSON.parse(localStorage.getItem('user') || '{}')).name;
             container.innerHTML = msgs.map(m => {
-                const isMine = m.sender_name === 'You' || m.sender_name === (JSON.parse(localStorage.getItem('user'))?.name);
+                const isMine = m.sender_name === 'You' || (myName && m.sender_name === myName);
                 return `
                     <div class="chat-bubble ${isMine ? 'mine' : 'theirs'}">
-                        ${m.message}
+                        ${escMsg(m.message)}
                     </div>
                 `;
             }).join('');
@@ -641,9 +644,10 @@
 
             input.value = '';
             const container = document.getElementById('chat-messages');
+            const escMsg = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
-            // Optimistic render
-            container.innerHTML += `<div class="chat-bubble mine">${text}</div>`;
+            // Optimistic render (XSS-safe)
+            container.innerHTML += `<div class="chat-bubble mine">${escMsg(text)}</div>`;
             container.scrollTop = container.scrollHeight;
 
             const currentUser = JSON.parse(localStorage.getItem('user'))?.name || 'You';
@@ -697,7 +701,7 @@
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
 
-    <script src="script.js?v=39"></script>
+    <script src="script.js?v=42"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

@@ -9,18 +9,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>My Trips & Bookings - TripoNext</title>
-    <script src="api-config.js?v=1"></script>
+    <script src="api-config.js?v=2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=42">
+    <link rel="stylesheet" href="style.css?v=43">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=5">
+    <link rel="stylesheet" href="dark-mode.css?v=7">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -409,8 +409,8 @@
                         <select id="new-exp-payer"
                             style="padding: 0.65rem; border-radius: 8px; background: #dce4f6; border: 1px solid rgba(48, 46, 92, 0.15); color: #242346; font-size: 0.85rem; outline: none;">
                             <option value="You">Paid by: You</option>
-                            <option value="Rahul S.">Paid by: Rahul S.</option>
-                            <option value="Ananya D.">Paid by: Ananya D.</option>
+                            <option value="Buddy 1">Paid by: Buddy 1</option>
+                            <option value="Buddy 2">Paid by: Buddy 2</option>
                         </select>
                     </div>
                     <button onclick="submitNewExpense()" class="btn-small btn-primary"
@@ -449,7 +449,7 @@
     </footer>
 
     <!-- App Scripts -->
-    <script src="script.js?v=39"></script>
+    <script src="script.js?v=42"></script>
 
     <script>
         let allTripsData = [];
@@ -484,8 +484,12 @@
         async function clearOfflineDataManually() {
             if (!confirm('Clear all offline cached trips and browser storage? Fresh data will reload from the server.')) return;
 
-            // Clear localStorage trips and bookings cache
-            localStorage.removeItem('localTrips');
+            // Clear ONLY current user's isolated trips cache
+            if (window.tnRemoveUserStorage) {
+                window.tnRemoveUserStorage('localTrips');
+            } else {
+                localStorage.removeItem('localTrips');
+            }
 
             // Clear Service Worker Cache if available
             if ('caches' in window) {
@@ -553,8 +557,8 @@
                 }
             }
 
-            // In offline mode or if local drafts exist
-            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            // In offline mode or if user-isolated local drafts exist
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
 
             // Merge & Deduplicate
             const combined = [...(Array.isArray(dbTrips) ? dbTrips : [])];
@@ -730,8 +734,8 @@
                 trip.status = newStatus;
             }
 
-            // 2. LocalStorage update
-            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            // 2. User-isolated storage update
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
             let found = false;
             localTrips = localTrips.map(t => {
                 if (String(t.id) === targetId) {
@@ -743,7 +747,7 @@
             if (!found && trip) {
                 localTrips.push({ ...trip, status: newStatus });
             }
-            localStorage.setItem('localTrips', JSON.stringify(localTrips));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
 
             // 3. Server sync if logged in
             const token = localStorage.getItem('token');
@@ -790,8 +794,8 @@
                 }
             }
 
-            // LocalStorage bookings fallback
-            const localBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            // User-isolated bookings fallback
+            const localBookings = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
             const combined = [...(Array.isArray(serverBookings) ? serverBookings : [])];
             localBookings.forEach(lb => {
                 if (!combined.some(cb => cb.booking_ref === lb.booking_ref)) {
@@ -984,10 +988,10 @@
                 } catch (e) { }
             }
 
-            // Also clean local storage
-            let localBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            // Also clean user-isolated storage
+            let localBookings = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
             localBookings = localBookings.filter(b => b.booking_ref !== ref);
-            localStorage.setItem('myBookings', JSON.stringify(localBookings));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('myBookings', localBookings);
 
             if (typeof dispatchRealNotification === 'function') {
                 dispatchRealNotification({
@@ -1024,7 +1028,7 @@
             const budget = document.getElementById('edit-budget').value;
             const token = localStorage.getItem('token');
 
-            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
             let foundLocal = false;
             localTrips = localTrips.map(t => {
                 if (String(t.id) === String(editingTripId)) {
@@ -1034,7 +1038,7 @@
                 return t;
             });
             if (foundLocal) {
-                localStorage.setItem('localTrips', JSON.stringify(localTrips));
+                if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
             }
 
             if (token && !foundLocal) {
@@ -1067,9 +1071,9 @@
             if (!confirm("Are you sure you want to delete this trip?")) return;
 
             const targetIdStr = String(id);
-            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
             localTrips = localTrips.filter(t => String(t.id) !== targetIdStr);
-            localStorage.setItem('localTrips', JSON.stringify(localTrips));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
 
             const token = localStorage.getItem('token');
             if (token) {
@@ -1110,7 +1114,7 @@
                 }
             } catch (e) { }
 
-            const allLocalExpenses = JSON.parse(localStorage.getItem('tripExpenses') || '{}');
+            const allLocalExpenses = window.tnGetUserStorage ? window.tnGetUserStorage('tripExpenses', {}) : {};
             const localList = allLocalExpenses[tripId] || [];
             if (!expenses || expenses.length === 0) {
                 expenses = localList;
@@ -1133,19 +1137,20 @@
             if (totalDisp) totalDisp.textContent = formatter.format(total);
             if (perPersonDisp) perPersonDisp.textContent = formatter.format(perPerson);
 
-            const paidTotals = { 'You': 0, 'Rahul S.': 0, 'Ananya D.': 0 };
+            const paidTotals = { 'You': 0, 'Buddy 1': 0, 'Buddy 2': 0 };
             (expenses || []).forEach(e => {
                 const p = e.paid_by || 'You';
                 paidTotals[p] = (paidTotals[p] || 0) + Number(e.amount);
             });
+            const escExp = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
             let settlementHTML = '';
             for (const [person, paid] of Object.entries(paidTotals)) {
                 const diff = paid - perPerson;
                 if (diff > 0) {
-                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${person}</strong> paid ${formatter.format(paid)}</span> <span style="color:#34335a; font-weight:600;">Gets back ${formatter.format(diff)}</span></div>`;
+                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${escExp(person)}</strong> paid ${formatter.format(paid)}</span> <span style="color:#34335a; font-weight:600;">Gets back ${formatter.format(diff)}</span></div>`;
                 } else if (diff < 0) {
-                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${person}</strong> paid ${formatter.format(paid)}</span> <span style="color:#df8a6c; font-weight:600;">Owes ${formatter.format(Math.abs(diff))}</span></div>`;
+                    settlementHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>${escExp(person)}</strong> paid ${formatter.format(paid)}</span> <span style="color:#df8a6c; font-weight:600;">Owes ${formatter.format(Math.abs(diff))}</span></div>`;
                 }
             }
             if (!settlementHTML) settlementHTML = '<div>No debts outstanding. Group is settled!</div>';
@@ -1160,16 +1165,16 @@
                 <div class="expense-item" style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.5rem;">
                     <div>
                         <div style="font-weight:600; color:#242346; font-size:0.9rem;">
-                            ${e.description}
-                            <span style="background:rgba(141, 185, 240, 0.15); color:var(--primary); padding:2px 8px; border-radius:10px; font-size:0.72rem; margin-left:6px;">${e.category || 'General'}</span>
+                            ${escExp(e.description)}
+                            <span style="background:rgba(141, 185, 240, 0.15); color:var(--primary); padding:2px 8px; border-radius:10px; font-size:0.72rem; margin-left:6px;">${escExp(e.category || 'General')}</span>
                         </div>
                         <div style="font-size:0.75rem; color:#df8a6c; margin-top:2px;">
-                            Paid by <strong>${e.paid_by}</strong>
+                            Paid by <strong>${escExp(e.paid_by)}</strong>
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span style="font-weight:700; color:#34335a; font-size:0.95rem;">${formatter.format(e.amount)}</span>
-                        <button onclick="deleteExpenseItem('${e.id}')" style="background:none; border:none; color:#df8a6c; cursor:pointer; font-size:0.85rem;" title="Delete">
+                        <button onclick="deleteExpenseItem('${escExp(e.id)}')" style="background:none; border:none; color:#df8a6c; cursor:pointer; font-size:0.85rem;" title="Delete">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -1205,11 +1210,11 @@
                 });
             } catch (e) { }
 
-            const allLocalExpenses = JSON.parse(localStorage.getItem('tripExpenses') || '{}');
+            const allLocalExpenses = window.tnGetUserStorage ? window.tnGetUserStorage('tripExpenses', {}) : {};
             const list = allLocalExpenses[currentExpenseTripId] || [];
             list.unshift(newExp);
             allLocalExpenses[currentExpenseTripId] = list;
-            localStorage.setItem('tripExpenses', JSON.stringify(allLocalExpenses));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('tripExpenses', allLocalExpenses);
 
             document.getElementById('new-exp-desc').value = '';
             document.getElementById('new-exp-amt').value = '';
@@ -1222,11 +1227,11 @@
                 await fetch(`/api/trips/${currentExpenseTripId}/expenses/${expId}`, { method: 'DELETE' });
             } catch (e) { }
 
-            const allLocalExpenses = JSON.parse(localStorage.getItem('tripExpenses') || '{}');
+            const allLocalExpenses = window.tnGetUserStorage ? window.tnGetUserStorage('tripExpenses', {}) : {};
             let list = allLocalExpenses[currentExpenseTripId] || [];
             list = list.filter(e => String(e.id) !== String(expId));
             allLocalExpenses[currentExpenseTripId] = list;
-            localStorage.setItem('tripExpenses', JSON.stringify(allLocalExpenses));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('tripExpenses', allLocalExpenses);
 
             loadTripExpenses(currentExpenseTripId);
         }

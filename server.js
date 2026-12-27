@@ -13,10 +13,56 @@ const db = require('./firebase');
 const app = express();
 const PORT = process.env.PORT || 3001;
 const SECRET_KEY = process.env.SECRET_KEY || 'super_secret_travel_buddy_key';
+if (!process.env.SECRET_KEY && process.env.NODE_ENV === 'production') {
+    console.warn('[Security] WARNING: SECRET_KEY env var is not set in production!');
+}
+
+// Security headers for top privacy & hardening
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)');
+    next();
+});
+
+// Simple auth rate limiter (prevents brute-force login/register attempts)
+const _authAttempts = new Map();
+function authRateLimit(req, res, next) {
+    const email = (req.body && typeof req.body.email === 'string') ? req.body.email.trim().toLowerCase() : '';
+    const key = `${req.ip || 'ip'}:${req.path}:${email}`;
+    const now = Date.now();
+    const windowMs = 10 * 60 * 1000;
+    const entry = _authAttempts.get(key);
+    if (!entry || now > entry.resetAt) {
+        _authAttempts.set(key, { count: 1, resetAt: now + windowMs });
+        return next();
+    }
+    entry.count += 1;
+    if (entry.count > 15) {
+        return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes and try again.' });
+    }
+    next();
+}
+
+// Validate user-supplied profile photo (empty to clear, safe HTTPS URL, or compressed image data URL <= 450KB)
+function sanitizeProfilePhotoUrl(val) {
+    if (val === '' || val === null) return '';
+    if (typeof val !== 'string') return null;
+    const trimmed = val.trim();
+    if (!trimmed) return '';
+    if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+        return trimmed.length <= 450000 ? trimmed : null;
+    }
+    if (/^https:\/\/[^\s"'<>]+$/i.test(trimmed) && trimmed.length <= 500) {
+        return trimmed;
+    }
+    return null;
+}
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public'), {
     setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
@@ -40,20 +86,19 @@ app.get('/api/health', (req, res) => {
 // In-memory cache for API catalog responses
 const _travelCatalogCache = new Map();
 
-// Middleware to authenticate JWT
+// Middleware to authenticate JWT (strict: NO guest/local token bypasses)
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
-    
-    if (!token) return res.status(401).json({ error: 'Authentication required. No session token provided.' });
-    
+
+    if (!token) return res.status(401).json({ error: 'Authentication required. Please log in.' });
+
     if (token.startsWith('guest-token') || token.startsWith('local-token')) {
-        req.user = { id: "1", email: 'rahul.traveler@triponext.com', name: 'Rahul Sharma' };
-        return next();
+        return res.status(401).json({ error: 'Invalid session. Please log in with your own account.' });
     }
 
     jwt.verify(token, SECRET_KEY, (err, user) => {
-        if (err) {
+        if (err || !user || !user.id) {
             return res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
         }
         // Disallow challenge tokens on protected user endpoints
@@ -70,35 +115,61 @@ const authenticateToken = (req, res, next) => {
 // ========================================================
 
 // API: Register User
-app.post('/api/register', async (req, res) => {
+app.post('/api/register', authRateLimit, async (req, res) => {
     const { name, email, password, phone } = req.body;
     if (!name || !email || !password) {
         return res.status(400).json({ error: 'Name, email, and password are required' });
     }
+    const cleanName = String(name).trim().slice(0, 80);
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return res.status(400).json({ error: 'Please enter a valid email address' });
+    }
+    if (String(password).length < 6) {
+        return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    }
     try {
-        const normalizedEmail = email.trim().toLowerCase();
         const existing = await db.findOne('users', [{ field: 'email', op: '==', value: normalizedEmail }]);
         if (existing) {
             return res.status(400).json({ error: 'Email already exists' });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const userPhone = (phone && typeof phone === 'string' && phone.trim()) ? phone.trim() : '';
+        const userPhone = (phone && typeof phone === 'string' && phone.trim()) ? phone.trim().slice(0, 24) : '';
         const newUser = await db.insert('users', {
-            name: name.trim(),
+            name: cleanName,
             email: normalizedEmail,
             password: hashedPassword,
             referral_code: "TRIP-" + Math.floor(1000 + Math.random() * 9000),
             referral_credits: 500,
             avatar: "avatar-1",
+            photo_url: "",
             cover_image: "assets/mountain.jpg",
-            home_city: "Delhi, India",
+            home_city: "",
             travel_style: "Balanced",
-            phone: userPhone
+            bio: "Living for spontaneous trips and secret viewpoints.",
+            phone: userPhone,
+            privacy_hide_phone: true,
+            privacy_hide_email: true,
+            privacy_private_trips: true
         });
 
-        const token = jwt.sign({ id: newUser.id, email: newUser.email, name: newUser.name }, SECRET_KEY);
-        res.json({ token, user: { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone || '' } });
+        const token = jwt.sign(
+            { id: newUser.id, email: newUser.email, name: newUser.name },
+            SECRET_KEY,
+            { expiresIn: '7d' }
+        );
+        res.json({
+            token,
+            user: {
+                id: newUser.id,
+                name: newUser.name,
+                email: newUser.email,
+                phone: newUser.phone || '',
+                avatar: newUser.avatar || 'avatar-1',
+                photo_url: ''
+            }
+        });
     } catch (e) {
         console.error('Registration error:', e);
         res.status(500).json({ error: 'Server error during registration' });
@@ -106,14 +177,14 @@ app.post('/api/register', async (req, res) => {
 });
 
 // API: Login User (with Secure Multi-Factor Authentication Challenge)
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', authRateLimit, async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
         return res.status(400).json({ error: 'Email and password are required' });
     }
 
     try {
-        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedEmail = String(email).trim().toLowerCase();
         const user = await db.findOne('users', [{ field: 'email', op: '==', value: normalizedEmail }]);
         if (!user) return res.status(401).json({ error: 'Invalid email or password' });
 
@@ -163,9 +234,23 @@ app.post('/api/login', async (req, res) => {
             });
         }
 
-        // Standard direct session token for non-MFA accounts
-        const token = jwt.sign({ id: user.id, email: user.email, name: user.name }, SECRET_KEY);
-        res.json({ token, user: { id: user.id, name: user.name, email: user.email, phone: user.phone || '' } });
+        // Standard direct session token for non-MFA accounts (7-day expiry)
+        const token = jwt.sign(
+            { id: user.id, email: user.email, name: user.name },
+            SECRET_KEY,
+            { expiresIn: '7d' }
+        );
+        res.json({
+            token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone || '',
+                avatar: user.avatar || 'avatar-1',
+                photo_url: user.photo_url || ''
+            }
+        });
     } catch (err) {
         console.error('Login error:', err);
         res.status(500).json({ error: 'Server error during login' });
@@ -412,10 +497,20 @@ app.post(['/api/auth/mfa/verify', '/auth/mfa/verify'], async (req, res) => {
                     details: { method }
                 });
 
-                const sessionToken = jwt.sign({ id: user.id, email: user.email, name: user.name }, SECRET_KEY);
+                const sessionToken = jwt.sign({ id: user.id, email: user.email, name: user.name }, SECRET_KEY, { expiresIn: '7d' });
                 return res.json({
                     token: sessionToken,
-                    user: { id: user.id, name: user.name, email: user.email, phone: user.phone || '' }
+                    user: {
+                        id: user.id,
+                        name: user.name,
+                        email: user.email,
+                        phone: user.phone || '',
+                        photo_url: user.photo_url || '',
+                        avatar: user.avatar || 'avatar-1',
+                        privacy_hide_phone: user.privacy_hide_phone !== false,
+                        privacy_hide_email: user.privacy_hide_email !== false,
+                        privacy_private_trips: user.privacy_private_trips !== false
+                    }
                 });
             };
 
@@ -736,11 +831,16 @@ app.get('/api/trips', authenticateToken, async (req, res) => {
     }
 });
 
-// API: Update Trip
+// API: Update Trip (strict owner check prevents IDOR)
 app.put('/api/trips/:id', authenticateToken, async (req, res) => {
     const { destination, dates, budget, itinerary, status } = req.body;
     const tripId = req.params.id;
     try {
+        const existing = await db.get('trips', tripId);
+        if (!existing) return res.status(404).json({ error: 'Trip not found' });
+        if (String(existing.user_id) !== String(req.user.id)) {
+            return res.status(403).json({ error: 'Unauthorized: you can only edit your own trips' });
+        }
         const updateData = {};
         if (destination !== undefined) updateData.destination = destination;
         if (dates !== undefined) updateData.dates = dates;
@@ -748,7 +848,6 @@ app.put('/api/trips/:id', authenticateToken, async (req, res) => {
         if (itinerary !== undefined) updateData.itinerary = itinerary;
         if (status !== undefined) updateData.status = status;
         const updated = await db.update('trips', tripId, updateData);
-        if (!updated) return res.status(404).json({ error: 'Trip not found or unauthorized' });
         res.json({ success: true, trip: updated });
     } catch (e) {
         console.error('Update trip error:', e);
@@ -756,10 +855,15 @@ app.put('/api/trips/:id', authenticateToken, async (req, res) => {
     }
 });
 
-// API: Delete Trip
+// API: Delete Trip (strict owner check prevents IDOR)
 app.delete('/api/trips/:id', authenticateToken, async (req, res) => {
     const tripId = req.params.id;
     try {
+        const existing = await db.get('trips', tripId);
+        if (!existing) return res.status(404).json({ error: 'Trip not found' });
+        if (String(existing.user_id) !== String(req.user.id)) {
+            return res.status(403).json({ error: 'Unauthorized: you can only delete your own trips' });
+        }
         await db.delete('trips', tripId);
         res.json({ success: true, deletedId: tripId });
     } catch (e) {
@@ -768,27 +872,39 @@ app.delete('/api/trips/:id', authenticateToken, async (req, res) => {
     }
 });
 
-// API: Get Community Posts
+// API: Get Community Posts (public fields only — never leak private email/phone/user_id)
 app.get('/api/posts', async (req, res) => {
     try {
         const posts = await db.find('posts', [], { orderBy: 'created_at', orderDir: 'desc', limit: 50 });
-        res.json(posts);
+        res.json(posts.map(p => ({
+            id: p.id,
+            author_name: p.author_name || 'Traveler',
+            content: p.content,
+            timestamp: p.timestamp || p.created_at
+        })));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching posts' });
     }
 });
 
-// API: Create Community Post
+// API: Create Community Post (strictly attributed to authenticated user)
 app.post('/api/posts', authenticateToken, async (req, res) => {
-    const { content, author_name } = req.body;
+    const { content } = req.body;
+    if (!content || !String(content).trim()) {
+        return res.status(400).json({ error: 'Post content is required' });
+    }
     try {
         const newPost = await db.insert('posts', {
             user_id: String(req.user.id),
-            author_name: author_name || req.user.name || 'Traveler',
-            content,
+            author_name: req.user.name || 'Traveler',
+            content: String(content).trim().slice(0, 1000),
             timestamp: new Date().toISOString()
         });
-        res.json({ success: true, id: newPost.id, post: newPost });
+        res.json({
+            success: true,
+            id: newPost.id,
+            post: { id: newPost.id, author_name: newPost.author_name, content: newPost.content, timestamp: newPost.timestamp }
+        });
     } catch (e) {
         res.status(500).json({ error: 'Database error creating post' });
     }
@@ -823,12 +939,12 @@ app.get('/api/hidden-gems', async (req, res) => {
     }
 });
 
-// API: Submit Hidden Gem
-app.post('/api/hidden-gems', async (req, res) => {
+// API: Submit Hidden Gem (requires authenticated user)
+app.post('/api/hidden-gems', authenticateToken, async (req, res) => {
     const {
         name, city, country, category, description,
         rating = 4.8, crowd_level = "Low", budget = "₹100 - ₹500",
-        best_time = "Morning", distance = "15 min", photo_url, submitted_by
+        best_time = "Morning", distance = "15 min", photo_url
     } = req.body;
 
     if (!name || !city || !country || !description) {
@@ -842,10 +958,15 @@ app.post('/api/hidden-gems', async (req, res) => {
         const gem_score = Math.round((uniqueness_score * 0.4) + (crowd_score * 0.3) + (vibe_score * 0.3));
 
         const gem = await db.insert('hidden_gems', {
-            name, city, country, category: category || 'Secret Viewpoint', description,
-            gem_score, rating: parseFloat(rating), crowd_level, budget, best_time, distance,
-            photo_url: photo_url || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-            submitted_by: submitted_by || "Community Traveler",
+            user_id: String(req.user.id),
+            name: String(name).trim().slice(0, 120),
+            city: String(city).trim().slice(0, 80),
+            country: String(country).trim().slice(0, 80),
+            category: category || 'Secret Viewpoint',
+            description: String(description).trim().slice(0, 800),
+            gem_score, rating: parseFloat(rating) || 4.8, crowd_level, budget, best_time, distance,
+            photo_url: normalizeExplorePhotoUrl(photo_url),
+            submitted_by: req.user.name || "Community Traveler",
             uniqueness_score, crowd_score, vibe_score
         });
 
@@ -966,33 +1087,38 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
     res.json(dynamicPlan);
 });
 
-// API: Get Buddy Messages / Chats
-app.get('/api/messages', async (req, res) => {
+// API: Get Buddy Messages / Chats (STRICTLY private to authenticated user)
+app.get('/api/messages', authenticateToken, async (req, res) => {
     const { buddy } = req.query;
+    const userId = String(req.user.id);
     try {
-        let conditions = [];
-        if (buddy) {
-            conditions.push({ field: 'receiver_name', op: '==', value: buddy });
-        }
-        const messages = await db.find('buddy_messages', conditions, { orderBy: 'timestamp', orderDir: 'asc', limit: 100 });
-        res.json(messages);
+        const allUserMsgs = await db.find('buddy_messages', [], { orderBy: 'timestamp', orderDir: 'asc', limit: 200 });
+        const mine = allUserMsgs.filter(m =>
+            (String(m.sender_id) === userId || String(m.receiver_id) === userId || String(m.owner_id) === userId) &&
+            (!buddy || m.receiver_name === buddy || m.sender_name === buddy)
+        );
+        res.json(mine);
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching messages' });
     }
 });
 
-// API: Send Buddy Message
-app.post('/api/messages', async (req, res) => {
-    const { sender_name = "You", receiver_name, trip_destination, message } = req.body;
+// API: Send Buddy Message (strictly scoped to authenticated user)
+app.post('/api/messages', authenticateToken, async (req, res) => {
+    const { receiver_name, trip_destination, message } = req.body;
+    const userId = String(req.user.id);
+    const senderName = req.user.name || 'You';
     if (!message || !receiver_name) return res.status(400).json({ error: 'Message and receiver are required' });
 
     try {
         const newMsg = await db.insert('buddy_messages', {
-            sender_id: "1",
-            sender_name,
-            receiver_name,
-            trip_destination: trip_destination || "Trip",
-            message,
+            owner_id: userId,
+            sender_id: userId,
+            receiver_id: `buddy:${receiver_name}`,
+            sender_name: senderName,
+            receiver_name: String(receiver_name).trim().slice(0, 80),
+            trip_destination: String(trip_destination || "Trip").trim().slice(0, 100),
+            message: String(message).trim().slice(0, 1000),
             timestamp: new Date().toISOString()
         });
 
@@ -1005,13 +1131,15 @@ app.post('/api/messages', async (req, res) => {
 
         res.json({ success: true, id: newMsg.id, message: newMsg });
 
-        if (autoReplies[receiver_name] && sender_name === "You") {
+        if (autoReplies[receiver_name]) {
             setTimeout(async () => {
                 await db.insert('buddy_messages', {
-                    sender_id: "2",
+                    owner_id: userId,
+                    sender_id: `buddy:${receiver_name}`,
+                    receiver_id: userId,
                     sender_name: receiver_name,
-                    receiver_name: "You",
-                    trip_destination: trip_destination || "Trip",
+                    receiver_name: senderName,
+                    trip_destination: String(trip_destination || "Trip").trim().slice(0, 100),
                     message: autoReplies[receiver_name],
                     timestamp: new Date().toISOString()
                 });
@@ -1022,30 +1150,43 @@ app.post('/api/messages', async (req, res) => {
     }
 });
 
-// API: Get Trip Expenses
-app.get('/api/trips/:id/expenses', async (req, res) => {
-    const tripId = req.params.id;
+// API: Get Trip Expenses (strict auth + ownership check)
+app.get('/api/trips/:id/expenses', authenticateToken, async (req, res) => {
+    const tripId = String(req.params.id);
+    const userId = String(req.user.id);
     try {
-        const expenses = await db.find('trip_expenses', [{ field: 'trip_id', op: '==', value: String(tripId) }], { orderBy: 'created_at', orderDir: 'desc' });
+        const trip = await db.get('trips', tripId);
+        if (trip && String(trip.user_id) !== userId) {
+            return res.status(403).json({ error: 'Unauthorized: private trip expenses' });
+        }
+        const expenses = await db.find('trip_expenses', [
+            { field: 'trip_id', op: '==', value: tripId },
+            { field: 'user_id', op: '==', value: userId }
+        ], { orderBy: 'created_at', orderDir: 'desc' });
         res.json(expenses);
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching expenses' });
     }
 });
 
-// API: Add Trip Expense
-app.post('/api/trips/:id/expenses', async (req, res) => {
-    const tripId = req.params.id;
+// API: Add Trip Expense (strict auth + ownership check)
+app.post('/api/trips/:id/expenses', authenticateToken, async (req, res) => {
+    const tripId = String(req.params.id);
+    const userId = String(req.user.id);
     const { paid_by, amount, description, category, split_with, date } = req.body;
     if (!paid_by || !amount || !description) return res.status(400).json({ error: 'Missing required fields' });
 
     try {
+        const trip = await db.get('trips', tripId);
+        if (trip && String(trip.user_id) !== userId) {
+            return res.status(403).json({ error: 'Unauthorized: cannot add expenses to another user\'s trip' });
+        }
         const newExp = await db.insert('trip_expenses', {
-            trip_id: String(tripId),
-            user_id: "1",
-            paid_by,
+            trip_id: tripId,
+            user_id: userId,
+            paid_by: String(paid_by).trim().slice(0, 60),
             amount: parseFloat(amount),
-            description,
+            description: String(description).trim().slice(0, 200),
             category: category || "General",
             split_with: split_with || "All",
             date: date || new Date().toISOString().split('T')[0]
@@ -1056,10 +1197,16 @@ app.post('/api/trips/:id/expenses', async (req, res) => {
     }
 });
 
-// API: Delete Trip Expense
-app.delete('/api/trips/:id/expenses/:expId', async (req, res) => {
+// API: Delete Trip Expense (strict auth + ownership check)
+app.delete('/api/trips/:id/expenses/:expId', authenticateToken, async (req, res) => {
     const { expId } = req.params;
+    const userId = String(req.user.id);
     try {
+        const existing = await db.get('trip_expenses', expId);
+        if (!existing) return res.status(404).json({ error: 'Expense not found' });
+        if (String(existing.user_id) !== userId) {
+            return res.status(403).json({ error: 'Unauthorized: cannot delete another user\'s expense' });
+        }
         await db.delete('trip_expenses', expId);
         res.json({ success: true });
     } catch (e) {
@@ -1067,38 +1214,50 @@ app.delete('/api/trips/:id/expenses/:expId', async (req, res) => {
     }
 });
 
-// API: Get Trip Photos
+// API: Get Trip Photos (public display fields only — never leak private user IDs/emails)
 app.get('/api/photos', async (req, res) => {
     try {
         const photos = await db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 50 });
-        res.json(photos);
+        res.json(photos.map(p => ({
+            id: p.id,
+            author_name: p.author_name || 'Traveler',
+            destination: p.destination,
+            caption: p.caption,
+            photo_url: p.photo_url,
+            likes: p.likes || 0,
+            created_at: p.created_at
+        })));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching photos' });
     }
 });
 
-// API: Post Trip Photo
-app.post('/api/photos', async (req, res) => {
-    const { author_name = "You", destination, caption, photo_url } = req.body;
+// API: Post Trip Photo (requires authenticated user)
+app.post('/api/photos', authenticateToken, async (req, res) => {
+    const { destination, caption, photo_url } = req.body;
     if (!destination || !photo_url) return res.status(400).json({ error: 'Destination and photo URL are required' });
 
     try {
         const photo = await db.insert('trip_photos', {
-            user_id: "1",
-            author_name,
-            destination,
-            caption: caption || "Unforgettable trip moments!",
+            user_id: String(req.user.id),
+            author_name: req.user.name || 'Traveler',
+            destination: String(destination).trim().slice(0, 100),
+            caption: String(caption || "Unforgettable trip moments!").trim().slice(0, 400),
             photo_url,
             likes: 0
         });
-        res.json({ success: true, id: photo.id, photo });
+        res.json({
+            success: true,
+            id: photo.id,
+            photo: { id: photo.id, author_name: photo.author_name, destination: photo.destination, caption: photo.caption, photo_url: photo.photo_url, likes: 0 }
+        });
     } catch (e) {
         res.status(500).json({ error: 'Database error saving photo' });
     }
 });
 
-// API: Like Trip Photo
-app.post('/api/photos/:id/like', async (req, res) => {
+// API: Like Trip Photo (requires authenticated user)
+app.post('/api/photos/:id/like', authenticateToken, async (req, res) => {
     const photoId = req.params.id;
     try {
         const existing = await db.get('trip_photos', photoId);
@@ -1111,20 +1270,25 @@ app.post('/api/photos/:id/like', async (req, res) => {
     }
 });
 
-// API: Get Notifications
-app.get('/api/notifications', async (req, res) => {
+// API: Get Notifications (strictly per-user)
+app.get('/api/notifications', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
     try {
-        const notifs = await db.find('notifications', [], { orderBy: 'created_at', orderDir: 'desc', limit: 20 });
+        const notifs = await db.find('notifications', [{ field: 'user_id', op: '==', value: userId }], { orderBy: 'created_at', orderDir: 'desc', limit: 20 });
         res.json(notifs);
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching notifications' });
     }
 });
 
-// API: Mark Notifications Read
-app.post('/api/notifications/read-all', async (req, res) => {
+// API: Mark Notifications Read (strictly per-user)
+app.post('/api/notifications/read-all', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
     try {
-        const notifs = await db.find('notifications', [{ field: 'is_read', op: '==', value: 0 }]);
+        const notifs = await db.find('notifications', [
+            { field: 'user_id', op: '==', value: userId },
+            { field: 'is_read', op: '==', value: 0 }
+        ]);
         for (const n of notifs) {
             await db.update('notifications', n.id, { is_read: 1 });
         }
@@ -1134,147 +1298,182 @@ app.post('/api/notifications/read-all', async (req, res) => {
     }
 });
 
-// API: User Profile & Referrals
-app.get('/api/user/profile', async (req, res) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    
-    if (!token || token.startsWith('guest-token') || token.startsWith('local-token')) {
-        return res.json({
-            id: "1",
-            name: "Rahul Sharma",
-            email: "rahul.traveler@triponext.com",
-            phone: "+91 98765 43210",
-            bio: "Passionate road-tripper, mountain lover & culture explorer.",
-            avatar: "avatar-1",
-            cover_image: "assets/mountain.jpg",
-            home_city: "Delhi, India",
-            travel_style: "Adventure & Cultural",
-            referral_code: "TRIP-7492",
-            referral_credits: 500
+// API: User Profile & Privacy Settings (STRICT auth — zero Rahul Sharma fallback!)
+app.get('/api/user/profile', authenticateToken, async (req, res) => {
+    try {
+        const user = await db.get('users', req.user.id);
+        if (!user) {
+            return res.status(404).json({ error: 'Account not found. Please log in again.' });
+        }
+        res.json({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone || "",
+            bio: user.bio || "Living for spontaneous trips and secret viewpoints.",
+            avatar: user.avatar || "avatar-1",
+            photo_url: user.photo_url || "",
+            cover_image: user.cover_image || "assets/mountain.jpg",
+            home_city: user.home_city || "",
+            travel_style: user.travel_style || "Balanced",
+            referral_code: user.referral_code || ("TRIP-" + (String(user.id).slice(-4) || '0000')),
+            referral_credits: user.referral_credits || 500,
+            privacy_hide_phone: user.privacy_hide_phone !== false,
+            privacy_hide_email: user.privacy_hide_email !== false,
+            privacy_private_trips: user.privacy_private_trips !== false
         });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error reading profile' });
     }
+});
 
-    jwt.verify(token, SECRET_KEY, async (err, decoded) => {
-        if (err || !decoded) {
-            return res.json({
-                id: "1",
-                name: "Rahul Sharma",
-                email: "rahul.traveler@triponext.com",
-                phone: "+91 98765 43210",
-                bio: "Passionate road-tripper, mountain lover & culture explorer.",
-                avatar: "avatar-1",
-                cover_image: "assets/mountain.jpg",
-                home_city: "Delhi, India",
-                travel_style: "Adventure & Cultural",
-                referral_code: "TRIP-7492",
-                referral_credits: 500
-            });
-        }
-        try {
-            const user = await db.get('users', decoded.id);
-            if (!user) {
-                return res.json({
-                    id: decoded.id,
-                    name: decoded.name || "Traveler",
-                    email: decoded.email,
-                    phone: "",
-                    bio: "Wanderlust-driven explorer discovering secret gems.",
-                    avatar: "avatar-1",
-                    cover_image: "assets/mountain.jpg",
-                    home_city: "Delhi, India",
-                    travel_style: "Balanced",
-                    referral_code: "TRIP-" + (String(decoded.id).slice(-4) || '7492'),
-                    referral_credits: 500
-                });
+app.put('/api/user/profile', authenticateToken, async (req, res) => {
+    const {
+        name, phone, bio, avatar, photo_url, cover_image, home_city, travel_style,
+        privacy_hide_phone, privacy_hide_email, privacy_private_trips
+    } = req.body;
+
+    try {
+        const updateFields = {};
+        if (name !== undefined) updateFields.name = String(name).trim().slice(0, 80);
+        if (phone !== undefined) updateFields.phone = String(phone).trim().slice(0, 24);
+        if (bio !== undefined) updateFields.bio = String(bio).trim().slice(0, 280);
+        if (avatar !== undefined) updateFields.avatar = String(avatar).trim().slice(0, 20);
+        if (photo_url !== undefined) {
+            const safePhoto = sanitizeProfilePhotoUrl(photo_url);
+            if (safePhoto === null) {
+                return res.status(400).json({ error: 'Invalid or oversized profile photo. Please choose an image under 350KB.' });
             }
-            res.json({
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                phone: user.phone || "",
-                bio: user.bio || "Wanderlust-driven explorer discovering secret gems.",
-                avatar: user.avatar || "avatar-1",
-                cover_image: user.cover_image || "assets/mountain.jpg",
-                home_city: user.home_city || "Delhi, India",
-                travel_style: user.travel_style || "Balanced",
-                referral_code: user.referral_code || ("TRIP-" + (String(user.id).slice(-4) || '7492')),
-                referral_credits: user.referral_credits || 500
-            });
-        } catch (e) {
-            res.status(500).json({ error: 'Database error reading profile' });
+            updateFields.photo_url = safePhoto;
         }
-    });
-});
+        if (cover_image !== undefined) updateFields.cover_image = String(cover_image).trim().slice(0, 500);
+        if (home_city !== undefined) updateFields.home_city = String(home_city).trim().slice(0, 80);
+        if (travel_style !== undefined) updateFields.travel_style = String(travel_style).trim().slice(0, 60);
+        if (privacy_hide_phone !== undefined) updateFields.privacy_hide_phone = Boolean(privacy_hide_phone);
+        if (privacy_hide_email !== undefined) updateFields.privacy_hide_email = Boolean(privacy_hide_email);
+        if (privacy_private_trips !== undefined) updateFields.privacy_private_trips = Boolean(privacy_private_trips);
 
-app.put('/api/user/profile', async (req, res) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    const { name, phone, bio, avatar, cover_image, home_city, travel_style } = req.body;
-
-    if (!token || token.startsWith('guest-token') || token.startsWith('local-token')) {
-        return res.json({ success: true, message: "Profile saved successfully", user: req.body });
+        const updated = await db.update('users', req.user.id, updateFields);
+        if (!updated) return res.status(404).json({ error: 'User not found' });
+        res.json({
+            success: true,
+            user: {
+                id: updated.id,
+                name: updated.name,
+                email: updated.email,
+                phone: updated.phone || '',
+                bio: updated.bio || '',
+                avatar: updated.avatar || 'avatar-1',
+                photo_url: updated.photo_url || '',
+                cover_image: updated.cover_image || 'assets/mountain.jpg',
+                home_city: updated.home_city || '',
+                travel_style: updated.travel_style || 'Balanced',
+                privacy_hide_phone: updated.privacy_hide_phone !== false,
+                privacy_hide_email: updated.privacy_hide_email !== false,
+                privacy_private_trips: updated.privacy_private_trips !== false
+            }
+        });
+    } catch (dbErr) {
+        res.status(500).json({ error: 'Database update failed' });
     }
-
-    jwt.verify(token, SECRET_KEY, async (err, decoded) => {
-        if (err || !decoded) {
-            return res.json({ success: true, message: "Profile saved successfully", user: req.body });
-        }
-        try {
-            const updateFields = {};
-            if (name !== undefined) updateFields.name = name;
-            if (phone !== undefined) updateFields.phone = phone;
-            if (bio !== undefined) updateFields.bio = bio;
-            if (avatar !== undefined) updateFields.avatar = avatar;
-            if (cover_image !== undefined) updateFields.cover_image = cover_image;
-            if (home_city !== undefined) updateFields.home_city = home_city;
-            if (travel_style !== undefined) updateFields.travel_style = travel_style;
-
-            await db.update('users', decoded.id, updateFields);
-            res.json({ success: true, user: { id: decoded.id, ...updateFields } });
-        } catch (dbErr) {
-            res.status(500).json({ error: 'Database update failed' });
-        }
-    });
 });
 
-app.get('/api/user/referrals', (req, res) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    let userId = "1";
-    if (token) {
-        try {
-            const decoded = jwt.verify(token, SECRET_KEY);
-            userId = decoded.id;
-        } catch(e) {}
+// API: Export My Personal Data (Privacy & Portability)
+app.get('/api/user/export', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
+    try {
+        const user = await db.get('users', userId);
+        const trips = await db.find('trips', [{ field: 'user_id', op: '==', value: userId }]);
+        const bookings = await db.find('bookings', [{ field: 'user_id', op: '==', value: userId }]);
+        const expenses = await db.find('trip_expenses', [{ field: 'user_id', op: '==', value: userId }]);
+        const notifications = await db.find('notifications', [{ field: 'user_id', op: '==', value: userId }]);
+        const messages = await db.find('buddy_messages', [{ field: 'owner_id', op: '==', value: userId }]);
+        const supportTickets = await db.find('support_tickets', [{ field: 'user_id', op: '==', value: userId }]);
+        const profile = user ? {
+            id: user.id, name: user.name, email: user.email, phone: user.phone || '',
+            home_city: user.home_city || '', travel_style: user.travel_style || '',
+            bio: user.bio || '', avatar: user.avatar || 'avatar-1',
+            photo_url: user.photo_url ? '[uploaded]' : '',
+            privacy_hide_phone: user.privacy_hide_phone !== false,
+            privacy_hide_email: user.privacy_hide_email !== false,
+            privacy_private_trips: user.privacy_private_trips !== false,
+            created_at: user.created_at
+        } : null;
+        res.json({
+            exported_at: new Date().toISOString(),
+            profile, trips, bookings, expenses, notifications, messages, support_tickets: supportTickets
+        });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to export account data' });
     }
-
-    const refCode = "TRIP-" + (String(userId).slice(-4) || "7492");
-    res.json({
-        referral_code: refCode,
-        share_url: `https://triponext.com/join?ref=${refCode}`,
-        referral_credits: 500,
-        currency: "₹",
-        per_invite_bonus: 250,
-        friends_invited: 2,
-        invited_list: [
-            { name: "Aarav Sharma", status: "Joined & Booked", reward: "+₹250", date: "2 days ago" },
-            { name: "Pooja Verma", status: "Registered", reward: "+₹250", date: "Last week" }
-        ]
-    });
 });
 
-// API: Feedback & Ratings
-app.post('/api/feedback', async (req, res) => {
-    const { name, rating, category, comment } = req.body;
+// API: Permanently Delete Account & All Personal Data
+app.delete('/api/user/account', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
+    const { confirm } = req.body || {};
+    if (confirm !== 'DELETE') {
+        return res.status(400).json({ error: 'Confirmation required. Send { confirm: "DELETE" }.' });
+    }
+    try {
+        const ownedCollections = [
+            { col: 'trips', field: 'user_id' },
+            { col: 'trip_expenses', field: 'user_id' },
+            { col: 'bookings', field: 'user_id' },
+            { col: 'notifications', field: 'user_id' },
+            { col: 'buddy_messages', field: 'owner_id' },
+            { col: 'support_tickets', field: 'user_id' },
+            { col: 'mfa_recovery_codes', field: 'user_id' },
+            { col: 'mfa_challenges', field: 'user_id' },
+            { col: 'mfa_audit_logs', field: 'user_id' },
+            { col: 'mfa_pending_enrollments', field: 'user_id' },
+            { col: 'mfa_email_otps', field: 'user_id' }
+        ];
+        for (const item of ownedCollections) {
+            const rows = await db.find(item.col, [{ field: item.field, op: '==', value: userId }]);
+            for (const row of rows) {
+                await db.delete(item.col, row.id);
+            }
+        }
+        await db.delete('users', userId);
+        res.json({ success: true, message: 'Account and all personal data permanently deleted.' });
+    } catch (e) {
+        console.error('Account delete error:', e);
+        res.status(500).json({ error: 'Failed to delete account data' });
+    }
+});
+
+app.get('/api/user/referrals', authenticateToken, async (req, res) => {
+    try {
+        const user = await db.get('users', req.user.id);
+        const refCode = (user && user.referral_code) || ("TRIP-" + (String(req.user.id).slice(-4) || "0000"));
+        const credits = (user && user.referral_credits) || 500;
+        res.json({
+            referral_code: refCode,
+            share_url: `https://triponext.com/join?ref=${refCode}`,
+            referral_credits: credits,
+            currency: "₹",
+            per_invite_bonus: 250,
+            friends_invited: 0,
+            invited_list: []
+        });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to load referrals' });
+    }
+});
+
+// API: Feedback & Ratings (authenticated user attributed)
+app.post('/api/feedback', authenticateToken, async (req, res) => {
+    const { rating, category, comment } = req.body;
     if (!rating) return res.status(400).json({ error: 'Rating is required' });
 
     try {
         const item = await db.insert('feedback_reviews', {
-            user_name: name || 'Anonymous Traveler',
+            user_id: String(req.user.id),
+            user_name: req.user.name || 'Traveler',
             rating: parseInt(rating),
             category: category || 'General App',
-            comment: comment || ''
+            comment: String(comment || '').trim().slice(0, 600)
         });
         res.json({ success: true, id: item.id, message: 'Thank you for your valuable feedback and rating!' });
     } catch (err) {
@@ -1285,7 +1484,14 @@ app.post('/api/feedback', async (req, res) => {
 app.get('/api/feedback', async (req, res) => {
     try {
         const reviews = await db.find('feedback_reviews', [], { orderBy: 'created_at', orderDir: 'desc', limit: 20 });
-        res.json(reviews || []);
+        res.json((reviews || []).map(r => ({
+            id: r.id,
+            user_name: r.user_name || 'Traveler',
+            rating: r.rating,
+            category: r.category,
+            comment: r.comment,
+            created_at: r.created_at
+        })));
     } catch (err) {
         res.status(500).json({ error: 'Database error' });
     }
@@ -1370,18 +1576,19 @@ app.get('/api/support/faqs', (req, res) => {
     res.json({ faqs });
 });
 
-// API: Record Support Ticket
-app.post('/api/support/ticket', async (req, res) => {
-    const { name, email, subject, message } = req.body;
-    if (!message) return res.status(400).json({ error: 'Message is required' });
+// API: Record Support Ticket (authenticated & user-scoped)
+app.post('/api/support/ticket', authenticateToken, async (req, res) => {
+    const { name, email, subject, message } = req.body || {};
+    if (!message || !String(message).trim()) return res.status(400).json({ error: 'Message is required' });
 
     try {
         const ticketRef = "TKT-" + Math.floor(100000 + Math.random() * 900000);
         const ticket = await db.insert('support_tickets', {
-            user_name: name || 'Traveler',
-            user_email: email || 'user@example.com',
-            subject: subject || 'Help Request',
-            message,
+            user_id: String(req.user.id),
+            user_name: String(name || req.user.name || 'Traveler').trim().slice(0, 80),
+            user_email: String(email || req.user.email || '').trim().slice(0, 120),
+            subject: String(subject || 'Help Request').trim().slice(0, 120),
+            message: String(message).trim().slice(0, 2000),
             status: 'Open',
             ticket_ref: ticketRef
         });
@@ -1765,16 +1972,9 @@ app.get('/api/bookings/buses', async (req, res) => {
     res.json({ origin, destination, distanceKm, buses });
 });
 
-// API: Create Booking & Record Payment Transaction (Firestore)
-app.post('/api/bookings/create', async (req, res) => {
-    const authHeader = req.headers['authorization'];
-    let userId = null;
-    if (authHeader && authHeader.split(' ')[1]) {
-        try {
-            const decoded = jwt.verify(authHeader.split(' ')[1], SECRET_KEY);
-            userId = decoded.id;
-        } catch(e) {}
-    }
+// API: Create Booking & Record Payment Transaction (STRICT auth + user isolation)
+app.post('/api/bookings/create', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
 
     const {
         type = 'hotel',
@@ -1788,9 +1988,9 @@ app.post('/api/bookings/create', async (req, res) => {
         travel_date = new Date().toISOString().split('T')[0],
         payment_method = 'UPI',
         txn_id = `TXN-TN-${Date.now().toString().slice(-8)}${Math.floor(1000 + Math.random()*9000)}`,
-        guest_name = 'Traveler',
-        guest_phone = '+91 98765 43210',
-        guest_email = 'traveler@triponext.com',
+        guest_name,
+        guest_phone = '',
+        guest_email,
         seat_or_room = '1 Room / 2 Guests'
     } = req.body;
 
@@ -1801,7 +2001,7 @@ app.post('/api/bookings/create', async (req, res) => {
 
     try {
         const booking = await db.insert('bookings', {
-            user_id: userId ? String(userId) : null,
+            user_id: userId,
             type,
             title,
             subtitle,
@@ -1815,9 +2015,9 @@ app.post('/api/bookings/create', async (req, res) => {
             destination,
             payment_method,
             txn_id,
-            guest_name,
+            guest_name: guest_name || req.user.name || 'Traveler',
             guest_phone,
-            guest_email,
+            guest_email: guest_email || req.user.email || '',
             seat_or_room,
             booking_date: new Date().toISOString()
         });
@@ -1835,9 +2035,9 @@ app.post('/api/bookings/create', async (req, res) => {
             currency,
             destination,
             payment_method,
-            guest_name,
-            guest_email,
-            guest_phone,
+            guest_name: booking.guest_name,
+            guest_email: booking.guest_email,
+            guest_phone: booking.guest_phone,
             seat_or_room,
             booking_date: booking.booking_date
         });
@@ -1847,24 +2047,11 @@ app.post('/api/bookings/create', async (req, res) => {
     }
 });
 
-// API: Get All My Bookings (Firestore)
-app.get('/api/bookings/my-bookings', async (req, res) => {
-    const authHeader = req.headers['authorization'];
-    let userId = null;
-    if (authHeader && authHeader.split(' ')[1]) {
-        try {
-            const decoded = jwt.verify(authHeader.split(' ')[1], SECRET_KEY);
-            userId = decoded.id;
-        } catch(e) {}
-    }
-
+// API: Get All My Bookings (STRICTLY private to authenticated user)
+app.get('/api/bookings/my-bookings', authenticateToken, async (req, res) => {
+    const userId = String(req.user.id);
     try {
-        let bookings = [];
-        if (userId) {
-            bookings = await db.find('bookings', [{ field: 'user_id', op: '==', value: String(userId) }], { orderBy: 'booking_date', orderDir: 'desc', limit: 50 });
-        } else {
-            bookings = await db.find('bookings', [], { orderBy: 'booking_date', orderDir: 'desc', limit: 50 });
-        }
+        const bookings = await db.find('bookings', [{ field: 'user_id', op: '==', value: userId }], { orderBy: 'booking_date', orderDir: 'desc', limit: 50 });
         res.json(bookings);
     } catch (err) {
         console.error('Error fetching bookings:', err);
@@ -1872,10 +2059,16 @@ app.get('/api/bookings/my-bookings', async (req, res) => {
     }
 });
 
-// API: Cancel Booking (Firestore)
-app.delete('/api/bookings/:id', async (req, res) => {
+// API: Cancel Booking (STRICT auth + ownership check)
+app.delete('/api/bookings/:id', authenticateToken, async (req, res) => {
     const bookingId = req.params.id;
+    const userId = String(req.user.id);
     try {
+        const existing = await db.get('bookings', bookingId);
+        if (!existing) return res.status(404).json({ error: 'Booking not found' });
+        if (String(existing.user_id) !== userId) {
+            return res.status(403).json({ error: 'Unauthorized: you can only cancel your own bookings' });
+        }
         await db.update('bookings', bookingId, { status: 'Cancelled' });
         res.json({ success: true, message: 'Booking cancelled successfully. 100% refund initiated back to source.' });
     } catch (err) {

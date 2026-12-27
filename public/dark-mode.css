@@ -785,11 +785,18 @@ html.dark-mode body.community-bg .photo-moment-author span {
     color: #C5C8CE !important;
 }
 
-html.dark-mode body.login-bg .auth-btn:not([onclick="loginAsGuest()"]) {
+html.dark-mode body.login-bg .auth-btn:not(.auth-btn-secondary) {
     background: linear-gradient(135deg, #C8102E 0%, #9E0B23 100%) !important;
     color: #FFFFFF !important;
     border: 1px solid rgba(255, 80, 106, 0.35) !important;
     box-shadow: 0 8px 24px rgba(200, 16, 46, 0.42) !important;
+}
+
+html.dark-mode body.login-bg .auth-btn.auth-btn-secondary {
+    background: rgba(200, 16, 46, 0.14) !important;
+    border: 1px dashed rgba(255, 92, 117, 0.55) !important;
+    color: #F4F4F6 !important;
+    box-shadow: none !important;
 }
 
 html.dark-mode body.login-bg .input-group i,
@@ -1371,4 +1378,76 @@ html.dark-mode .toolbox-body select {
     html.dark-mode .ed-dest-meta {
         color: #FF4D6A !important;
     }
+}
+
+/* ========================================================
+   PROFILE PHOTO UPLOAD & PRIVACY CONTROLS (DARK OBSIDIAN)
+   ======================================================== */
+html.dark-mode .profile-photo-cam-btn {
+    border-color: #14151A !important;
+    background: linear-gradient(135deg, #C8102E 0%, #8F0A20 100%) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .profile-photo-upload-btn {
+    background: linear-gradient(135deg, #C8102E 0%, #9E0C24 100%) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .profile-photo-remove-btn {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border-color: rgba(255, 77, 106, 0.4) !important;
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .privacy-controls-card {
+    background: #17181F !important;
+    border: 1px solid rgba(138, 141, 147, 0.22) !important;
+}
+
+html.dark-mode .privacy-controls-header {
+    color: #FF5C75 !important;
+}
+
+html.dark-mode .privacy-toggle-row {
+    border-bottom-color: rgba(138, 141, 147, 0.16) !important;
+}
+
+html.dark-mode .privacy-toggle-title {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .privacy-toggle-sub {
+    color: #A0A4AD !important;
+}
+
+html.dark-mode .privacy-switch-input {
+    background: rgba(138, 141, 147, 0.34) !important;
+}
+
+html.dark-mode .privacy-switch-input:checked {
+    background: #C8102E !important;
+}
+
+html.dark-mode .privacy-export-btn {
+    background: #1E2028 !important;
+    border: 1px solid rgba(138, 141, 147, 0.3) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .danger-delete-btn {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border: 1px solid rgba(255, 77, 106, 0.42) !important;
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .delete-account-dialog {
+    background: #14151A !important;
+    color: #F4F4F6 !important;
+    border: 1px solid rgba(200, 16, 46, 0.38) !important;
+}
+
+html.dark-mode .delete-account-dialog input {
+    background: #1C1D24 !important;
+    color: #F4F4F6 !important;
 }

@@ -1406,7 +1406,7 @@
         margin-top: 0.45rem !important;
     }
 
-    body.login-bg button[onclick="loginAsGuest()"] {
+    body.login-bg .auth-btn.auth-btn-secondary {
         background: rgba(245, 182, 158, 0.28) !important;
         border: 1px dashed rgba(226, 148, 116, 0.7) !important;
         color: #1C1B3A !important;

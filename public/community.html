@@ -9,17 +9,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Community - TripoNext</title>
-    <script src="api-config.js?v=1"></script>
+    <script src="api-config.js?v=2"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=42">
+    <link rel="stylesheet" href="style.css?v=43">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=5">
+    <link rel="stylesheet" href="dark-mode.css?v=7">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -527,7 +527,7 @@
                 console.warn('Backend unavailable for posts.');
             }
 
-            const localPosts = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            const localPosts = window.tnGetUserStorage ? window.tnGetUserStorage('feedbacks', []) : [];
 
             const allPosts = [...localPosts.map(p => ({
                 author_name: p.name,
@@ -563,7 +563,8 @@
 
             const timeStr = 'Just now';
             const token = localStorage.getItem('token');
-            const formattedText = `<span style="color: #34335a; font-weight: bold; margin-right: 5px;">[${type}]</span> ${text}`;
+            const escComm = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+            const formattedText = `[${escComm(type)}] ${escComm(text)}`;
 
             // 1. Submit to Backend Feedback API (saves to SQLite feedback_reviews)
             try {
@@ -592,10 +593,10 @@
                 }
             }
 
-            // 3. Save to Local Storage fallback
-            const savedFeedback = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            // 3. Save to user-isolated storage fallback
+            const savedFeedback = window.tnGetUserStorage ? window.tnGetUserStorage('feedbacks', []) : [];
             savedFeedback.unshift({ text: formattedText, time: new Date().toISOString(), name: user.name });
-            localStorage.setItem('feedbacks', JSON.stringify(savedFeedback));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('feedbacks', savedFeedback);
 
             // 4. Update UI
             const container = document.getElementById('feed-container');
@@ -610,24 +611,28 @@
         }
 
         function createPostHTML(text, time, name, id = Date.now()) {
-            const safeName = (name || 'Explorer').replace(/'/g, "\\'");
-            const safeText = (text || '').replace(/'/g, "\\'").replace(/\n/g, ' ');
+            const escComm = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+            const safeNameAttr = escComm(String(name || 'Explorer').replace(/'/g, ''));
+            const safeTextAttr = escComm(String(text || '').replace(/'/g, '').replace(/\n/g, ' '));
+            const safeBody = escComm(String(text || '').replace(/<[^>]*>/g, ''));
+            const safeAuthor = escComm(name || 'Explorer');
+            const safeTime = escComm(time || '');
             return `
-                <div class="post-card glassmorphism mb-3" id="post-${id}" style="animation: slideUp 0.3s ease-out; background: rgba(48, 46, 92, 0.05);">
+                <div class="post-card glassmorphism mb-3" id="post-${escComm(id)}" style="animation: slideUp 0.3s ease-out; background: rgba(48, 46, 92, 0.05);">
                     <div class="post-header">
-                        <div class="avatar sm" style="background: var(--primary); display:flex; align-items:center; justify-content:center; color:#242346; font-weight:bold;">${(name || 'T').charAt(0).toUpperCase()}</div>
+                        <div class="avatar sm" style="background: var(--primary); display:flex; align-items:center; justify-content:center; color:#242346; font-weight:bold;">${escComm((name || 'T').charAt(0).toUpperCase())}</div>
                         <div>
-                            <h4>${name}</h4>
-                            <span class="text-sm text-muted">${time}</span>
+                            <h4>${safeAuthor}</h4>
+                            <span class="text-sm text-muted">${safeTime}</span>
                         </div>
                     </div>
                     <div class="post-body mt-2">
-                        <p>${text}</p>
+                        <p>${safeBody}</p>
                     </div>
                     <div class="post-footer mt-2">
                         <button class="btn-icon" onclick="likePost(this)"><i class="fa-regular fa-heart"></i> <span class="like-num">0</span></button>
-                        <button class="btn-icon" onclick="openCommentModal('${id}', '${safeName}')"><i class="fa-regular fa-comment"></i> <span class="cmt-num">0</span></button>
-                        <button class="btn-icon" onclick="sharePost('${safeName}', '${safeText.substring(0, 60)}')"><i class="fa-solid fa-share-nodes"></i> Share</button>
+                        <button class="btn-icon" onclick="openCommentModal('${escComm(id)}', '${safeNameAttr}')"><i class="fa-regular fa-comment"></i> <span class="cmt-num">0</span></button>
+                        <button class="btn-icon" onclick="sharePost('${safeNameAttr}', '${safeTextAttr.substring(0, 60)}')"><i class="fa-solid fa-share-nodes"></i> Share</button>
                     </div>
                     <!-- Inline Comments Section Container -->
                     <div class="post-comments-container" id="comments-box-${id}" style="display:none; margin-top:0.8rem; padding-top:0.8rem; border-top:1px solid rgba(48, 46, 92, 0.08);">
@@ -679,9 +684,10 @@
             const list = document.getElementById(`comments-list-${postId}`);
             const user = JSON.parse(localStorage.getItem('user')) || { name: 'You' };
             if (list) {
+                const escCmt = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
                 const commentHTML = `
                     <div style="background:rgba(48, 46, 92, 0.04); padding:6px 10px; border-radius:8px; font-size:0.82rem;">
-                        <strong style="color:var(--primary);">${user.name}:</strong> <span style="color:#34335a;">${text}</span>
+                        <strong style="color:var(--primary);">${escCmt(user.name)}:</strong> <span style="color:#34335a;">${escCmt(text)}</span>
                     </div>
                 `;
                 list.innerHTML += commentHTML;
@@ -759,7 +765,7 @@
                 href="javascript:void(0)" onclick="openHelpSupportModal()"
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
-    <script src="script.js?v=39"></script>
+    <script src="script.js?v=42"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

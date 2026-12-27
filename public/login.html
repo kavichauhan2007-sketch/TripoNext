@@ -9,17 +9,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Login - TripoNext</title>
-    <script src="api-config.js?v=1"></script>
+    <script src="api-config.js?v=2"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=42">
+    <link rel="stylesheet" href="style.css?v=43">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
-    <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=5">
+    <link rel="stylesheet" href="mobile-polish.css?v=8">
+    <link rel="stylesheet" href="dark-mode.css?v=7">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -192,13 +192,18 @@
                         </div>
                         <button type="submit" class="auth-btn">Login to Dashboard</button>
                     </form>
-                    <button type="button" onclick="loginAsGuest()" class="auth-btn"
-                        style="background: rgba(48, 46, 92, 0.08); border: 1px dashed rgba(48, 46, 92, 0.3); color: #34335a; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <i class="fa-solid fa-bolt" style="color: #34335a;"></i> Instant Guest / Demo Mode
+                    <button type="button" onclick="toggleAuth()" class="auth-btn auth-btn-secondary"
+                        style="background: rgba(245, 182, 158, 0.25); border: 1px dashed rgba(226, 148, 116, 0.7); color: #1C1B3A; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i class="fa-solid fa-user-shield" style="color: #C46F4E;"></i> Create Your Private Account
                     </button>
 
-                    <div class="toggle-auth">
-                        Don't have an account? <a href="#" onclick="toggleAuth()">Create Account</a>
+                    <div style="margin-top: 1rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <i class="fa-solid fa-lock" style="color: var(--primary);"></i>
+                        <span>Every account has isolated trips, bookings &amp; profile data.</span>
+                    </div>
+
+                    <div class="toggle-auth" style="margin-top: 1.2rem;">
+                        New to TripoNext? <a href="#" onclick="toggleAuth(); return false;">Sign Up Free</a>
                     </div>
                 </div>
 
@@ -317,7 +322,7 @@
         </div>
     </div>
 
-    <script src="auth.js?v=39"></script>
+    <script src="auth.js?v=40"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

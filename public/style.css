@@ -4889,4 +4889,201 @@ body {
     }
 }
 
+/* ========================================================
+   PROFILE PHOTO GALLERY UPLOAD & PRIVACY CONTROLS (LIGHT)
+   ======================================================== */
+.profile-avatar-wrap {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    flex-shrink: 0;
+    z-index: 16;
+}
+
+.tn-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
+.profile-photo-cam-btn {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    background: linear-gradient(135deg, #5b7ec2 0%, #34335a 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    cursor: pointer;
+    z-index: 20;
+    box-shadow: 0 4px 12px rgba(28, 27, 58, 0.28);
+    transition: transform 0.18s ease;
+}
+
+.profile-photo-cam-btn:hover {
+    transform: scale(1.08);
+}
+
+.profile-photo-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.profile-photo-upload-btn {
+    background: linear-gradient(135deg, #5b7ec2 0%, #34335a 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.profile-photo-remove-btn {
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    border-radius: 10px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.privacy-controls-card {
+    margin-top: 1rem;
+    background: rgba(48, 46, 92, 0.045);
+    border: 1px solid rgba(48, 46, 92, 0.12);
+    border-radius: 16px;
+    padding: 1rem;
+}
+
+.privacy-controls-header {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #34335a;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 0.75rem;
+}
+
+.privacy-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(48, 46, 92, 0.08);
+    cursor: pointer;
+}
+
+.privacy-toggle-row:last-of-type {
+    border-bottom: none;
+}
+
+.privacy-toggle-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #242346;
+}
+
+.privacy-toggle-sub {
+    font-size: 0.72rem;
+    color: #56557b;
+    margin-top: 1px;
+}
+
+.privacy-switch-input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 40px;
+    height: 22px;
+    min-width: 40px;
+    border-radius: 999px;
+    background: rgba(48, 46, 92, 0.22);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    outline: none;
+}
+
+.privacy-switch-input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease;
+}
+
+.privacy-switch-input:checked {
+    background: #5b7ec2;
+}
+
+.privacy-switch-input:checked::after {
+    transform: translateX(18px);
+}
+
+.privacy-action-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.privacy-export-btn,
+.danger-delete-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.privacy-export-btn {
+    background: rgba(91, 126, 194, 0.14);
+    border: 1px solid rgba(91, 126, 194, 0.35);
+    color: #242346;
+}
+
+.danger-delete-btn {
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.32);
+    color: #b91c1c;
+}
+
+.delete-account-dialog {
+    background: #f4f5fc;
+    color: #242346;
+    border-radius: 18px;
+}
+
 

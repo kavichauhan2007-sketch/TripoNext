@@ -5,9 +5,22 @@ let _mfaTimerInterval = null;
 let _mfaMethod = 'totp'; // 'totp' | 'recovery_code' | 'email_otp'
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Redirect if already logged in and not explicitly logged out
-    if (localStorage.getItem('token') && sessionStorage.getItem('triponext_explicit_logout') !== 'true') {
-        window.location.href = 'index.html';
+    // Redirect if already authenticated with a real JWT and not explicitly logged out
+    const existingToken = localStorage.getItem('token');
+    const isValid = typeof window.hasValidTripoNextToken === 'function'
+        ? window.hasValidTripoNextToken(existingToken)
+        : (existingToken && existingToken.split('.').length === 3);
+    if (isValid && sessionStorage.getItem('triponext_explicit_logout') !== 'true') {
+        window.location.replace('index.html');
+        return;
+    }
+    if (existingToken && !isValid) {
+        if (typeof window.tnClearUserSession === 'function') {
+            window.tnClearUserSession(false);
+        } else {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+        }
     }
 
     const loginForm = document.getElementById('login-form');
@@ -49,32 +62,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         return;
                     }
 
-                    // Direct login if MFA is not enabled
+                    // Direct login if MFA is not enabled — wipe any prior user's session cache first
+                    if (typeof window.tnClearUserSession === 'function') {
+                        window.tnClearUserSession(false);
+                    }
                     sessionStorage.removeItem('triponext_explicit_logout');
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    localStorage.removeItem('user_profile_cache');
-                    window.location.href = 'index.html';
+                    if (typeof window.resetTripoNextProfileCache === 'function') {
+                        window.resetTripoNextProfileCache();
+                    }
+                    window.location.replace('index.html');
                 } else {
                     showAuthAlert(data.error || 'Invalid email or password.');
                 }
             } catch (err) {
-                console.warn("API failed, falling back to local storage auth", err);
+                console.warn("Login request failed:", err);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnText;
-
-                // Fallback for file:// and offline testing
-                const localUsers = JSON.parse(localStorage.getItem('localUsers') || '[]');
-                const user = localUsers.find(u => u.email === email && u.password === password);
-                if (user) {
-                    sessionStorage.removeItem('triponext_explicit_logout');
-                    localStorage.setItem('token', 'local-token-' + Date.now());
-                    localStorage.setItem('user', JSON.stringify({ name: user.name, email: user.email, phone: user.phone || '' }));
-                    localStorage.removeItem('user_profile_cache');
-                    window.location.href = 'index.html';
-                } else {
-                    showAuthAlert("Invalid email or password.");
-                }
+                showAuthAlert("Unable to reach the TripoNext server. Please check your internet connection and try again.");
             }
         });
     }
@@ -105,31 +111,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.innerHTML = originalBtnText;
 
                 if (res.ok) {
+                    if (typeof window.tnClearUserSession === 'function') {
+                        window.tnClearUserSession(false);
+                    }
                     sessionStorage.removeItem('triponext_explicit_logout');
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    localStorage.removeItem('user_profile_cache');
-                    window.location.href = 'index.html';
+                    if (typeof window.resetTripoNextProfileCache === 'function') {
+                        window.resetTripoNextProfileCache();
+                    }
+                    window.location.replace('index.html');
                 } else {
                     showAuthAlert(data.error || 'Registration failed.');
                 }
             } catch (err) {
-                console.warn("API failed, falling back to local storage registration");
+                console.warn("Registration request failed:", err);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnText;
-
-                const localUsers = JSON.parse(localStorage.getItem('localUsers') || '[]');
-                if (localUsers.find(u => u.email === email)) {
-                    showAuthAlert("Email already exists");
-                } else {
-                    localUsers.push({ name, email, password, phone });
-                    localStorage.setItem('localUsers', JSON.stringify(localUsers));
-                    sessionStorage.removeItem('triponext_explicit_logout');
-                    localStorage.setItem('token', 'local-token-' + Date.now());
-                    localStorage.setItem('user', JSON.stringify({ name, email, phone }));
-                    localStorage.removeItem('user_profile_cache');
-                    window.location.href = 'index.html';
-                }
+                showAuthAlert("Unable to reach the TripoNext server. Please check your internet connection and try again.");
             }
         });
     }
@@ -181,15 +180,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     clearInterval(_mfaTimerInterval);
                     showMfaStatus('Verification successful! Redirecting...', 'success');
 
-                    // Store authenticated session
+                    // Store authenticated session cleanly (clear any prior user's cache)
+                    if (typeof window.tnClearUserSession === 'function') {
+                        window.tnClearUserSession(false);
+                    }
                     sessionStorage.removeItem('triponext_explicit_logout');
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    localStorage.removeItem('user_profile_cache');
+                    if (typeof window.resetTripoNextProfileCache === 'function') {
+                        window.resetTripoNextProfileCache();
+                    }
 
                     setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 500);
+                        window.location.replace('index.html');
+                    }, 400);
                 } else {
                     showMfaStatus(data.error || 'Verification failed. Please check the code and try again.', 'error');
                     if (data.attempts_left !== undefined) {
@@ -470,21 +474,7 @@ function toggleAuth() {
 }
 
 window.loginAsGuest = function() {
-    const guestUser = {
-        name: "Rahul Sharma",
-        email: "rahul.traveler@triponext.com",
-        phone: "+91 98765 43210",
-        bio: "Passionate road-tripper, mountain lover & culture explorer.",
-        avatar: "avatar-1",
-        home_city: "Delhi, India",
-        travel_style: "Adventure & Cultural",
-        referral_code: "TRIP-7492",
-        referral_credits: 500
-    };
-    sessionStorage.removeItem('triponext_explicit_logout');
-    localStorage.setItem('token', 'guest-token-' + Date.now());
-    localStorage.setItem('user', JSON.stringify(guestUser));
-    window.location.href = 'index.html';
+    showAuthAlert('Please sign in or create your personal account so your trips, bookings, and profile photo stay completely private.');
 };
 
 // Interactive preview of the MFA screen

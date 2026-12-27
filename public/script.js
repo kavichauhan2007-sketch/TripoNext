@@ -1,17 +1,8 @@
-// Force purge outdated cache versions and update service worker
-if (typeof window !== 'undefined') {
-    if ('caches' in window) {
-        caches.keys().then(keys => {
-            keys.forEach(k => {
-                if (k !== 'triponext-cache-v31') caches.delete(k);
-            });
-        });
-    }
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(regs => {
-            regs.forEach(r => r.update());
-        });
-    }
+// Check for Service Worker updates without purging active caches
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.update());
+    }).catch(() => { });
 }
 
 // Translations Dictionary
@@ -66,26 +57,15 @@ let map = null;
 let currentBudget = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Check Auth - Auto-initialize seamless session so app is immediately usable
-    if (!localStorage.getItem('token')) {
-        if (sessionStorage.getItem('triponext_explicit_logout') === 'true') {
-            sessionStorage.removeItem('triponext_explicit_logout');
-            window.location.href = 'login.html';
-            return;
-        }
-        const guestUser = {
-            name: "Rahul Sharma",
-            email: "rahul.traveler@triponext.com",
-            phone: "+91 98765 43210",
-            bio: "Passionate road-tripper, mountain lover & culture explorer.",
-            avatar: "avatar-1",
-            home_city: "Delhi, India",
-            travel_style: "Adventure & Cultural",
-            referral_code: "TRIP-7492",
-            referral_credits: 500
-        };
-        localStorage.setItem('token', 'guest-token-' + Date.now());
-        localStorage.setItem('user', JSON.stringify(guestUser));
+    // Strict per-user auth gate (defense-in-depth alongside api-config.js)
+    const activeToken = localStorage.getItem('token');
+    const tokenOk = typeof window.hasValidTripoNextToken === 'function'
+        ? window.hasValidTripoNextToken(activeToken)
+        : (activeToken && activeToken.split('.').length === 3);
+    if (!tokenOk) {
+        if (typeof window.tnClearUserSession === 'function') window.tnClearUserSession(false);
+        window.location.replace('login.html');
+        return;
     }
 
     // Restore Saved Language
@@ -139,8 +119,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Set user name & inject notification bell and profile button
-    let user = { name: 'Traveler', email: 'user@triponext.com' };
+    // Set user avatar & inject notification bell and profile button
+    let user = { name: 'Traveler', email: '' };
     try {
         const rawUser = localStorage.getItem('user');
         if (rawUser) user = JSON.parse(rawUser);
@@ -158,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="notif-wrapper" style="margin-right: 8px;">
                 <button class="notif-bell-btn" onclick="toggleNotifications(event)" title="Notifications">
                     <i class="fa-solid fa-bell"></i>
-                    <span class="notif-badge" id="notif-count">3</span>
+                    <span class="notif-badge" id="notif-count">0</span>
                 </button>
                 <div class="notif-dropdown" id="notif-dropdown">
                     <div class="notif-header">
@@ -168,11 +148,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="notif-list" id="notif-list"></div>
                 </div>
             </div>
-            <button class="top-profile-btn" onclick="openGlobalSettings()" title="Profile & Settings" style="background:linear-gradient(135deg, rgba(141, 185, 240, 0.2), rgba(229, 207, 164, 0.2)); border:1px solid rgba(141, 185, 240, 0.4); color:#242346; border-radius:50%; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.15rem;">
-                <i class="fa-solid fa-user"></i>
+            <button class="top-profile-btn" id="top-profile-avatar-btn" onclick="openGlobalSettings()" title="Profile & Settings" style="background:linear-gradient(135deg, rgba(141, 185, 240, 0.2), rgba(229, 207, 164, 0.2)); border:1px solid rgba(141, 185, 240, 0.4); color:#242346; border-radius:50%; width:38px; height:38px; padding:0; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.1rem;">
+                ${getTopNavAvatarMarkup(user)}
             </button>
         `;
         setTimeout(loadNotifications, 100);
+        // Sync avatar from server in background (in case photo was uploaded on another device)
+        if (typeof window.syncUserProfileAvatar === 'function') {
+            setTimeout(window.syncUserProfileAvatar, 250);
+        }
     }
 
     // Initialize global utilities safely
@@ -259,11 +243,90 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+function getSafePhotoUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-zA-Z0-9+/=\s]+$/i.test(trimmed)) return trimmed;
+    if (/^https:\/\//i.test(trimmed)) return trimmed;
+    return '';
+}
+
+function getTopNavAvatarMarkup(userObj) {
+    const safeUrl = getSafePhotoUrl(userObj && userObj.photo_url);
+    if (safeUrl) {
+        return `<img src="${safeUrl}" alt="Profile" class="tn-avatar-img">`;
+    }
+    return `<i class="fa-solid fa-user"></i>`;
+}
+
+function getProfileAvatarMarkup(profileObj) {
+    const safeUrl = getSafePhotoUrl(profileObj && profileObj.photo_url);
+    if (safeUrl) {
+        return `<img src="${safeUrl}" alt="Profile Photo" class="tn-avatar-img">`;
+    }
+    const av = profileObj && profileObj.avatar;
+    if (av === 'avatar-2') return '🏖️';
+    if (av === 'avatar-3') return '🎒';
+    if (av === 'avatar-4') return '🏛️';
+    if (av === 'avatar-5') return '✈️';
+    if (av === 'avatar-6') return '📸';
+    return '🏔️';
+}
+
+window.refreshTopProfileAvatar = function (userObj) {
+    const btn = document.getElementById('top-profile-avatar-btn') || document.querySelector('.top-profile-btn');
+    if (!btn) return;
+    let obj = userObj;
+    if (!obj) {
+        try { obj = JSON.parse(localStorage.getItem('user') || '{}'); } catch (e) { obj = {}; }
+    }
+    btn.innerHTML = getTopNavAvatarMarkup(obj);
+    btn.style.padding = '0';
+    btn.style.overflow = 'hidden';
+};
+
+window.syncUserProfileAvatar = async function () {
+    const token = localStorage.getItem('token');
+    if (!token || !navigator.onLine) return;
+    try {
+        const res = await fetch('/api/user/profile', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const prof = await res.json();
+        if (prof && prof.id) {
+            _userProfileCache = prof;
+            try {
+                const stored = JSON.parse(localStorage.getItem('user') || '{}');
+                const merged = {
+                    ...stored,
+                    id: prof.id,
+                    name: prof.name || stored.name,
+                    email: prof.email || stored.email,
+                    phone: prof.phone || stored.phone || '',
+                    photo_url: prof.photo_url || '',
+                    avatar: prof.avatar || stored.avatar || 'avatar-1',
+                    privacy_hide_phone: prof.privacy_hide_phone !== false,
+                    privacy_hide_email: prof.privacy_hide_email !== false,
+                    privacy_private_trips: prof.privacy_private_trips !== false
+                };
+                localStorage.setItem('user', JSON.stringify(merged));
+                window.refreshTopProfileAvatar(merged);
+            } catch (e) { }
+        }
+    } catch (e) { }
+};
+
 function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    sessionStorage.setItem('triponext_explicit_logout', 'true');
-    window.location.href = 'login.html';
+    _userProfileCache = null;
+    if (typeof window.tnClearUserSession === 'function') {
+        window.tnClearUserSession(false);
+    } else {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        sessionStorage.setItem('triponext_explicit_logout', 'true');
+    }
+    window.location.replace('login.html');
 }
 
 function changeLanguage() {
@@ -666,15 +729,15 @@ async function planTrip() {
             });
             if (!res.ok) throw new Error("API failed");
         } catch (e) {
-            console.warn("Backend unavailable, saving to local storage fallback", e);
-            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            console.warn("Backend unavailable, saving to user-isolated storage fallback", e);
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
             localTrips.push({
                 id: Date.now(),
                 destination: dest,
                 dates: dates,
                 budget: currentBudget
             });
-            localStorage.setItem('localTrips', JSON.stringify(localTrips));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
         }
 
     } catch (e) {
@@ -945,15 +1008,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getPackingItems() {
         try {
-            const raw = localStorage.getItem('triponext_packing');
-            if (raw) return JSON.parse(raw);
+            if (window.tnGetUserStorage) {
+                const items = window.tnGetUserStorage('triponext_packing', null);
+                if (Array.isArray(items)) return items;
+            }
         } catch (e) { }
         return DEFAULT_PACKING_ITEMS;
     }
 
     function savePackingItems(items) {
         try {
-            localStorage.setItem('triponext_packing', JSON.stringify(items));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_packing', items);
         } catch (e) { }
     }
 
@@ -1555,15 +1620,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             if (!res.ok) throw new Error("API failed");
         } catch (e) {
-            console.warn("Backend unavailable, saving to local storage fallback", e);
-            let localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+            console.warn("Backend unavailable, saving to user-isolated storage fallback", e);
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
             localTrips.push({
                 id: Date.now(),
                 destination: destination,
                 dates: dates,
                 budget: currentBudget
             });
-            localStorage.setItem('localTrips', JSON.stringify(localTrips));
+            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
         }
 
         // Dispatch real notification with audio chime
@@ -1779,6 +1844,10 @@ window.injectQuickBookingPills = function () {
 // ========================================================
 let _userProfileCache = null;
 
+window.resetTripoNextProfileCache = function () {
+    _userProfileCache = null;
+};
+
 window.openGlobalSettings = async function () {
     let modal = document.getElementById('settings-hub-modal');
     if (!modal) {
@@ -1789,44 +1858,70 @@ window.openGlobalSettings = async function () {
         document.body.appendChild(modal);
     }
 
-    // Fetch user profile from API or local storage
+    // Fetch user profile strictly from authenticated session
     const token = localStorage.getItem('token');
-    const storedUser = JSON.parse(localStorage.getItem('user')) || {};
+    const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+    const esc = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
-    if (!_userProfileCache) {
+    // Guard cache against user switching on same browser tab
+    if (_userProfileCache && storedUser.id && _userProfileCache.id && String(_userProfileCache.id) !== String(storedUser.id)) {
+        _userProfileCache = null;
+    }
+
+    if (!_userProfileCache && token) {
         try {
             const res = await fetch('/api/user/profile', {
-                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.ok) {
                 _userProfileCache = await res.json();
+                // Keep local user snapshot fresh for navbar & checkout
+                const syncedUser = {
+                    ...storedUser,
+                    id: _userProfileCache.id || storedUser.id,
+                    name: _userProfileCache.name || storedUser.name,
+                    email: _userProfileCache.email || storedUser.email,
+                    phone: _userProfileCache.phone || storedUser.phone || '',
+                    photo_url: _userProfileCache.photo_url || '',
+                    avatar: _userProfileCache.avatar || storedUser.avatar || 'avatar-1',
+                    privacy_hide_phone: _userProfileCache.privacy_hide_phone !== false,
+                    privacy_hide_email: _userProfileCache.privacy_hide_email !== false,
+                    privacy_private_trips: _userProfileCache.privacy_private_trips !== false
+                };
+                localStorage.setItem('user', JSON.stringify(syncedUser));
+                if (typeof window.refreshTopProfileAvatar === 'function') window.refreshTopProfileAvatar(syncedUser);
             }
         } catch (e) {
             console.warn('Backend profile fetch fallback to local:', e);
         }
     }
-    const profile = _userProfileCache || {};
+    const profile = _userProfileCache || storedUser || {};
 
-    const realName = (storedUser.name && storedUser.name !== 'Rahul Sharma') ? storedUser.name : (profile.name || storedUser.name || 'Traveler');
-    const realEmail = (storedUser.email && storedUser.email !== 'rahul.traveler@triponext.com' && storedUser.email !== 'rahul@triponext.com') ? storedUser.email : (profile.email || storedUser.email || 'traveler@triponext.com');
+    const realName = profile.name || storedUser.name || 'Traveler';
+    const realEmail = profile.email || storedUser.email || '';
     const realPhone = profile.phone || storedUser.phone || '';
+    const safePhoto = getSafePhotoUrl(profile.photo_url || storedUser.photo_url || '');
+    const hidePhone = profile.privacy_hide_phone !== false;
+    const hideEmail = profile.privacy_hide_email !== false;
+    const privateTrips = profile.privacy_private_trips !== false;
 
-    const currentCover = localStorage.getItem('user_profile_cover') || profile.cover_image || 'assets/mountain.jpg';
+    const currentCoverRaw = (window.tnGetUserStorage ? window.tnGetUserStorage('user_profile_cover', '') : '') || profile.cover_image || 'assets/mountain.jpg';
+    const currentCover = /^(assets\/|https:\/\/)/i.test(currentCoverRaw) ? currentCoverRaw : 'assets/mountain.jpg';
 
     const isOnline = navigator.onLine;
-    const localTripsList = JSON.parse(localStorage.getItem('localTrips') || '[]');
+    const localTripsList = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
     const savedTripsCount = localTripsList.length;
     const completedTripsCount = localTripsList.filter(t => t.status === 'completed' || t.completed === true).length;
 
     modal.innerHTML = `
     <div class="settings-hub-dialog">
         <!-- 1. TRAVEL COVER BANNER WITH CHANGEABLE SCENIC IMAGE -->
-        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(233, 232, 248, 0.25) 0%, rgba(233, 232, 248, 0.88) 100%), url('${currentCover}');">
+        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(233, 232, 248, 0.25) 0%, rgba(233, 232, 248, 0.88) 100%), url('${esc(currentCover)}');">
             <div class="profile-cover-top">
                 <span class="profile-badge-gold"><i class="fa-solid fa-crown" style="color:#5b7ec2;"></i> TripoNext Explorer</span>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button onclick="toggleCoverPickerTray()" class="profile-change-cover-btn" title="Change Cover Photo">
-                        <i class="fa-solid fa-camera"></i> Change Cover
+                        <i class="fa-solid fa-image"></i> Cover
                     </button>
                     <button onclick="closeGlobalSettings()" class="profile-cover-close-btn" title="Close Profile">
                         <i class="fa-solid fa-xmark"></i>
@@ -1834,7 +1929,7 @@ window.openGlobalSettings = async function () {
                 </div>
             </div>
             <div class="profile-cover-tagline">
-                <span><i class="fa-solid fa-compass"></i> Wandering & Exploring</span>
+                <span><i class="fa-solid fa-shield-halved"></i> Private Account · Isolated Data</span>
             </div>
         </div>
 
@@ -1867,13 +1962,22 @@ window.openGlobalSettings = async function () {
             </div>
         </div>
 
-        <!-- 2. USER PROFILE INFO (Overlapping avatar + stats) -->
+        <!-- 2. USER PROFILE INFO (Overlapping avatar with gallery upload + stats) -->
         <div class="profile-main-card">
             <div class="profile-avatar-row">
-                <div class="profile-avatar-large" id="profile-avatar-display">
-                    ${profile.avatar === 'avatar-2' ? '🏖️' : profile.avatar === 'avatar-3' ? '🎒' : profile.avatar === 'avatar-4' ? '🏛️' : profile.avatar === 'avatar-5' ? '✈️' : profile.avatar === 'avatar-6' ? '📸' : '🏔️'}
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar-large" id="profile-avatar-display">
+                        ${getProfileAvatarMarkup({ ...profile, photo_url: safePhoto })}
+                    </div>
+                    <button type="button" class="profile-photo-cam-btn" onclick="triggerProfilePhotoPicker()" title="Upload photo from Gallery" aria-label="Upload profile photo from gallery">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
+                    <input type="file" id="profile-photo-file-input" accept="image/*" style="display:none;" onchange="handleProfilePhotoSelected(event)">
                 </div>
                 <div class="profile-actions-top">
+                    <button type="button" class="profile-edit-btn profile-photo-btn" onclick="triggerProfilePhotoPicker()">
+                        <i class="fa-regular fa-image"></i> Photo
+                    </button>
                     <button class="profile-edit-btn" onclick="toggleEditProfileView()">
                         <i class="fa-solid fa-pen-to-square"></i> Edit Profile
                     </button>
@@ -1882,15 +1986,15 @@ window.openGlobalSettings = async function () {
 
             <div class="profile-details-block">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#242346;">${realName}</h3>
+                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#242346;">${esc(realName)}</h3>
                     <i class="fa-solid fa-circle-check" style="color:#5b7ec2;" title="Verified Traveler"></i>
                 </div>
-                <p class="profile-bio-text">${profile.bio || 'Living for spontaneous roadtrips and secret viewpoints.'}</p>
+                <p class="profile-bio-text">${esc(profile.bio || 'Living for spontaneous roadtrips and secret viewpoints.')}</p>
                 <div class="profile-meta-row">
-                    <span><i class="fa-regular fa-envelope"></i> ${realEmail}</span>
-                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? realPhone : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#5b7ec2; text-decoration:underline;">+ Add Phone</a>'}</span>
-                    <span><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${profile.home_city || 'Delhi, India'}</span>
-                    <span><i class="fa-solid fa-compass" style="color:#5b7ec2"></i> ${profile.travel_style || 'Adventure'}</span>
+                    <span><i class="fa-regular fa-envelope"></i> ${esc(realEmail || 'No email')}</span>
+                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? esc(realPhone) : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#5b7ec2; text-decoration:underline;">+ Add Phone</a>'}</span>
+                    <span><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${esc(profile.home_city || 'Add your city')}</span>
+                    <span><i class="fa-solid fa-compass" style="color:#5b7ec2"></i> ${esc(profile.travel_style || 'Balanced')}</span>
                 </div>
             </div>
 
@@ -1921,8 +2025,19 @@ window.openGlobalSettings = async function () {
                 <i class="fa-solid fa-user-pen"></i> Edit Personal Profile
             </h4>
             
+            <div style="margin-bottom:0.9rem;">
+                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:6px;">Profile Photo (Gallery Upload)</label>
+                <div class="profile-photo-actions">
+                    <button type="button" class="profile-photo-upload-btn" onclick="triggerProfilePhotoPicker()">
+                        <i class="fa-solid fa-images"></i> Choose from Gallery
+                    </button>
+                    ${safePhoto ? `<button type="button" class="profile-photo-remove-btn" onclick="removeProfilePhoto()"><i class="fa-solid fa-trash-can"></i> Remove Photo</button>` : ''}
+                </div>
+                <div style="font-size:0.71rem; color:#56557b; margin-top:5px;">Auto-cropped square &amp; compressed privately before saving to your account.</div>
+            </div>
+
             <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Select Avatar Icon</label>
+                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Or Select Avatar Icon</label>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏔️</button>
                     <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏖️</button>
@@ -1937,18 +2052,18 @@ window.openGlobalSettings = async function () {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Full Name</label>
-                    <input type="text" id="edit-name" value="${realName}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <input type="text" id="edit-name" value="${esc(realName)}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Phone Number</label>
-                    <input type="text" id="edit-phone" value="${realPhone}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <input type="text" id="edit-phone" value="${esc(realPhone)}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Home City</label>
-                    <input type="text" id="edit-city" value="${profile.home_city || 'Delhi, India'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <input type="text" id="edit-city" value="${esc(profile.home_city || '')}" placeholder="e.g. Delhi, India" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Travel Style</label>
@@ -1964,7 +2079,7 @@ window.openGlobalSettings = async function () {
 
             <div style="margin-bottom:0.8rem;">
                 <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Bio / Travel Motto</label>
-                <input type="text" id="edit-bio" value="${profile.bio || 'Living for spontaneous trips and secret sunset spots.'}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                <input type="text" id="edit-bio" value="${esc(profile.bio || 'Living for spontaneous trips and secret sunset spots.')}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -2118,6 +2233,42 @@ window.openGlobalSettings = async function () {
             </div>
         </div>
 
+        <!-- 3B. PRIVACY & DATA CONTROLS -->
+        <div class="privacy-controls-card">
+            <div class="privacy-controls-header">
+                <i class="fa-solid fa-user-shield"></i> Privacy &amp; Data Controls
+            </div>
+            <label class="privacy-toggle-row">
+                <div>
+                    <div class="privacy-toggle-title">Hide Phone Number</div>
+                    <div class="privacy-toggle-sub">Never show your phone publicly on posts or community</div>
+                </div>
+                <input type="checkbox" class="privacy-switch-input" ${hidePhone ? 'checked' : ''} onchange="updatePrivacySetting('privacy_hide_phone', this.checked)">
+            </label>
+            <label class="privacy-toggle-row">
+                <div>
+                    <div class="privacy-toggle-title">Hide Email Address</div>
+                    <div class="privacy-toggle-sub">Keep your login email strictly private to your account</div>
+                </div>
+                <input type="checkbox" class="privacy-switch-input" ${hideEmail ? 'checked' : ''} onchange="updatePrivacySetting('privacy_hide_email', this.checked)">
+            </label>
+            <label class="privacy-toggle-row">
+                <div>
+                    <div class="privacy-toggle-title">Keep Trips Private</div>
+                    <div class="privacy-toggle-sub">Only you can view, edit, or delete your trips &amp; bookings</div>
+                </div>
+                <input type="checkbox" class="privacy-switch-input" ${privateTrips ? 'checked' : ''} onchange="updatePrivacySetting('privacy_private_trips', this.checked)">
+            </label>
+            <div class="privacy-action-btns">
+                <button type="button" class="privacy-export-btn" onclick="exportMyAccountData()">
+                    <i class="fa-solid fa-download"></i> Download My Data
+                </button>
+                <button type="button" class="danger-delete-btn" onclick="openDeleteAccountModal()">
+                    <i class="fa-solid fa-trash-can"></i> Delete Account
+                </button>
+            </div>
+        </div>
+
         <!-- 4. LOGOUT & FOOTER -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(48, 46, 92, 0.08);">
             <span style="font-size:0.75rem; color:#a88e66;">TripoNext v2.5 • Premium Travel Companion</span>
@@ -2145,11 +2296,230 @@ window.toggleEditProfileView = function () {
     }
 };
 
+window.triggerProfilePhotoPicker = function () {
+    const input = document.getElementById('profile-photo-file-input');
+    if (input) {
+        input.value = '';
+        input.click();
+    }
+};
+
+function compressImageFileToSquareDataUrl(file, maxSize = 360) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read selected image.'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Unsupported image format.'));
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = maxSize;
+                canvas.height = maxSize;
+                const ctx = canvas.getContext('2d');
+                // Fill neutral background in case PNG has transparency
+                ctx.fillStyle = '#1b1d24';
+                ctx.fillRect(0, 0, maxSize, maxSize);
+                const side = Math.min(img.width, img.height);
+                const sx = Math.max(0, (img.width - side) / 2);
+                const sy = Math.max(0, (img.height - side) / 2);
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+                let dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                if (dataUrl.length > 160000) {
+                    dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+                }
+                if (dataUrl.length > 420000) {
+                    return reject(new Error('Image is still too large after compression.'));
+                }
+                resolve(dataUrl);
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+window.handleProfilePhotoSelected = async function (event) {
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+        if (window.showAppToast) window.showAppToast('Please choose a valid image from your gallery.', 'error');
+        return;
+    }
+
+    const avatarDisplay = document.getElementById('profile-avatar-display');
+    const prevHtml = avatarDisplay ? avatarDisplay.innerHTML : '';
+    if (avatarDisplay) avatarDisplay.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="font-size:1.3rem;"></i>';
+
+    try {
+        const photoDataUrl = await compressImageFileToSquareDataUrl(file, 360);
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/user/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ photo_url: photoDataUrl })
+        });
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || 'Could not save profile photo.');
+        }
+
+        _userProfileCache = { ...(_userProfileCache || {}), photo_url: photoDataUrl };
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        localUser.photo_url = photoDataUrl;
+        localStorage.setItem('user', JSON.stringify(localUser));
+
+        if (avatarDisplay) avatarDisplay.innerHTML = `<img src="${photoDataUrl}" alt="Profile Photo" class="tn-avatar-img">`;
+        if (typeof window.refreshTopProfileAvatar === 'function') window.refreshTopProfileAvatar(localUser);
+        if (window.showAppToast) window.showAppToast('Profile photo updated! 📸', 'success');
+        if (typeof openGlobalSettings === 'function') openGlobalSettings();
+    } catch (e) {
+        if (avatarDisplay) avatarDisplay.innerHTML = prevHtml;
+        if (window.showAppToast) window.showAppToast(e.message || 'Failed to upload photo.', 'error');
+    }
+};
+
+window.removeProfilePhoto = async function () {
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch('/api/user/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ photo_url: '' })
+        });
+        if (!res.ok) throw new Error('Could not remove photo.');
+        _userProfileCache = { ...(_userProfileCache || {}), photo_url: '' };
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        localUser.photo_url = '';
+        localStorage.setItem('user', JSON.stringify(localUser));
+        if (typeof window.refreshTopProfileAvatar === 'function') window.refreshTopProfileAvatar(localUser);
+        if (window.showAppToast) window.showAppToast('Profile photo removed.', 'info');
+        if (typeof openGlobalSettings === 'function') openGlobalSettings();
+    } catch (e) {
+        if (window.showAppToast) window.showAppToast(e.message || 'Failed to remove photo.', 'error');
+    }
+};
+
+window.updatePrivacySetting = async function (field, checked) {
+    const allowed = ['privacy_hide_phone', 'privacy_hide_email', 'privacy_private_trips'];
+    if (!allowed.includes(field)) return;
+    const token = localStorage.getItem('token');
+    const payload = { [field]: Boolean(checked) };
+    try {
+        const res = await fetch('/api/user/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Could not update privacy setting.');
+        _userProfileCache = { ...(_userProfileCache || {}), ...payload };
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        localUser[field] = Boolean(checked);
+        localStorage.setItem('user', JSON.stringify(localUser));
+        if (window.showAppToast) window.showAppToast('Privacy setting updated 🛡️', 'success');
+    } catch (e) {
+        if (window.showAppToast) window.showAppToast(e.message || 'Update failed.', 'error');
+    }
+};
+
+window.exportMyAccountData = async function () {
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch('/api/user/export', {
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (!res.ok) throw new Error('Could not export account data.');
+        const data = await res.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `triponext-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (window.showAppToast) window.showAppToast('Your personal data archive downloaded! 📦', 'success');
+    } catch (e) {
+        if (window.showAppToast) window.showAppToast(e.message || 'Export failed.', 'error');
+    }
+};
+
+window.openDeleteAccountModal = function () {
+    let overlay = document.getElementById('delete-account-modal');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'delete-account-modal';
+        overlay.className = 'payment-modal-overlay';
+        overlay.style.zIndex = '10050';
+        document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `
+        <div class="payment-gateway-dialog delete-account-dialog" style="max-width:420px; padding:1.5rem;">
+            <h3 style="margin:0 0 0.5rem 0; color:#dc2626; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Delete Account Permanently?
+            </h3>
+            <p style="margin:0 0 1rem 0; font-size:0.86rem; line-height:1.45;">
+                This permanently erases your account, profile photo, trips, expenses, bookings, messages, and notifications. This cannot be undone.
+            </p>
+            <label style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:6px;">
+                Type <strong>DELETE</strong> to confirm:
+            </label>
+            <input type="text" id="delete-account-confirm-input" placeholder="DELETE" autocomplete="off" style="width:100%; padding:0.65rem 0.85rem; border-radius:10px; border:1px solid rgba(220,38,38,0.45); margin-bottom:1rem; font-weight:700; letter-spacing:1px;">
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" onclick="document.getElementById('delete-account-modal').style.display='none'" style="padding:0.55rem 1rem; border-radius:10px; border:1px solid rgba(138,141,147,0.35); background:transparent; cursor:pointer;">Cancel</button>
+                <button type="button" id="confirm-delete-account-btn" onclick="confirmDeleteAccount()" style="padding:0.55rem 1.1rem; border-radius:10px; border:none; background:#dc2626; color:#ffffff; font-weight:700; cursor:pointer;">Delete Permanently</button>
+            </div>
+        </div>
+    `;
+    overlay.style.display = 'flex';
+};
+
+window.confirmDeleteAccount = async function () {
+    const input = document.getElementById('delete-account-confirm-input');
+    const confirmText = input ? input.value.trim() : '';
+    if (confirmText !== 'DELETE') {
+        if (window.showAppToast) window.showAppToast('Please type DELETE in capitals to confirm.', 'error');
+        return;
+    }
+    const btn = document.getElementById('confirm-delete-account-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
+    try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/user/account', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ confirm: 'DELETE' })
+        });
+        if (!res.ok) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.error || 'Could not delete account.');
+        }
+        _userProfileCache = null;
+        if (typeof window.tnClearUserSession === 'function') window.tnClearUserSession(true);
+        window.location.replace('login.html');
+    } catch (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Delete Permanently'; }
+        if (window.showAppToast) window.showAppToast(e.message || 'Deletion failed.', 'error');
+    }
+};
+
 window.selectAvatar = function (avatarId, emoji) {
     document.getElementById('edit-avatar-val').value = avatarId;
     const avatarDisplay = document.getElementById('profile-avatar-display');
     if (avatarDisplay) avatarDisplay.textContent = emoji;
-    showAppToast(`Avatar updated to ${emoji}!`, 'success');
+    showAppToast(`Avatar updated to ${emoji}! Save changes to keep.`, 'success');
 };
 
 window.saveProfileChanges = async function () {
@@ -2215,7 +2585,7 @@ window.toggleCoverPickerTray = function () {
 
 window.selectProfileCover = async function (imageUrl) {
     if (!imageUrl) return;
-    localStorage.setItem('user_profile_cover', imageUrl);
+    if (window.tnSetUserStorage) window.tnSetUserStorage('user_profile_cover', imageUrl);
     const banner = document.getElementById('profile-cover-banner');
     if (banner) {
         banner.style.backgroundImage = `linear-gradient(180deg, rgba(233, 232, 248, 0.25) 0%, rgba(233, 232, 248, 0.88) 100%), url('${imageUrl}')`;
@@ -2879,6 +3249,8 @@ window.toggleAppTheme = function (theme) {
         document.body.classList.toggle('dark-mode', theme === 'dark');
         document.body.classList.toggle('light-theme', theme !== 'dark');
     }
+    const themeSelect = document.getElementById('settings-theme');
+    if (themeSelect) themeSelect.value = theme;
     showAppToast(`Switched to ${theme === 'dark' ? 'Dark' : 'Light'} theme!`, 'info');
 };
 
@@ -3356,7 +3728,7 @@ window.openTermsModal = function () {
 // ========================================================
 window.openOfflineManager = function () {
     const isOnline = navigator.onLine;
-    const localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+    const localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
 
     const content = `
     <div class="modal-content glassmorphism" style="max-width:480px;">
@@ -3408,9 +3780,14 @@ window.openOfflineManager = function () {
 };
 
 window.clearOfflineCache = function () {
-    // 1. Purge localTrips
-    localStorage.removeItem('localTrips');
-    localStorage.removeItem('tripExpenses');
+    // 1. Purge current user's isolated offline cache (never touches other accounts)
+    if (window.tnRemoveUserStorage) {
+        window.tnRemoveUserStorage('localTrips');
+        window.tnRemoveUserStorage('tripExpenses');
+    } else {
+        localStorage.removeItem('localTrips');
+        localStorage.removeItem('tripExpenses');
+    }
 
     // 2. Clear Service Worker cache if supported
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -4092,11 +4469,12 @@ function renderPaymentGatewayModalContent() {
     const taxes = Math.round(baseFare * 0.05);
     const netTotal = Math.max(0, baseFare + taxes - _currentCouponDiscount);
 
-    let user = { name: 'Rahul Sharma', email: 'rahul@triponext.com', phone: '+91 98765 43210' };
+    let user = { name: '', email: '', phone: '' };
     try {
         const raw = localStorage.getItem('user');
         if (raw) user = Object.assign(user, JSON.parse(raw));
     } catch (e) { }
+    const escCheckout = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
     const typeEmoji = item.type === 'hotel' ? '🏨' : item.type === 'cab' ? '🚕' : item.type === 'flight' ? '✈️' : '🚌';
 
@@ -4185,8 +4563,8 @@ function renderPaymentGatewayModalContent() {
                         <i class="fa-solid fa-user-check" style="color:#5b7ec2; margin-right:4px;"></i> Passenger / Guest Details
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <input type="text" id="checkout-guest-name" value="${user.name}" placeholder="Full Name" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                        <input type="text" id="checkout-guest-phone" value="${user.phone || '+91 98765 43210'}" placeholder="Mobile Number" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-guest-name" value="${escCheckout(user.name || '')}" placeholder="Full Name" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                        <input type="text" id="checkout-guest-phone" value="${escCheckout(user.phone || '')}" placeholder="Mobile Number" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
                     </div>
                 </div>
 
@@ -4227,8 +4605,8 @@ function renderPaymentGatewayModalContent() {
                     <div style="margin-top:10px;">
                         <label style="display:block; font-size:0.78rem; color:#5b7ec2; margin-bottom:4px;">Or Pay via UPI ID / VPA</label>
                         <div style="display:flex; gap:6px;">
-                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="rahul@oksbi" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
-                            <button type="button" onclick="showAppToast('VPA verified: rahul@oksbi ✓', 'success')" class="btn-small" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
+                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
+                            <button type="button" onclick="const v=document.getElementById('checkout-upi-vpa').value.trim(); showAppToast(v ? 'VPA verified: ' + v + ' ✓' : 'Enter a valid UPI ID first', v ? 'success' : 'error')" class="btn-small" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
                                 Verify
                             </button>
                         </div>
@@ -4248,7 +4626,7 @@ function renderPaymentGatewayModalContent() {
                         <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
                             <div>
                                 <span style="display:block; opacity:0.8;">CARDHOLDER</span>
-                                <strong id="card-mock-holder">RAHUL SHARMA</strong>
+                                <strong id="card-mock-holder">${escCheckout((user.name || 'TRAVELER').toUpperCase())}</strong>
                             </div>
                             <div>
                                 <span style="display:block; opacity:0.8;">EXPIRES</span>
@@ -4417,9 +4795,9 @@ window.processPaymentTransaction = async function () {
         console.warn('Backend booking save error, local fallback active:', e);
     }
 
-    // Persist to local bookings storage
+    // Persist to user-isolated bookings storage
     try {
-        const local = JSON.parse(localStorage.getItem('myBookings') || '[]');
+        const local = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
         local.unshift({
             id: confirmedRecord.id || Date.now(),
             booking_ref: confirmedRecord.booking_ref,
@@ -4436,7 +4814,7 @@ window.processPaymentTransaction = async function () {
             travel_date: new Date().toISOString().split('T')[0],
             status: 'Confirmed'
         });
-        localStorage.setItem('myBookings', JSON.stringify(local));
+        if (window.tnSetUserStorage) window.tnSetUserStorage('myBookings', local);
     } catch (e) { }
 
     // Dispatch REAL action notification
@@ -4561,7 +4939,7 @@ window.showDigitalVoucher = function (b) {
 };
 
 window.showDigitalVoucherById = function (ref) {
-    const local = JSON.parse(localStorage.getItem('myBookings') || '[]');
+    const local = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
     const match = local.find(b => b.booking_ref === ref);
     if (match) {
         showDigitalVoucher(match);
@@ -4586,11 +4964,11 @@ window.cancelBookingAction = async function (id, ref, title, price) {
         await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
     } catch (e) { }
 
-    // Update local storage
+    // Update user-isolated storage
     try {
-        const local = JSON.parse(localStorage.getItem('myBookings') || '[]');
+        const local = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
         const updated = local.filter(b => b.booking_ref !== ref && b.id != id);
-        localStorage.setItem('myBookings', JSON.stringify(updated));
+        if (window.tnSetUserStorage) window.tnSetUserStorage('myBookings', updated);
     } catch (e) { }
 
     // Dispatch real notification
@@ -4623,7 +5001,7 @@ window.renderActiveBookings = async function (targetContainerId) {
         if (res.ok) serverBookings = await res.json();
     } catch (e) { }
 
-    const localBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+    const localBookings = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
     const combined = [...(Array.isArray(serverBookings) ? serverBookings : [])];
     localBookings.forEach(lb => {
         if (!combined.some(cb => cb.booking_ref === lb.booking_ref)) {
@@ -5769,15 +6147,15 @@ const REAL_DEFAULT_NOTIFICATIONS = [
     },
     {
         id: 'notif-2',
-        icon: 'fa-user-group',
+        icon: 'fa-shield-halved',
         iconColor: '#302e5c',
-        tag: 'Buddy Request',
+        tag: 'Privacy Active',
         badgeColor: '#302e5c',
-        title: 'Rahul S. Joined Your Manali Trip 🎒',
-        message: 'Rahul accepted your travel buddy request for the Manali Expedition! Coordinate in Find Buddies.',
-        time: '35m ago',
-        actionText: 'Open Chat',
-        actionType: 'buddy',
+        title: 'Your Account Is Private & Isolated 🛡️',
+        message: 'Only you can view your saved trips, bookings, messages, and profile photo on this device.',
+        time: 'Just now',
+        actionText: 'Privacy Settings',
+        actionType: 'rewards',
         is_read: false
     },
     {
@@ -5836,15 +6214,17 @@ const REAL_DEFAULT_NOTIFICATIONS = [
 
 function getStoredNotifications() {
     try {
-        const raw = localStorage.getItem('triponext_real_notifications');
-        if (raw) return JSON.parse(raw);
+        if (window.tnGetUserStorage) {
+            const list = window.tnGetUserStorage('triponext_real_notifications', null);
+            if (Array.isArray(list)) return list;
+        }
     } catch (e) { }
     return REAL_DEFAULT_NOTIFICATIONS;
 }
 
 function saveStoredNotifications(notifs) {
     try {
-        localStorage.setItem('triponext_real_notifications', JSON.stringify(notifs));
+        if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_real_notifications', notifs);
     } catch (e) { }
 }
 
@@ -5863,7 +6243,7 @@ window.handleNotificationClick = function (id, actionType) {
         if (item && item.payload && typeof showDigitalVoucher === 'function') {
             showDigitalVoucher(item.payload);
         } else {
-            const local = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            const local = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
             if (local.length > 0 && typeof showDigitalVoucher === 'function') {
                 showDigitalVoucher(local[0]);
             } else if (typeof openBookingsHub === 'function') {
@@ -6873,7 +7253,7 @@ async function saveMagicTripToMyTrips(plan) {
     }
 
     if (!savedToBackend) {
-        const localTrips = JSON.parse(localStorage.getItem('localTrips') || '[]');
+        const localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
         localTrips.push({
             id: 'magic-' + Date.now(),
             destination: plan.destination,
@@ -6881,7 +7261,7 @@ async function saveMagicTripToMyTrips(plan) {
             budget: 15000,
             itinerary: plan
         });
-        localStorage.setItem('localTrips', JSON.stringify(localTrips));
+        if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
     }
 
     // Dispatch real notification
