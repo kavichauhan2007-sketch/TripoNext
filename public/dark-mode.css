@@ -1516,6 +1516,18 @@ html.dark-mode .tn-update-later-btn {
     color: #D4D7DD !important;
 }
 
+html.dark-mode .tn-update-progress-track {
+    background: rgba(138, 141, 147, 0.22) !important;
+}
+
+html.dark-mode .tn-update-progress-bar {
+    background: linear-gradient(90deg, #C8102E 0%, #FF4D6A 100%) !important;
+}
+
+html.dark-mode .tn-update-progress-text {
+    color: #E2E4EA !important;
+}
+
 /* ========================================================
    EMAIL OTP LOGIN TABS & DESTINATION AUTOCOMPLETE (DARK)
    ======================================================== */

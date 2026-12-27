@@ -1,18 +1,36 @@
 package com.triponext.app;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "triponext_ui_prefs";
     private static final String KEY_IS_DARK = "is_dark_mode";
+    private static final String APK_DIR = "updates";
+    private static final String APK_NAME = "TripoNext-latest.apk";
+
+    private volatile boolean pendingInstallAfterPermission = false;
+    private volatile boolean downloadInProgress = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +47,102 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new ThemeBridge(), "TripoNextNative");
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (pendingInstallAfterPermission) {
+            pendingInstallAfterPermission = false;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                File apk = getCachedApkFile();
+                if (apk.exists() && apk.length() > 100000L) {
+                    launchNativeInstaller(apk);
+                }
+            } else {
+                emitUpdateProgress(100, "permission_denied", "Please allow 'Install unknown apps' for TripoNext to finish updating.");
+            }
+        }
+    }
+
+    private File getCachedApkFile() {
+        File dir = new File(getCacheDir(), APK_DIR);
+        if (!dir.exists()) dir.mkdirs();
+        return new File(dir, APK_NAME);
+    }
+
+    private void emitUpdateProgress(int percent, String status, String message) {
+        runOnUiThread(() -> {
+            if (this.bridge == null) return;
+            WebView webView = this.bridge.getWebView();
+            if (webView == null) return;
+            String safeStatus = JSONObject.quote(status != null ? status : "");
+            String safeMsg = JSONObject.quote(message != null ? message : "");
+            String js = "if(window.__onTripoNextUpdateProgress){window.__onTripoNextUpdateProgress("
+                + percent + "," + safeStatus + "," + safeMsg + ");}";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    private void launchNativeInstaller(File apkFile) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                pendingInstallAfterPermission = true;
+                emitUpdateProgress(100, "permission_required", "Allow 'Install unknown apps' for TripoNext once — the update will open automatically.");
+                Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                settingsIntent.setData(Uri.parse("package:" + getPackageName()));
+                settingsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(settingsIntent);
+                return;
+            }
+
+            String authority = getPackageName() + ".fileprovider";
+            Uri apkUri = FileProvider.getUriForFile(this, authority, apkFile);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            emitUpdateProgress(100, "installing", "Opening Android update dialog...");
+            startActivity(intent);
+        } catch (Exception e) {
+            emitUpdateProgress(0, "error", "Could not open installer: " + e.getMessage());
+        }
+    }
+
+    private HttpURLConnection openFollowingRedirects(String initialUrl) throws Exception {
+        String currentUrl = initialUrl;
+        for (int i = 0; i < 6; i++) {
+            URL url = new URL(currentUrl);
+            if (!"https".equalsIgnoreCase(url.getProtocol())) {
+                throw new SecurityException("Only HTTPS update URLs are allowed.");
+            }
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("User-Agent", "TripoNext-Android-Updater");
+            conn.connect();
+
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_PERM
+                || code == HttpURLConnection.HTTP_MOVED_TEMP
+                || code == HttpURLConnection.HTTP_SEE_OTHER
+                || code == 307
+                || code == 308) {
+                String location = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (location == null || location.isEmpty()) {
+                    throw new Exception("Redirect without Location header");
+                }
+                currentUrl = new URL(url, location).toString();
+                continue;
+            }
+            if (code < 200 || code >= 300) {
+                conn.disconnect();
+                throw new Exception("Download failed (HTTP " + code + ")");
+            }
+            return conn;
+        }
+        throw new Exception("Too many redirects while downloading update");
     }
 
     @SuppressWarnings("deprecation")
@@ -61,6 +175,121 @@ public class MainActivity extends BridgeActivity {
                 .putBoolean(KEY_IS_DARK, isDark)
                 .apply();
             applySystemBars(statusHex, navHex, isDark);
+        }
+
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public long getAppVersionCode() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    return info.getLongVersionCode();
+                }
+                return info.versionCode;
+            } catch (Exception e) {
+                return 0L;
+            }
+        }
+
+        @JavascriptInterface
+        public String getAppVersionName() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName != null ? info.versionName : "0.0.0";
+            } catch (Exception e) {
+                return "0.0.0";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean canInstallPackages() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+            return getPackageManager().canRequestPackageInstalls();
+        }
+
+        @JavascriptInterface
+        public boolean hasCachedApk() {
+            File apk = getCachedApkFile();
+            return apk.exists() && apk.length() > 500000L;
+        }
+
+        @JavascriptInterface
+        public void clearCachedApk() {
+            try {
+                File apk = getCachedApkFile();
+                if (apk.exists()) apk.delete();
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void installCachedApk() {
+            File apk = getCachedApkFile();
+            if (!apk.exists() || apk.length() <= 500000L) {
+                emitUpdateProgress(0, "error", "No downloaded update found. Please tap Update Now.");
+                return;
+            }
+            launchNativeInstaller(apk);
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApk(final String apkUrl) {
+            if (downloadInProgress) return;
+            downloadInProgress = true;
+            emitUpdateProgress(2, "downloading", "Connecting to update server...");
+
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                InputStream in = null;
+                FileOutputStream out = null;
+                File tempFile = null;
+                try {
+                    conn = openFollowingRedirects(apkUrl);
+                    long total = conn.getContentLengthLong();
+                    in = new BufferedInputStream(conn.getInputStream(), 16384);
+
+                    File targetFile = getCachedApkFile();
+                    tempFile = new File(targetFile.getParentFile(), APK_NAME + ".part");
+                    if (tempFile.exists()) tempFile.delete();
+                    out = new FileOutputStream(tempFile);
+
+                    byte[] buf = new byte[16384];
+                    long downloaded = 0L;
+                    int lastPercent = -1;
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        out.write(buf, 0, n);
+                        downloaded += n;
+                        int pct = total > 0 ? (int) Math.min(99L, (downloaded * 100L) / total) : 50;
+                        if (pct != lastPercent) {
+                            lastPercent = pct;
+                            String mbDone = String.format(java.util.Locale.US, "%.1f", downloaded / 1048576.0);
+                            String msg = total > 0
+                                ? "Downloading inside app... " + mbDone + " / " + String.format(java.util.Locale.US, "%.1f", total / 1048576.0) + " MB"
+                                : "Downloading inside app... " + mbDone + " MB";
+                            emitUpdateProgress(pct, "downloading", msg);
+                        }
+                    }
+                    out.flush();
+                    out.close();
+                    out = null;
+
+                    if (targetFile.exists()) targetFile.delete();
+                    if (!tempFile.renameTo(targetFile)) {
+                        throw new Exception("Could not save downloaded update");
+                    }
+
+                    emitUpdateProgress(100, "ready", "Download complete! Launching installer...");
+                    launchNativeInstaller(targetFile);
+                } catch (Exception e) {
+                    if (tempFile != null && tempFile.exists()) tempFile.delete();
+                    emitUpdateProgress(0, "error", "Update failed: " + (e.getMessage() != null ? e.getMessage() : "network error"));
+                } finally {
+                    downloadInProgress = false;
+                    try { if (out != null) out.close(); } catch (Exception ignored) {}
+                    try { if (in != null) in.close(); } catch (Exception ignored) {}
+                    if (conn != null) conn.disconnect();
+                }
+            }).start();
         }
     }
 }

@@ -5235,6 +5235,33 @@ body {
     line-height: 1.35;
 }
 
+.tn-update-progress-wrap {
+    margin: 0 0 0.85rem;
+}
+
+.tn-update-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(48, 46, 92, 0.14);
+    overflow: hidden;
+}
+
+.tn-update-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #5b7ec2 0%, #242346 100%);
+    transition: width 0.2s ease;
+}
+
+.tn-update-progress-text {
+    margin-top: 5px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: #34335a;
+}
+
 /* ========================================================
    EMAIL OTP LOGIN TABS & DESTINATION AUTOCOMPLETE (LIGHT)
    ======================================================== */
