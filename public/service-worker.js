@@ -1,4 +1,4 @@
-const CACHE_NAME = 'triponext-cache-v80';
+const CACHE_NAME = 'triponext-cache-v81';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

@@ -4,8 +4,8 @@
 // - Inside v2.8.0+ APK: downloads APK directly inside the modal with progress bar and launches Android's native installer
 // - Older APKs without native downloader: snoozes immediately after tap so popup never loops endlessly
 (function () {
-    const BUNDLED_VERSION = '3.0.0';
-    const BUNDLED_BUILD = 300;
+    const BUNDLED_VERSION = '3.1.0';
+    const BUNDLED_BUILD = 310;
     const SNOOZE_KEY = 'triponext_update_snooze_v2';
     const DOWNLOADED_KEY = 'triponext_update_downloaded_build_v2';
     const SESSION_CHECKED_KEY = 'triponext_update_checked_session_v2';

@@ -10,17 +10,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Community - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=300" defer></script>
+    <script src="app-updater.js?v=310" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=49">
+    <link rel="stylesheet" href="style.css?v=50">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=13">
+    <link rel="stylesheet" href="dark-mode.css?v=14">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -238,54 +238,43 @@
                 <div style="display: flex; flex-direction: column; gap: 0.9rem;">
                     <div>
                         <label
-                            style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px;">Destination /
+                            style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px; font-weight:600;">Destination /
                             Place Name</label>
-                        <input type="text" id="photo-dest-input" placeholder="e.g. Goa, India or Swiss Alps"
-                            class="glass-select" style="width: 100%; padding: 0.65rem; border-radius: 8px;">
-                    </div>
-                    <div>
-                        <label style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px;">Photo
-                            Image URL</label>
-                        <input type="text" id="photo-url-input" placeholder="https://images.unsplash.com/..."
+                        <input type="text" id="photo-dest-input" placeholder="e.g. Manali, Himachal"
                             class="glass-select" style="width: 100%; padding: 0.65rem; border-radius: 8px;">
                     </div>
 
-                    <!-- Quick Preset Buttons -->
                     <div>
-                        <label style="font-size: 0.75rem; color: #a88e66; display: block; margin-bottom: 4px;">Or pick a
-                            preset travel photo:</label>
-                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                            <button type="button" class="btn-small"
-                                style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;"
-                                onclick="setPhotoPreset('https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80', 'Goa, India', 'Golden sunset vibes by the beach shack 🌅🌴')">🏖️
-                                Goa Beach</button>
-                            <button type="button" class="btn-small"
-                                style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;"
-                                onclick="setPhotoPreset('https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80', 'Swiss Alps', 'Hiking between snowy peaks and emerald valleys 🏔️❄️')">🏔️
-                                Swiss Alps</button>
-                            <button type="button" class="btn-small"
-                                style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;"
-                                onclick="setPhotoPreset('https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80', 'Tokyo, Japan', 'Neon lights and late-night ramen alley adventures 🍜✨')">🏮
-                                Tokyo Neon</button>
-                            <button type="button" class="btn-small"
-                                style="background: rgba(48, 46, 92, 0.06); border: 1px solid rgba(48, 46, 92, 0.1); color: #5b7ec2; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;"
-                                onclick="setPhotoPreset('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80', 'Bali, Indonesia', 'Sacred jungle waterfall sanctuary exploration 🌿💧')">🌺
-                                Bali Jungle</button>
+                        <label style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 6px; font-weight:600;">Upload Photo from Gallery</label>
+                        <input type="file" id="photo-file-input" accept="image/*" style="display:none;" onchange="handleMomentPhotoFile(event)">
+                        <button type="button" onclick="document.getElementById('photo-file-input').click()" class="tn-moment-upload-btn">
+                            <i class="fa-solid fa-image"></i> Choose Photo from Gallery
+                        </button>
+                        <div id="moment-photo-preview-wrap" style="display:none; margin-top:8px; position:relative; border-radius:12px; overflow:hidden; max-height:190px;">
+                            <img id="moment-photo-preview" src="" alt="Preview" style="width:100%; max-height:190px; object-fit:cover; display:block;">
+                            <button type="button" onclick="clearMomentPhotoFile()" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,0.68); color:#fff; cursor:pointer;">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
                         </div>
                     </div>
 
                     <div>
-                        <label style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px;">Caption /
-                            Story</label>
+                        <label style="font-size: 0.76rem; color: #56557b; display: block; margin-bottom: 4px;">Or paste an image URL (optional)</label>
+                        <input type="text" id="photo-url-input" placeholder="https://..."
+                            class="glass-select" style="width: 100%; padding: 0.6rem; border-radius: 8px;">
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px; font-weight:600;">Caption</label>
                         <textarea id="photo-caption-input" rows="2"
-                            placeholder="Tell other travelers about this memorable moment..." class="glass-select"
+                            placeholder="Write a short note about this moment..." class="glass-select"
                             style="width: 100%; padding: 0.65rem; border-radius: 8px; resize: none;"></textarea>
                     </div>
 
-                    <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.5rem;">
+                    <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem;">
                         <button type="button" onclick="closeSharePhotoModal()" class="btn-small"
                             style="background: rgba(48, 46, 92, 0.1); border: none; color: #242346; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer;">Cancel</button>
-                        <button type="button" onclick="submitTripPhoto()" class="btn-primary"
+                        <button type="button" id="post-moment-submit-btn" onclick="submitTripPhoto()" class="btn-primary"
                             style="padding: 0.6rem 1.4rem; border-radius: 8px; cursor: pointer;"><i
                                 class="fa-solid fa-paper-plane"></i> Post Moment</button>
                     </div>
@@ -304,22 +293,34 @@
         // ----------------------------------------------------
         // TRIP PHOTOS ALBUM LOGIC
         // ----------------------------------------------------
+        let _uploadedMomentDataUrl = '';
+
+        function escPhoto(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function photoAuthHeaders(json = false) {
+            const token = localStorage.getItem('token');
+            const h = {};
+            if (json) h['Content-Type'] = 'application/json';
+            if (token) h['Authorization'] = `Bearer ${token}`;
+            return h;
+        }
+
         async function loadPhotos() {
             const container = document.getElementById('photo-album-grid');
             if (!container) return;
 
             try {
-                const res = await fetch('/api/photos');
+                const res = await fetch('/api/photos', { headers: photoAuthHeaders(false) });
                 if (res.ok) {
                     const photos = await res.json();
                     renderPhotos(photos);
                     return;
                 }
             } catch (e) {
-                console.warn('Backend photos error, using fallback:', e);
+                console.warn('Backend photos error:', e);
             }
-
-            // No dummy fallback photos — show real live moments only
             renderPhotos([]);
         }
 
@@ -327,49 +328,77 @@
             const container = document.getElementById('photo-album-grid');
             if (!container) return;
             if (!photos || photos.length === 0) {
-                container.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">No moments shared yet. Be the first explorer to post!</p>';
+                container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); border: 1.5px dashed rgba(138,141,147,0.35); border-radius: 16px;">No moments shared yet. Be the first traveler to upload a real photo.</div>';
                 return;
             }
 
-            container.innerHTML = photos.map(p => `
-                <div class="photo-moment-card" id="photo-card-${p.id}">
+            container.innerHTML = photos.map(p => {
+                const pid = escPhoto(p.id);
+                const delBtn = p.is_mine
+                    ? `<button type="button" onclick="deletePhoto('${pid}')" style="background:rgba(220,38,38,0.12); border:1px solid rgba(220,38,38,0.32); color:#dc2626; border-radius:8px; padding:4px 8px; font-size:0.74rem; cursor:pointer;" title="Delete your moment"><i class="fa-solid fa-trash-can"></i></button>`
+                    : '';
+                return `
+                <div class="photo-moment-card" id="photo-card-${pid}">
                     <div class="photo-moment-img-wrap">
-                        <img src="${p.photo_url}" alt="${p.destination}" class="photo-moment-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1503220317375-aaad61436b1b?auto=format&fit=crop&w=800&q=80'">
+                        <img src="${escPhoto(p.photo_url)}" alt="${escPhoto(p.destination)}" class="photo-moment-img" loading="lazy">
                         <div class="photo-dest-badge">
-                            <i class="fa-solid fa-location-dot"></i> ${p.destination}
+                            <i class="fa-solid fa-location-dot"></i> ${escPhoto(p.destination)}
                         </div>
                     </div>
                     <div class="photo-moment-body">
-                        <p class="photo-moment-caption">"${p.caption}"</p>
+                        ${p.caption ? `<p class="photo-moment-caption">${escPhoto(p.caption)}</p>` : ''}
                         <div class="photo-moment-footer">
                             <div class="photo-moment-author">
-                                <div class="avatar sm" style="width: 24px; height: 24px; font-size: 0.75rem; background: var(--primary); display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #242346; font-weight: bold;">
-                                    ${(p.author_name || 'Traveler').charAt(0).toUpperCase()}
+                                <div class="avatar sm" style="width: 24px; height: 24px; font-size: 0.75rem; background: var(--primary); display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #ffffff; font-weight: bold;">
+                                    ${escPhoto((p.author_name || 'T').charAt(0).toUpperCase())}
                                 </div>
-                                <span>${p.author_name || 'Traveler'}</span>
+                                <span>${escPhoto(p.author_name || 'Traveler')}</span>
                             </div>
-                            <button class="photo-like-btn" id="like-btn-${p.id}" onclick="likePhoto(${p.id})">
-                                <i class="fa-solid fa-heart"></i>
-                                <span id="like-count-${p.id}">${p.likes || 0}</span>
-                            </button>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                ${delBtn}
+                                <button class="photo-like-btn" id="like-btn-${pid}" onclick="likePhoto('${pid}')">
+                                    <i class="fa-solid fa-heart"></i>
+                                    <span id="like-count-${pid}">${Number(p.likes) || 0}</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
+        }
+
+        async function deletePhoto(id) {
+            if (!confirm('Delete this photo moment?')) return;
+            try {
+                const res = await fetch(`/api/photos/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: photoAuthHeaders(false)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not delete photo.');
+                if (window.showAppToast) window.showAppToast('Moment deleted.', 'info');
+                loadPhotos();
+            } catch (e) {
+                alert(e.message || 'Delete failed.');
+            }
         }
 
         async function likePhoto(id) {
             const btn = document.getElementById(`like-btn-${id}`);
             const countElem = document.getElementById(`like-count-${id}`);
             if (!btn || !countElem) return;
-
-            // Optimistic UI update
-            const currentLikes = parseInt(countElem.innerText) || 0;
-            countElem.innerText = currentLikes + 1;
-            btn.classList.add('liked');
-
             try {
-                await fetch(`/api/photos/${id}/like`, { method: 'POST' });
+                const res = await fetch(`/api/photos/${encodeURIComponent(id)}/like`, {
+                    method: 'POST',
+                    headers: photoAuthHeaders(false)
+                });
+                if (!res.ok) {
+                    if (res.status === 401 && window.showAppToast) window.showAppToast('Please login to like moments.', 'error');
+                    return;
+                }
+                countElem.innerText = (parseInt(countElem.innerText, 10) || 0) + 1;
+                btn.classList.add('liked');
             } catch (e) {
                 console.warn('Failed to like on backend:', e);
             }
@@ -385,84 +414,90 @@
             if (modal) modal.style.display = 'none';
         }
 
-        function setPhotoPreset(url, dest, caption) {
-            document.getElementById('photo-url-input').value = url;
-            document.getElementById('photo-dest-input').value = dest;
-            document.getElementById('photo-caption-input').value = caption;
+        function clearMomentPhotoFile() {
+            _uploadedMomentDataUrl = '';
+            const f = document.getElementById('photo-file-input');
+            if (f) f.value = '';
+            const wrap = document.getElementById('moment-photo-preview-wrap');
+            if (wrap) wrap.style.display = 'none';
+        }
+
+        function handleMomentPhotoFile(event) {
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                alert('Please choose a valid image file.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxSide = 900;
+                    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+                    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+                    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    if (dataUrl.length > 360000) dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+                    if (dataUrl.length > 490000) {
+                        alert('Image is too large. Please pick a smaller photo.');
+                        return;
+                    }
+                    _uploadedMomentDataUrl = dataUrl;
+                    const preview = document.getElementById('moment-photo-preview');
+                    const wrap = document.getElementById('moment-photo-preview-wrap');
+                    if (preview) preview.src = dataUrl;
+                    if (wrap) wrap.style.display = 'block';
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         async function submitTripPhoto() {
             const dest = document.getElementById('photo-dest-input').value.trim();
-            const url = document.getElementById('photo-url-input').value.trim();
+            const urlInput = document.getElementById('photo-url-input').value.trim();
             const caption = document.getElementById('photo-caption-input').value.trim();
+            const photoPayload = _uploadedMomentDataUrl || urlInput;
 
-            if (!dest || !url) {
-                alert('Please enter a Destination and Photo URL (or select a preset)!');
+            if (!dest || !photoPayload) {
+                alert('Please enter a destination and pick a photo from your gallery (or paste an image URL).');
                 return;
             }
 
-            const user = JSON.parse(localStorage.getItem('user')) || { name: 'You' };
+            const btn = document.getElementById('post-moment-submit-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Posting...'; }
 
             try {
                 const res = await fetch('/api/photos', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: photoAuthHeaders(true),
                     body: JSON.stringify({
-                        author_name: user.name || 'You',
                         destination: dest,
-                        photo_url: url,
-                        caption: caption || 'Unforgettable travel memory!'
+                        photo_url: photoPayload,
+                        caption
                     })
                 });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not upload moment.');
 
-                if (res.ok) {
-                    closeSharePhotoModal();
-                    loadPhotos();
-                    document.getElementById('photo-dest-input').value = '';
-                    document.getElementById('photo-url-input').value = '';
-                    document.getElementById('photo-caption-input').value = '';
-                    return;
-                }
+                clearMomentPhotoFile();
+                document.getElementById('photo-dest-input').value = '';
+                document.getElementById('photo-url-input').value = '';
+                document.getElementById('photo-caption-input').value = '';
+                closeSharePhotoModal();
+                if (window.showAppToast) window.showAppToast('Moment posted live for everyone.', 'success');
+                await loadPhotos();
             } catch (e) {
-                console.warn('Backend photo post failed:', e);
+                alert(e.message || 'Upload failed.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Post Moment'; }
             }
-
-            // Fallback prepend
-            const container = document.getElementById('photo-album-grid');
-            if (container) {
-                const tempId = Date.now();
-                const newCardHTML = `
-                    <div class="photo-moment-card" id="photo-card-${tempId}">
-                        <div class="photo-moment-img-wrap">
-                            <img src="${url}" alt="${dest}" class="photo-moment-img">
-                            <div class="photo-dest-badge">
-                                <i class="fa-solid fa-location-dot"></i> ${dest}
-                            </div>
-                        </div>
-                        <div class="photo-moment-body">
-                            <p class="photo-moment-caption">"${caption || 'Unforgettable trip moment!'}"</p>
-                            <div class="photo-moment-footer">
-                                <div class="photo-moment-author">
-                                    <div class="avatar sm" style="width: 24px; height: 24px; font-size: 0.75rem; background: var(--primary); display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #242346; font-weight: bold;">
-                                        ${(user.name || 'You').charAt(0).toUpperCase()}
-                                    </div>
-                                    <span>${user.name || 'You'}</span>
-                                </div>
-                                <button class="photo-like-btn" id="like-btn-${tempId}" onclick="likePhoto(${tempId})">
-                                    <i class="fa-solid fa-heart"></i>
-                                    <span id="like-count-${tempId}">1</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                container.innerHTML = newCardHTML + container.innerHTML;
-            }
-
-            closeSharePhotoModal();
-            document.getElementById('photo-dest-input').value = '';
-            document.getElementById('photo-url-input').value = '';
-            document.getElementById('photo-caption-input').value = '';
         }
 
         // ----------------------------------------------------
@@ -483,25 +518,18 @@
                 console.warn('Backend unavailable for posts.');
             }
 
-            const localPosts = window.tnGetUserStorage ? window.tnGetUserStorage('feedbacks', []) : [];
-
-            const allPosts = [...localPosts.map(p => ({
-                author_name: p.name,
-                content: p.text,
-                timestamp: p.time,
-                isLocal: true
-            })), ...posts];
+            const allPosts = posts;
 
             container.innerHTML = '';
 
-            if (allPosts.length === 0) {
-                container.innerHTML = '<p style="text-align:center;">Be the first to post!</p>';
+            if (!allPosts || allPosts.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:1.5rem;">No posts yet. Be the first to share!</p>';
                 return;
             }
 
             allPosts.forEach(post => {
-                const time = post.isLocal ? post.timestamp : new Date(post.timestamp).toLocaleString();
-                container.innerHTML += createPostHTML(post.content, time, post.author_name);
+                const time = post.timestamp ? new Date(post.timestamp).toLocaleString() : '';
+                container.innerHTML += createPostHTML(post.content, time, post.author_name, post.id);
             });
         }
 
@@ -562,7 +590,7 @@
             input.value = '';
 
             if (window.showAppToast) {
-                window.showAppToast('Thank you! Your feedback has been submitted. 💬', 'success');
+                window.showAppToast('Feedback posted.', 'success');
             }
         }
 
@@ -614,7 +642,7 @@
                 icon.className = 'fa-solid fa-heart';
                 icon.style.color = '#df8a6c';
                 numSpan.innerText = count + 1;
-                if (window.showAppToast) window.showAppToast('Liked post! ❤️', 'info');
+                if (window.showAppToast) window.showAppToast('Liked.', 'info');
             }
         }
 
@@ -653,7 +681,7 @@
                     const cmtNum = card.querySelector('.cmt-num');
                     if (cmtNum) cmtNum.innerText = (parseInt(cmtNum.innerText) || 0) + 1;
                 }
-                if (window.showAppToast) window.showAppToast('Comment added! 💬', 'success');
+                if (window.showAppToast) window.showAppToast('Comment added.', 'success');
             }
         }
 
@@ -661,7 +689,7 @@
             const shareText = `Traveler ${author} shared on TripoNext: "${text}"`;
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(shareText).then(() => {
-                    if (window.showAppToast) window.showAppToast('Post copied to clipboard! 📋', 'success');
+                    if (window.showAppToast) window.showAppToast('Copied to clipboard.', 'success');
                     else alert('Post copied to clipboard!');
                 });
             } else {
@@ -725,7 +753,7 @@
                 href="javascript:void(0)" onclick="openHelpSupportModal()"
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
-    <script src="script.js?v=45"></script>
+    <script src="script.js?v=46"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

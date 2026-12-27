@@ -240,11 +240,13 @@
 
             <!-- Live Tabs: Explore Trips | My Chats / Inbox -->
             <div class="tn-buddies-tabs" role="tablist">
-                <button type="button" class="tn-buddy-tab active" id="tab-buddy-trips" onclick="switchBuddiesTab('trips')">
+                <button type="button" class="tn-buddy-tab active" id="tab-buddy-trips"
+                    onclick="switchBuddiesTab('trips')">
                     <i class="fa-solid fa-compass"></i> Trips <span class="tn-tab-badge" id="buddy-trips-count">0</span>
                 </button>
                 <button type="button" class="tn-buddy-tab" id="tab-buddy-inbox" onclick="switchBuddiesTab('inbox')">
-                    <i class="fa-solid fa-comments"></i> My Chats <span class="tn-tab-badge" id="buddy-inbox-count">0</span>
+                    <i class="fa-solid fa-comments"></i> My Chats <span class="tn-tab-badge"
+                        id="buddy-inbox-count">0</span>
                 </button>
             </div>
 
@@ -874,6 +876,11 @@
             loadConversations();
         });
     </script>
+
+    <!-- Always-visible Floating Post Trip Button -->
+    <button type="button" class="tn-fab-post-trip" onclick="openCreateTripModal()" aria-label="Post a Trip">
+        <i class="fa-solid fa-plus"></i> <span>Post Trip</span>
+    </button>
 
     <!-- Footer -->
     <footer

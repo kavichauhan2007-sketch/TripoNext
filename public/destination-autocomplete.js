@@ -156,6 +156,8 @@
         'plan-modal-origin',
         'post-origin',
         'post-dest',
+        'qb-origin',
+        'qb-dest',
         'buddy-search-input',
         'edit-dest'
     ];

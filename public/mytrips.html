@@ -10,19 +10,19 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>My Trips & Bookings - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=300" defer></script>
-    <script src="destination-autocomplete.js?v=3" defer></script>
+    <script src="app-updater.js?v=310" defer></script>
+    <script src="destination-autocomplete.js?v=4" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=49">
+    <link rel="stylesheet" href="style.css?v=50">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=13">
+    <link rel="stylesheet" href="dark-mode.css?v=14">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -158,10 +158,16 @@
             grid-column: 1 / -1;
         }
 
-        .empty-state-box i {
+        .empty-state-box > i {
             font-size: 3rem;
             color: #a88e66;
             margin-bottom: 1rem;
+        }
+
+        .empty-state-box button i {
+            font-size: 0.95rem;
+            margin: 0;
+            color: inherit;
         }
 
         .empty-state-box h3 {
@@ -236,8 +242,8 @@
         <!-- Header Bar -->
         <div class="mytrips-header-bar">
             <div class="mytrips-title-area">
-                <h1><i class="fa-solid fa-suitcase-rolling" style="color:var(--primary);"></i> My Trips & Bookings</h1>
-                <p>Manage your AI itineraries, travel bookings, and split group expenses.</p>
+                <h1><i class="fa-solid fa-suitcase-rolling" style="color:var(--primary);"></i> My Trips &amp; Bookings</h1>
+                <p>Manage your saved trips, bookings, and shared expenses.</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button onclick="openBookingsHub('hotels')" class="btn-small"
@@ -451,7 +457,7 @@
     </footer>
 
     <!-- App Scripts -->
-    <script src="script.js?v=45"></script>
+    <script src="script.js?v=46"></script>
 
     <script>
         let allTripsData = [];
@@ -609,13 +615,13 @@
                 <div class="empty-state-box">
                     <i class="fa-solid fa-map-location-dot"></i>
                     <h3>No Planned Trips Found</h3>
-                    <p>${navigator.onLine ? "You haven't planned any trips yet! Use our AI planner or browse top destinations to start your journey." : "No offline trips saved. Connect to internet to load your cloud trips or plan a trip."}</p>
+                    <p>${navigator.onLine ? "You haven't planned any trips yet. Plan your first route or explore destinations." : "No offline trips saved. Connect to internet to load your trips."}</p>
                     <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-                        <button onclick="window.location.href='index.html'" class="btn-small btn-primary">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Plan Trip with AI
+                        <button onclick="window.location.href='index.html'" class="btn-small btn-primary" style="display:inline-flex; align-items:center; gap:7px; padding:0.65rem 1.15rem; border-radius:10px;">
+                            <i class="fa-solid fa-route"></i> Plan a Trip
                         </button>
-                        <button onclick="window.location.href='explore.html'" class="btn-small" style="background:rgba(48, 46, 92, 0.1); color:#242346; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer;">
-                            <i class="fa-solid fa-compass"></i> Explore Destinations
+                        <button onclick="window.location.href='explore.html'" class="btn-small" style="display:inline-flex; align-items:center; gap:7px; background:rgba(48, 46, 92, 0.1); color:#242346; border:none; padding:0.65rem 1.15rem; border-radius:10px; cursor:pointer;">
+                            <i class="fa-solid fa-compass"></i> Explore Places
                         </button>
                     </div>
                 </div>
@@ -718,9 +724,14 @@
                             </button>
                         </div>
 
-                        <button onclick="viewTripItinerary('${safeId}', '${safeDest}')" style="background:rgba(245, 182, 158, 0.24); border:1px solid rgba(226, 140, 111, 0.42); color:#2E2D58; padding:0.65rem 0.9rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; width:100%;">
-                            <i class="fa-solid fa-wand-magic-sparkles" style="color:#C26748;"></i> View AI Day-by-Day Plan
-                        </button>
+                        <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+                            <button onclick="viewTripItinerary('${safeId}', '${safeDest}')" style="flex:1; min-width:140px; background:rgba(245, 182, 158, 0.24); border:1px solid rgba(226, 140, 111, 0.42); color:#2E2D58; padding:0.62rem 0.85rem; border-radius:10px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fa-solid fa-list-check" style="color:#C26748;"></i> Day-by-Day Plan
+                            </button>
+                            <button onclick="postSavedTripToBuddies('${safeId}')" class="tn-post-buddy-card-btn" style="flex:1; min-width:140px; padding:0.62rem 0.85rem; border-radius:10px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fa-solid fa-user-plus"></i> Post for Buddies
+                            </button>
+                        </div>
                     </div>
                 `;
             });
@@ -773,7 +784,7 @@
             }
 
             if (window.showAppToast) {
-                window.showAppToast(newStatus === 'completed' ? '🎉 Trip marked as Completed!' : 'Trip restored to Planned itineraries.', 'success');
+                window.showAppToast(newStatus === 'completed' ? 'Trip marked as Completed.' : 'Trip restored to Planned.', 'success');
             }
 
             renderTripsList();
@@ -1064,7 +1075,22 @@
 
             closeEditModal();
             loadTrips();
-            if (window.showAppToast) window.showAppToast('Trip changes saved! ✨', 'success');
+            if (window.showAppToast) window.showAppToast('Trip changes saved.', 'success');
+        }
+
+        function postSavedTripToBuddies(tripId) {
+            const trip = allTripsData.find(t => String(t.id) === String(tripId));
+            if (!trip) return;
+            if (typeof window.openQuickPostBuddyModal === 'function') {
+                window.openQuickPostBuddyModal({
+                    origin: trip.origin || '',
+                    destination: trip.destination || '',
+                    dates: trip.dates || 'Flexible Dates',
+                    budget: trip.budget ? `₹${Number(trip.budget).toLocaleString('en-IN')}` : ''
+                });
+            } else {
+                window.location.href = 'buddies.html';
+            }
         }
 
         async function deleteTrip() {

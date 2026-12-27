@@ -8,10 +8,10 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>TripoNext - Smart AI Travel App</title>
+    <title>TripoNext - Travel Planner</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=300" defer></script>
-    <script src="destination-autocomplete.js?v=3" defer></script>
+    <script src="app-updater.js?v=310" defer></script>
+    <script src="destination-autocomplete.js?v=4" defer></script>
     <!-- Google Fonts -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
@@ -31,12 +31,12 @@
     <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-    <link rel="stylesheet" href="style.css?v=49">
+    <link rel="stylesheet" href="style.css?v=50">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=9">
-    <link rel="stylesheet" href="dark-mode.css?v=13">
+    <link rel="stylesheet" href="dark-mode.css?v=14">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
 
@@ -76,7 +76,7 @@
     <header class="hero" style="background-image: url('assets/hero-twilight-pavilion.jpg')">
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <div class="ed-hero-eyebrow">Curated AI Travel Concierge</div>
+            <div class="ed-hero-eyebrow">Plan Routes · Find Buddies · Share Moments</div>
             <h1 data-i18n="hero_title">Plan Your Dream Trip in Seconds</h1>
             <p data-i18n="hero_subtitle">One smart platform for maps, weather, places, itineraries, and budget.</p>
 
@@ -103,8 +103,14 @@
             <!-- Centered Main Search Bar -->
             <div class="search-bar">
                 <div class="input-group search-group-origin">
-                    <i class="fa-solid fa-location-crosshairs"></i>
-                    <input type="text" placeholder="From (Delhi)" id="origin-input" autocomplete="off">
+                    <i class="fa-solid fa-route"></i>
+                    <input type="text" placeholder="From (City or GPS)" id="origin-input" autocomplete="off">
+                    <button type="button" id="origin-gps-btn" class="search-icon-btn" onclick="detectOriginFromGps()" title="Use live GPS location" aria-label="Use live GPS location">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                    </button>
+                    <button type="button" id="origin-map-btn" class="search-icon-btn" onclick="openOriginMapPickerModal()" title="Pick starting point on map" aria-label="Pick starting point on map">
+                        <i class="fa-solid fa-map-pin"></i>
+                    </button>
                 </div>
                 <div class="input-group search-group-dest">
                     <i class="fa-solid fa-location-dot"></i>
@@ -151,10 +157,10 @@
                         <i class="fa-solid fa-dice"></i> Surprise Me
                     </button>
                     <button type="button" onclick="openToolboxWithTab('ai')" class="hero-smart-pill ai-assist-pill">
-                        <i class="fa-solid fa-compass"></i> Concierge AI
+                        <i class="fa-solid fa-compass"></i> Travel Assistant
                     </button>
                     <button type="button" onclick="openOffersModal()" class="hero-smart-pill">
-                        <i class="fa-solid fa-tag"></i> Curated Offers
+                        <i class="fa-solid fa-tag"></i> Deals
                     </button>
                 </div>
                 <div class="hero-trending-bar">
@@ -172,12 +178,15 @@
     <main class="dashboard" id="dashboard" style="display: none;">
         <div class="dashboard-header">
             <h2 id="trip-title">Trip to ...</h2>
-            <div class="trip-meta">
+            <div class="trip-meta" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                 <span class="badge status-good"><i class="fa-solid fa-wallet"></i> <span data-i18n="badge_budget">On
                         Budget</span></span>
                 <span class="badge" id="distance-badge"
                     style="display:none; background: var(--accent); color: #242346; font-weight: 700;"><i
                         class="fa-solid fa-route"></i> <span id="trip-distance">Calculating...</span></span>
+                <button type="button" id="post-current-trip-btn" onclick="openQuickPostBuddyModal()" class="badge tn-post-buddy-badge">
+                    <i class="fa-solid fa-user-plus"></i> Post for Buddies
+                </button>
             </div>
         </div>
 
@@ -353,10 +362,10 @@
                     <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                         <button class="btn-primary" onclick="openMagicPlanner()"
                             style="background: linear-gradient(135deg, #302e5c, #302e5c); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;"><i
-                                class="fa-solid fa-wand-magic-sparkles"></i> ✨ AI Day-by-Day Modal</button>
+                                class="fa-solid fa-list-check"></i> Day-by-Day Plan</button>
                         <button id="generate-ai-btn" class="btn-primary" onclick="generateAIItinerary()"
                             style="background: var(--primary); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;"><i
-                                class="fa-solid fa-list-check"></i> Build Inline Plan</button>
+                                class="fa-solid fa-route"></i> Build Inline Plan</button>
                     </div>
                 </div>
                 <div id="ai-loading" style="display: none; text-align: center; padding: 2rem;">
@@ -518,10 +527,10 @@
     <section class="ed-showcase" id="luxury-showcase">
         <div class="ed-section-head">
             <div>
-                <div class="ed-eyebrow">01 — Signature Escapes</div>
-                <h2 class="ed-section-title">Curated for the Discerning Traveler</h2>
+                <div class="ed-eyebrow">01 — Popular Picks</div>
+                <h2 class="ed-section-title">Popular Destinations</h2>
             </div>
-            <a href="explore.html" class="ed-section-link">Explore all gems <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="explore.html" class="ed-section-link">Explore places <i class="fa-solid fa-arrow-right"></i></a>
         </div>
 
         <div class="ed-dest-grid">
@@ -566,25 +575,22 @@
 
         <div class="ed-bento-grid">
             <button type="button" class="ed-bento-card" onclick="openMagicPlanner()">
-                <div class="ed-bento-num"><span>i.</span><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                <h3 class="ed-bento-title">AI Day-by-Day Atelier</h3>
-                <p class="ed-bento-desc">Bespoke itineraries balanced around your dates, pace, budget, and hidden local
-                    gems — ready to export as a crisp PDF.</p>
-                <span class="ed-bento-cta">Craft itinerary <i class="fa-solid fa-arrow-right"></i></span>
+                <div class="ed-bento-num"><span>i.</span><i class="fa-solid fa-list-check"></i></div>
+                <h3 class="ed-bento-title">Day-by-Day Itinerary</h3>
+                <p class="ed-bento-desc">Build a practical schedule for your dates, pace, and budget — ready to save or export as PDF.</p>
+                <span class="ed-bento-cta">Create plan <i class="fa-solid fa-arrow-right"></i></span>
             </button>
             <button type="button" class="ed-bento-card" onclick="openBookingsHub('hotels')">
                 <div class="ed-bento-num"><span>ii.</span><i class="fa-solid fa-ticket"></i></div>
-                <h3 class="ed-bento-title">Unified Reservations</h3>
-                <p class="ed-bento-desc">Compare boutique stays, flights, airport cabs, and intercity coaches with
-                    instant tickets saved inside My Trips.</p>
-                <span class="ed-bento-cta">Open booking hub <i class="fa-solid fa-arrow-right"></i></span>
+                <h3 class="ed-bento-title">Bookings &amp; Tickets</h3>
+                <p class="ed-bento-desc">Compare stays, flights, cabs, and buses with tickets saved directly in My Trips.</p>
+                <span class="ed-bento-cta">Open bookings <i class="fa-solid fa-arrow-right"></i></span>
             </button>
             <a href="buddies.html" class="ed-bento-card">
                 <div class="ed-bento-num"><span>iii.</span><i class="fa-solid fa-user-group"></i></div>
-                <h3 class="ed-bento-title">Private Travel Circle</h3>
-                <p class="ed-bento-desc">Connect with verified travelers heading to Manali, Gokarna, or Spiti to split
-                    routes, stays, and stories.</p>
-                <span class="ed-bento-cta">Find companions <i class="fa-solid fa-arrow-right"></i></span>
+                <h3 class="ed-bento-title">Travel Buddies</h3>
+                <p class="ed-bento-desc">Post your live trip, find people heading to the same place, and message directly in private chat.</p>
+                <span class="ed-bento-cta">Find buddies <i class="fa-solid fa-arrow-right"></i></span>
             </a>
         </div>
     </section>
@@ -671,7 +677,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=45"></script>
+    <script src="script.js?v=46"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

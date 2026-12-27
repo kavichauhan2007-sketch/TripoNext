@@ -1954,3 +1954,129 @@ html.dark-mode .tn-msg-btn {
     border-color: rgba(178, 182, 192, 0.28) !important;
     color: #E4E7ED !important;
 }
+
+/* ============================================================================
+   v3.1.0 — X-RAY CONTRAST SWEEP (Zero white-on-white / lilac-box issues!)
+   ============================================================================ */
+html.dark-mode .empty-state-box,
+html.dark-mode [style*="background: rgba(233, 232, 248"],
+html.dark-mode [style*="background:rgba(233,232,248"],
+html.dark-mode [style*="background: rgba(233,232,248"],
+html.dark-mode [style*="background: #8db9f0"],
+html.dark-mode #share-photo-modal .glassmorphism,
+html.dark-mode .active-bookings-section > div {
+    background: #141519 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #E4E7ED !important;
+}
+
+html.dark-mode .empty-state-box h3 {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .empty-state-box p {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .empty-state-box button:not(.btn-primary),
+html.dark-mode button[style*="background: rgba(255, 255, 255"],
+html.dark-mode button[style*="background:rgba(255, 255, 255"] {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border: 1px solid rgba(178, 182, 192, 0.28) !important;
+    color: #E6E8EE !important;
+}
+
+/* Community & Share Moment modal dark inputs (fixes CR 1.1 white-on-white!) */
+html.dark-mode .glass-select,
+html.dark-mode .community-page input,
+html.dark-mode .community-page textarea,
+html.dark-mode .community-page select,
+html.dark-mode #share-photo-modal input,
+html.dark-mode #share-photo-modal textarea,
+html.dark-mode #photo-dest-input,
+html.dark-mode #photo-url-input,
+html.dark-mode #photo-caption-input,
+html.dark-mode #feedback-input,
+html.dark-mode #feedback-type,
+html.dark-mode #ai-input,
+html.dark-mode .ai-input-group input,
+html.dark-mode .explore-modern-controls input,
+html.dark-mode .explore-modern-controls select,
+html.dark-mode #buddy-search-input,
+html.dark-mode #buddy-month-select {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(178, 182, 192, 0.26) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .glass-select option,
+html.dark-mode select option {
+    background: #141519 !important;
+    color: #F4F4F6 !important;
+}
+
+/* Explore card category label contrast (CR 3.13 -> > 6.5!) */
+html.dark-mode .card-category-label {
+    color: #FF6B81 !important;
+}
+
+/* v3.1.0 new components Dark Mode */
+html.dark-mode .tn-fab-post-trip,
+html.dark-mode .tn-post-buddy-badge,
+html.dark-mode .tn-post-buddy-card-btn,
+html.dark-mode .tn-origin-prompt-btn.primary {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 10px 26px rgba(200, 16, 46, 0.35) !important;
+}
+
+html.dark-mode .search-group-origin .search-icon-btn {
+    color: #B8BCC6 !important;
+}
+
+html.dark-mode .search-group-origin .search-icon-btn:hover {
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .tn-moment-upload-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 92, 117, 0.45) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-origin-prompt-dialog,
+html.dark-mode .tn-quick-buddy-dialog {
+    background: #141519 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-origin-prompt-btn {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(178, 182, 192, 0.24) !important;
+    color: #E6E8EE !important;
+}
+
+html.dark-mode #share-photo-modal label,
+html.dark-mode .community-page p,
+html.dark-mode .mytrips-header-bar p {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .empty-state-box button.btn-primary,
+html.dark-mode .btn-primary,
+html.dark-mode #buddies-container .create-trip-btn {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    border-color: #C8102E !important;
+}
+
+/* Fix Light/Dark readability on mytrips action buttons inside dark mode */
+html.dark-mode .trip-card button[onclick^="viewTripItinerary"],
+html.dark-mode .trip-card button[onclick^="openExpenseModal"],
+html.dark-mode .trip-card button[onclick^="toggleTripCompletion"] {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(178, 182, 192, 0.25) !important;
+    color: #E6E8EE !important;
+}

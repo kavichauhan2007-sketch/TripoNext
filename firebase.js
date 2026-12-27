@@ -364,90 +364,56 @@ const dbService = {
  */
 async function seedInitialFirestoreData() {
     try {
-        const gemsCount = await dbService.count('hidden_gems');
-        if (gemsCount === 0) {
-            const seedGems = [
-                {
-                    name: "Nahargarh Sunset Secret Point",
-                    city: "Jaipur",
-                    country: "India",
-                    category: "Secret Viewpoint",
-                    description: "A secluded ledge overlooking the entire Pink City with zero crowd compared to the main fort terrace.",
-                    gem_score: 96,
-                    rating: 4.8,
-                    crowd_level: "Very Low",
-                    budget: "₹0 - ₹100",
-                    best_time: "5:00 PM - 7:00 PM",
-                    distance: "25 min from city center",
-                    photo_url: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&h=600&q=80",
-                    submitted_by: "TripoNext AI Guide",
-                    uniqueness_score: 98,
-                    crowd_score: 92,
-                    vibe_score: 97
-                },
-                {
-                    name: "Arashiyama Secret Bamboo Alley & Teahouse",
-                    city: "Kyoto",
-                    country: "Japan",
-                    category: "Local Cafés",
-                    description: "Hidden 10 minutes past the crowded main grove, serving handmade matcha under 400-year-old pine trees.",
-                    gem_score: 94,
-                    rating: 4.9,
-                    crowd_level: "Low",
-                    budget: "¥800 - ¥1500",
-                    best_time: "8:00 AM - 10:00 AM",
-                    distance: "15 min walk from station",
-                    photo_url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&h=600&q=80",
-                    submitted_by: "Kyoto Local Explorer",
-                    uniqueness_score: 95,
-                    crowd_score: 91,
-                    vibe_score: 96
-                },
-                {
-                    name: "Montmartre Hidden Vineyards & Artists Alley",
-                    city: "Paris",
-                    country: "France",
-                    category: "Hidden History",
-                    description: "The secret Clos Montmartre vineyard hidden in plain sight behind the Sacré-Cœur with vintage Parisian charm.",
-                    gem_score: 92,
-                    rating: 4.7,
-                    crowd_level: "Moderate Low",
-                    budget: "€0 - €10",
-                    best_time: "4:00 PM - 6:30 PM",
-                    distance: "10 min from Anvers Metro",
-                    photo_url: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&h=600&q=80",
-                    submitted_by: "Parisian Insider",
-                    uniqueness_score: 92,
-                    crowd_score: 89,
-                    vibe_score: 95
-                },
-                {
-                    name: "Iao Needle Secret Stream Trail",
-                    city: "Maui",
-                    country: "USA",
-                    category: "Nature & Waterfalls",
-                    description: "An uncrowded lush rainforest stream trail leading to natural emerald freshwater plunge pools.",
-                    gem_score: 97,
-                    rating: 4.9,
-                    crowd_level: "Very Low",
-                    budget: "$0 - $5",
-                    best_time: "9:00 AM - 12:00 PM",
-                    distance: "20 min drive from Kahului",
-                    photo_url: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=900&h=600&q=80",
-                    submitted_by: "Aloha Hiker",
-                    uniqueness_score: 99,
-                    crowd_score: 95,
-                    vibe_score: 97
-                }
-            ];
-            for (const gem of seedGems) {
-                await dbService.insert('hidden_gems', gem);
+        // v3.1.0: ZERO dummy data seeding — Hidden Gems, Moments, Buddy Trips, Messages,
+        // and Notifications are 100% real user-generated data shared live across users.
+        // Surgical one-time cleanup removes ONLY exact legacy seeded dummy rows if present.
+        const legacyGemSignatures = [
+            { name: 'Nahargarh Sunset Secret Point', by: 'TripoNext AI Guide' },
+            { name: 'Arashiyama Secret Bamboo Alley & Teahouse', by: 'Kyoto Local Explorer' },
+            { name: 'Montmartre Hidden Vineyards & Artists Alley', by: 'Parisian Insider' },
+            { name: 'Iao Needle Secret Stream Trail', by: 'Aloha Hiker' }
+        ];
+        const existingGems = await dbService.find('hidden_gems', [], { limit: 200 });
+        for (const g of existingGems) {
+            if (legacyGemSignatures.some(sig => g.name === sig.name && g.submitted_by === sig.by)) {
+                await dbService.delete('hidden_gems', g.id);
             }
-            console.log('[Firebase Firestore] Seeded initial Hidden Gems collection.');
         }
 
-        // Dummy notifications, trip_photos, and buddy_messages seeding removed in v3.0.0
-        // so every user only sees 100% real, live community & account data.
+        const legacyPhotoCaptions = new Set([
+            'Pink City sunset from the secret fort ridge. Unmatched vibes!',
+            'Early morning serenity in Arashiyama bamboo path before crowds arrived 🎋',
+            'Croissant & coffee near Montmartre secret vineyard alley ☕✨'
+        ]);
+        const existingPhotos = await dbService.find('trip_photos', [], { limit: 200 });
+        for (const p of existingPhotos) {
+            if (legacyPhotoCaptions.has(String(p.caption || '').trim())) {
+                await dbService.delete('trip_photos', p.id);
+            }
+        }
+
+        const legacyMsgTexts = new Set([
+            "Hey! Super excited for the Manali road trip. We're planning to stop by Solang Valley and Sissu waterfall.",
+            "Hi buddy! Kudle beach hostel is booked. Don't forget your trekking shoes for the beach trail!"
+        ]);
+        const existingMsgs = await dbService.find('buddy_messages', [], { limit: 200 });
+        for (const m of existingMsgs) {
+            if (m.receiver_name === 'You' && legacyMsgTexts.has(String(m.message || '').trim())) {
+                await dbService.delete('buddy_messages', m.id);
+            }
+        }
+
+        const legacyNotifTitles = new Set([
+            'Buddy Request Accepted 🎉',
+            'Weather Update ☀️',
+            'Expense Splitter Active 💸'
+        ]);
+        const existingNotifs = await dbService.find('notifications', [], { limit: 200 });
+        for (const n of existingNotifs) {
+            if (!n.user_id && legacyNotifTitles.has(String(n.title || '').trim())) {
+                await dbService.delete('notifications', n.id);
+            }
+        }
 
         // Seed demo 2FA account
         const existingDemo = await dbService.findOne('users', [{ field: 'email', op: '==', value: 'demo2fa@triponext.com' }]);

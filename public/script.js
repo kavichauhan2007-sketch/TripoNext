@@ -455,11 +455,22 @@ window.tnGeocodePlace = async function (query) {
     return null;
 };
 
-async function planTrip() {
+async function planTrip(skipOriginPrompt = false) {
     const originEl = document.getElementById('origin-input');
     const origin = (originEl ? originEl.value : '').trim()
         || (document.getElementById('calc-origin')?.value || '').trim();
     const dest = document.getElementById('destination-input').value.trim();
+
+    if (!dest) {
+        alert("Please enter a destination to start planning!");
+        return;
+    }
+
+    // If "From" city is empty, politely offer Live GPS / Map Picker / Skip
+    if (!origin && !skipOriginPrompt && typeof window.openOriginPromptBeforePlan === 'function') {
+        window.openOriginPromptBeforePlan();
+        return;
+    }
     const dates = document.getElementById('dates-input').value;
     let budgetRaw = document.getElementById('budget-input').value;
     const travelers = parseInt(document.getElementById('people-input').value) || 1;
@@ -537,7 +548,9 @@ async function planTrip() {
             });
             if (!res.ok) throw new Error('API failed: ' + res.status);
             const saved = await res.json();
-            if (window.showAppToast) window.showAppToast(`Trip ${origin ? origin + ' → ' : ''}${dest} saved to Cloud! ☁️`, 'success');
+            if (window.showAppToast) {
+                window.showAppToast(`Trip ${origin ? origin + ' → ' : ''}${dest} saved!`, 'success');
+            }
             return saved;
         } catch (e) {
             console.warn("Backend unavailable, saving to user-isolated storage fallback", e);
@@ -1733,8 +1746,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof dispatchRealNotification === 'function') {
             dispatchRealNotification({
                 type: 'plan',
-                title: `🎉 Trip to ${destination} Planned!`,
-                message: `Your customized ${numDays}-day plan for ${destination} is ready with weather, map routes, and budget.`,
+                title: `Trip to ${destination} Ready`,
+                message: `Your ${numDays}-day plan for ${destination} is ready with weather, map routes, and budget.`,
                 actionText: 'View Itinerary',
                 actionType: 'plan'
             });
@@ -2756,7 +2769,7 @@ window.updatePrivacySetting = async function (field, checked) {
         const localUser = JSON.parse(localStorage.getItem('user') || '{}');
         localUser[field] = Boolean(checked);
         localStorage.setItem('user', JSON.stringify(localUser));
-        if (window.showAppToast) window.showAppToast('Privacy setting updated 🛡️', 'success');
+        if (window.showAppToast) window.showAppToast('Privacy setting updated.', 'success');
     } catch (e) {
         if (window.showAppToast) window.showAppToast(e.message || 'Update failed.', 'error');
     }
@@ -2888,7 +2901,7 @@ window.saveProfileChanges = async function () {
             const topUserSpan = document.querySelector('.user-profile span');
             if (topUserSpan) topUserSpan.textContent = name;
 
-            showAppToast('Profile updated successfully! ✨', 'success');
+            showAppToast('Profile updated.', 'success');
             toggleEditProfileView();
             // Re-render to refresh phone and meta display
             if (typeof openGlobalSettings === 'function') openGlobalSettings();
@@ -2902,7 +2915,7 @@ window.saveProfileChanges = async function () {
         localUser.name = name;
         localUser.phone = phone;
         localStorage.setItem('user', JSON.stringify(localUser));
-        showAppToast('Profile saved in local storage! ✨', 'success');
+        showAppToast('Profile saved locally.', 'success');
         toggleEditProfileView();
         if (typeof openGlobalSettings === 'function') openGlobalSettings();
     }
@@ -3273,7 +3286,7 @@ window.submitEnrollmentConfirmation = async function () {
         btn.innerHTML = originalText;
 
         if (res.ok) {
-            showAppToast('Two-Factor Authentication is now active! 🎉', 'success');
+            showAppToast('Two-Factor Authentication enabled.', 'success');
             renderRecoveryCodesDisplay(data.recovery_codes, true);
             refreshMfaBadge();
         } else {
@@ -3792,7 +3805,7 @@ window.submitUserFeedback = async function () {
         console.warn('Feedback saved locally fallback:', e);
     }
 
-    showAppToast('Thank you! Your feedback and rating have been recorded. 🎉', 'success');
+    showAppToast('Thank you! Your feedback has been recorded.', 'success');
     closeSubFeatureModal();
 };
 
@@ -6900,14 +6913,14 @@ function renderToolboxAiMessages() {
     if (_toolboxAiMessages.length === 0) {
         list.innerHTML = `
             <div class="tb-ai-welcome">
-                <div class="tb-ai-welcome-badge"><i class="fa-solid fa-compass"></i> TripoNext Travel Concierge</div>
-                <h5>Namaste! Main aapka personal Travel Buddy hoon.</h5>
-                <p>Destinations, budget tips, packing advice ya secret viewpoints ke baare me poochhein!</p>
+                <div class="tb-ai-welcome-badge"><i class="fa-solid fa-compass"></i> TripoNext Assistant</div>
+                <h5>Hi! Ask anything about your trip.</h5>
+                <p>Routes, packing tips, food, budgets, or places to visit.</p>
                 <div class="tb-ai-chips">
-                    <button type="button" onclick="sendQuickAiPrompt('Plan a 3-day budget trip to Goa')">🏖️ 3 days in Goa</button>
-                    <button type="button" onclick="sendQuickAiPrompt('What to pack for Manali in winter?')">🎒 Manali packing tips</button>
-                    <button type="button" onclick="sendQuickAiPrompt('Best hidden places in Jaipur')">🏰 Hidden gems in Jaipur</button>
-                    <button type="button" onclick="sendQuickAiPrompt('How does TripoNext budget calculator work?')">💡 Budget calculator help</button>
+                    <button type="button" onclick="sendQuickAiPrompt('Plan a 3-day budget trip to Goa')">3 days in Goa</button>
+                    <button type="button" onclick="sendQuickAiPrompt('What to pack for Manali in winter?')">Manali packing tips</button>
+                    <button type="button" onclick="sendQuickAiPrompt('Best local places in Jaipur')">Places in Jaipur</button>
+                    <button type="button" onclick="sendQuickAiPrompt('How does TripoNext budget calculator work?')">Budget help</button>
                 </div>
             </div>
         `;
@@ -6964,7 +6977,7 @@ window.handleToolboxAiSubmit = async function (e) {
         });
         const data = await res.json();
 
-        let replyHtml = "✨ I am ready to help you plan! Ask me about destinations, secret spots, or travel budgets.";
+        let replyHtml = "Ask me about destinations, routes, packing, or budgets.";
         if (data && data.reply) {
             let formatted = data.reply
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
@@ -7435,9 +7448,9 @@ window.executeMagicPlannerGeneration = async function () {
         try {
             dispatchRealNotification({
                 type: 'magic_plan',
-                title: `✨ AI Itinerary Ready: ${destination}!`,
-                message: `TripoNext AI has crafted your ${numDays}-day personalized itinerary with curated activities and budget.`,
-                actionText: 'View AI Plan',
+                title: `Day-by-Day Plan Ready: ${destination}`,
+                message: `Your ${numDays}-day plan with activities and budget is ready.`,
+                actionText: 'View Plan',
                 actionType: 'magic_plan'
             });
         } catch (e) { }
@@ -7691,10 +7704,285 @@ async function saveMagicTripToMyTrips(plan) {
     if (typeof dispatchRealNotification === 'function') {
         dispatchRealNotification({
             type: 'save_trip',
-            title: `💾 Trip Saved: ${plan.destination}!`,
-            message: `Your ${plan.days || 3}-day itinerary for ${plan.destination} is safely saved in My Trips for offline access.`,
+            title: `Trip Saved: ${plan.destination}`,
+            message: `Your ${plan.days || 3}-day itinerary for ${plan.destination} is saved in My Trips.`,
             actionText: 'View in My Trips',
             actionType: 'saved_trips'
         });
     }
 }
+
+// =========================================================================
+// v3.1.0 — LIVE GPS ORIGIN, INTERACTIVE MAP PICKER & QUICK POST FOR BUDDIES
+// =========================================================================
+window.detectOriginFromGps = function (onSuccess) {
+    const originInput = document.getElementById('origin-input');
+    const gpsBtn = document.getElementById('origin-gps-btn');
+    if (!navigator.geolocation) {
+        if (window.showAppToast) window.showAppToast('Location is not available on this device.', 'error');
+        return;
+    }
+    const prevHtml = gpsBtn ? gpsBtn.innerHTML : '';
+    if (gpsBtn) {
+        gpsBtn.disabled = true;
+        gpsBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    }
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            let cityLabel = `${lat.toFixed(3)}, ${lon.toFixed(3)}`;
+            try {
+                const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const p = data && data.features && data.features[0] && data.features[0].properties;
+                    if (p) {
+                        cityLabel = p.city || p.district || p.town || p.county || p.name || p.state || cityLabel;
+                    }
+                }
+            } catch (e) {}
+
+            if (originInput) originInput.value = cityLabel;
+            if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_user_origin', cityLabel);
+            if (gpsBtn) {
+                gpsBtn.disabled = false;
+                gpsBtn.innerHTML = prevHtml;
+            }
+            if (window.showAppToast) window.showAppToast(`Starting city set to ${cityLabel}`, 'success');
+            if (typeof onSuccess === 'function') onSuccess(cityLabel, lat, lon);
+        },
+        () => {
+            if (gpsBtn) {
+                gpsBtn.disabled = false;
+                gpsBtn.innerHTML = prevHtml;
+            }
+            if (window.showAppToast) window.showAppToast('Could not read GPS. Pick your city on the map instead.', 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+};
+
+window.openOriginPromptBeforePlan = function () {
+    let overlay = document.getElementById('tn-origin-prompt-modal');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'tn-origin-prompt-modal';
+        overlay.className = 'payment-modal-overlay';
+        overlay.style.zIndex = '10075';
+        document.body.appendChild(overlay);
+    }
+    const dest = (document.getElementById('destination-input')?.value || 'your trip').trim();
+    const escP = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    overlay.innerHTML = `
+        <div class="tn-origin-prompt-dialog" role="dialog" aria-label="Choose starting location">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+                <h3 style="margin:0; font-size:1.08rem; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-route" style="color:var(--primary);"></i> Where are you starting from?
+                </h3>
+                <button type="button" onclick="document.getElementById('tn-origin-prompt-modal').style.display='none'" style="background:none; border:none; color:var(--text-muted); font-size:1.25rem; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="margin:0 0 1rem 0; font-size:0.84rem; color:var(--text-muted);">
+                Set your starting city for <strong>${escP(dest)}</strong> to calculate real route distance and travel tips.
+            </p>
+            <button type="button" class="tn-origin-prompt-btn primary" onclick="document.getElementById('tn-origin-prompt-modal').style.display='none'; detectOriginFromGps(() => planTrip(true));">
+                <i class="fa-solid fa-location-crosshairs"></i> Use My Live GPS Location
+            </button>
+            <button type="button" class="tn-origin-prompt-btn" onclick="document.getElementById('tn-origin-prompt-modal').style.display='none'; openOriginMapPickerModal(() => planTrip(true));">
+                <i class="fa-solid fa-map-location-dot" style="color:var(--primary);"></i> Pick Starting City on Map
+            </button>
+            <button type="button" class="tn-origin-prompt-btn" onclick="document.getElementById('tn-origin-prompt-modal').style.display='none'; planTrip(true);" style="margin-bottom:0;">
+                <i class="fa-solid fa-forward"></i> Skip (Plan destination only)
+            </button>
+        </div>
+    `;
+    overlay.style.display = 'flex';
+};
+
+let _tnOriginPickerMap = null;
+let _tnOriginPickerMarker = null;
+let _tnOriginPickerSelected = { label: 'New Delhi', lat: 28.6139, lon: 77.2090 };
+let _tnOriginPickerCallback = null;
+
+window.openOriginMapPickerModal = function (onConfirm) {
+    _tnOriginPickerCallback = typeof onConfirm === 'function' ? onConfirm : null;
+    if (typeof L === 'undefined') {
+        if (window.showAppToast) window.showAppToast('Map library not loaded on this page.', 'error');
+        return;
+    }
+    let overlay = document.getElementById('origin-map-picker-modal');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'origin-map-picker-modal';
+        overlay.className = 'payment-modal-overlay';
+        overlay.style.zIndex = '10085';
+        document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `
+        <div class="tn-origin-prompt-dialog" style="max-width:480px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0; font-size:1.05rem; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-map-pin" style="color:var(--primary);"></i> Pick Starting City on Map
+                </h3>
+                <button type="button" onclick="document.getElementById('origin-map-picker-modal').style.display='none'" style="background:none; border:none; color:var(--text-muted); font-size:1.25rem; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="margin:4px 0 0 0; font-size:0.78rem; color:var(--text-muted);">Tap anywhere on the map or drag the pin.</p>
+            <div id="tn-origin-map-canvas"></div>
+            <div id="tn-origin-map-label" style="font-size:0.86rem; font-weight:700; margin-bottom:0.75rem; min-height:20px;">Selected: New Delhi</div>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="tn-origin-prompt-btn" style="flex:1; margin:0; justify-content:center;" onclick="useGpsInsideMapPicker()">
+                    <i class="fa-solid fa-location-crosshairs"></i> My GPS
+                </button>
+                <button type="button" class="tn-origin-prompt-btn primary" style="flex:1.4; margin:0; justify-content:center;" onclick="confirmOriginFromMap()">
+                    Confirm City
+                </button>
+            </div>
+        </div>
+    `;
+    overlay.style.display = 'flex';
+
+    setTimeout(() => {
+        const startLat = _tnOriginPickerSelected.lat;
+        const startLon = _tnOriginPickerSelected.lon;
+        if (_tnOriginPickerMap) {
+            _tnOriginPickerMap.remove();
+            _tnOriginPickerMap = null;
+        }
+        _tnOriginPickerMap = L.map('tn-origin-map-canvas').setView([startLat, startLon], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(_tnOriginPickerMap);
+        _tnOriginPickerMarker = L.marker([startLat, startLon], { draggable: true }).addTo(_tnOriginPickerMap);
+
+        const updateFromCoords = async (lat, lon) => {
+            const lbl = document.getElementById('tn-origin-map-label');
+            if (lbl) lbl.textContent = 'Finding city...';
+            let label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+            try {
+                const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const p = data && data.features && data.features[0] && data.features[0].properties;
+                    if (p) label = p.city || p.district || p.town || p.county || p.name || p.state || label;
+                }
+            } catch (e) {}
+            _tnOriginPickerSelected = { label, lat, lon };
+            if (lbl) lbl.textContent = `Selected: ${label}`;
+        };
+
+        _tnOriginPickerMap.on('click', (e) => {
+            _tnOriginPickerMarker.setLatLng(e.latlng);
+            updateFromCoords(e.latlng.lat, e.latlng.lng);
+        });
+        _tnOriginPickerMarker.on('dragend', () => {
+            const p = _tnOriginPickerMarker.getLatLng();
+            updateFromCoords(p.lat, p.lng);
+        });
+        _tnOriginPickerMap.invalidateSize();
+    }, 120);
+};
+
+window.useGpsInsideMapPicker = function () {
+    window.detectOriginFromGps((label, lat, lon) => {
+        _tnOriginPickerSelected = { label, lat, lon };
+        if (_tnOriginPickerMap && _tnOriginPickerMarker) {
+            _tnOriginPickerMap.setView([lat, lon], 11);
+            _tnOriginPickerMarker.setLatLng([lat, lon]);
+        }
+        const lbl = document.getElementById('tn-origin-map-label');
+        if (lbl) lbl.textContent = `Selected: ${label}`;
+    });
+};
+
+window.confirmOriginFromMap = function () {
+    const originInput = document.getElementById('origin-input');
+    if (originInput) originInput.value = _tnOriginPickerSelected.label;
+    if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_user_origin', _tnOriginPickerSelected.label);
+    const overlay = document.getElementById('origin-map-picker-modal');
+    if (overlay) overlay.style.display = 'none';
+    if (window.showAppToast) window.showAppToast(`Starting city set to ${_tnOriginPickerSelected.label}`, 'success');
+    const cb = _tnOriginPickerCallback;
+    _tnOriginPickerCallback = null;
+    if (cb) cb(_tnOriginPickerSelected.label);
+};
+
+window.openQuickPostBuddyModal = function (prefill = null) {
+    const originVal = prefill ? (prefill.origin || '') : (document.getElementById('origin-input')?.value?.trim() || '');
+    const destVal = prefill ? (prefill.destination || '') : (document.getElementById('destination-input')?.value?.trim() || '');
+    const datesVal = prefill ? (prefill.dates || '') : (document.getElementById('dates-input')?.value?.trim() || 'Flexible Dates');
+    const budgetRaw = prefill ? (prefill.budget || '') : (document.getElementById('budget-input')?.value ? `₹${Number(document.getElementById('budget-input').value).toLocaleString('en-IN')}` : 'Flexible Budget');
+    const escQ = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+
+    let overlay = document.getElementById('tn-quick-buddy-modal');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'tn-quick-buddy-modal';
+        overlay.className = 'payment-modal-overlay';
+        overlay.style.zIndex = '10085';
+        document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `
+        <div class="tn-quick-buddy-dialog" role="dialog" aria-label="Post trip for buddies">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.7rem;">
+                <h3 style="margin:0; font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-user-group" style="color:var(--primary);"></i> Post Trip for Buddies
+                </h3>
+                <button type="button" onclick="document.getElementById('tn-quick-buddy-modal').style.display='none'" style="background:none; border:none; color:var(--text-muted); font-size:1.25rem; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="margin:0 0 0.9rem 0; font-size:0.82rem; color:var(--text-muted);">
+                Visible to all logged-in TripoNext users. Your email and phone stay private.
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <input type="text" id="qb-origin" value="${escQ(originVal)}" placeholder="From city" class="glass-select" style="width:100%; padding:0.65rem; border-radius:8px;">
+                <input type="text" id="qb-dest" value="${escQ(destVal)}" placeholder="Destination" class="glass-select" style="width:100%; padding:0.65rem; border-radius:8px;">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <input type="text" id="qb-dates" value="${escQ(datesVal)}" placeholder="Dates" class="glass-select" style="width:100%; padding:0.65rem; border-radius:8px;">
+                <input type="number" id="qb-seats" value="2" min="1" max="20" placeholder="Open seats" class="glass-select" style="width:100%; padding:0.65rem; border-radius:8px;">
+            </div>
+            <input type="text" id="qb-budget" value="${escQ(budgetRaw)}" placeholder="Budget per person" class="glass-select" style="width:100%; padding:0.65rem; border-radius:8px; margin-bottom:8px;">
+            <textarea id="qb-desc" rows="2" placeholder="Note for co-travelers (pickup city, pace, splitting fuel/stay)..." class="glass-select" style="width:100%; padding:0.65rem; border-radius:8px; resize:vertical; margin-bottom:0.9rem;"></textarea>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="tn-origin-prompt-btn" style="flex:1; margin:0; justify-content:center;" onclick="document.getElementById('tn-quick-buddy-modal').style.display='none'">Cancel</button>
+                <button type="button" id="qb-submit-btn" class="tn-origin-prompt-btn primary" style="flex:1.4; margin:0; justify-content:center;" onclick="submitQuickPostBuddy()">Publish Live</button>
+            </div>
+        </div>
+    `;
+    overlay.style.display = 'flex';
+};
+
+window.submitQuickPostBuddy = async function () {
+    const origin = (document.getElementById('qb-origin')?.value || '').trim();
+    const destination = (document.getElementById('qb-dest')?.value || '').trim();
+    const dates = (document.getElementById('qb-dates')?.value || 'Flexible Dates').trim();
+    const seats = parseInt(document.getElementById('qb-seats')?.value || '2', 10) || 2;
+    const budget = (document.getElementById('qb-budget')?.value || 'Flexible Budget').trim();
+    const description = (document.getElementById('qb-desc')?.value || '').trim();
+    if (!destination) {
+        alert('Please enter a destination.');
+        return;
+    }
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = 'login.html';
+        return;
+    }
+    const btn = document.getElementById('qb-submit-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; }
+    try {
+        const res = await fetch('/api/buddy-trips', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ origin, destination, dates, seats, budget, inclusions: [], description })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not publish trip.');
+        document.getElementById('tn-quick-buddy-modal').style.display = 'none';
+        if (window.showAppToast) window.showAppToast('Trip posted live on Buddies!', 'success');
+    } catch (e) {
+        alert(e.message || 'Publish failed.');
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Publish Live'; }
+    }
+};

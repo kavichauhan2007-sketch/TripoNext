@@ -1227,17 +1227,52 @@ function normalizeExplorePhotoUrl(url) {
     return out;
 }
 
-// API: Get Hidden Gems
+// Helper: safely extract authenticated userId without requiring auth on public GET routes
+function getOptionalUserId(req) {
+    try {
+        const authHeader = req.headers['authorization'] || '';
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+        if (!token) return null;
+        const decoded = jwt.verify(token, SECRET_KEY);
+        return decoded && decoded.id ? String(decoded.id) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// API: Get Hidden Gems (real user-submitted places)
 app.get('/api/hidden-gems', async (req, res) => {
     const { country, category } = req.query;
+    const viewerId = getOptionalUserId(req);
     try {
         const conditions = [];
         if (country) conditions.push({ field: 'country', op: '==', value: country });
         if (category) conditions.push({ field: 'category', op: '==', value: category });
         const gems = await db.find('hidden_gems', conditions, { orderBy: 'gem_score', orderDir: 'desc' });
-        res.json(gems.map(g => ({ ...g, photo_url: normalizeExplorePhotoUrl(g.photo_url) })));
+        res.json(gems.map(g => ({
+            ...g,
+            user_id: undefined,
+            is_mine: Boolean(viewerId && g.user_id && String(g.user_id) === viewerId),
+            photo_url: normalizeExplorePhotoUrl(g.photo_url)
+        })));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching hidden gems' });
+    }
+});
+
+// API: Delete own Hidden Gem
+app.delete('/api/hidden-gems/:id', authenticateToken, async (req, res) => {
+    const gemId = String(req.params.id);
+    try {
+        const existing = await db.get('hidden_gems', gemId);
+        if (!existing) return res.status(404).json({ error: 'Place not found' });
+        if (String(existing.user_id) !== String(req.user.id)) {
+            return res.status(403).json({ error: 'Unauthorized: you can only delete places you submitted.' });
+        }
+        await db.delete('hidden_gems', gemId);
+        res.json({ success: true, deletedId: gemId });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to delete place' });
     }
 });
 
@@ -1347,9 +1382,9 @@ app.post('/api/ai-chat', async (req, res) => {
     const historyLines = Array.isArray(history)
         ? history.slice(-6).map(h => `${h.role === 'user' ? 'User' : 'Assistant'}: ${String(h.text || '').slice(0, 300)}`).join('\n')
         : '';
-    const systemInstruction = `You are TripoNext AI, a smart, friendly, hyper-helpful personal travel concierge (fluent in English and Hinglish — match the user's language!).
-Give direct, specific, accurate answers about destinations, routes (From -> To), itineraries, budget, local food, transport, weather, hidden gems, and packing.${routeCtx}
-Keep responses concise and well-structured with emojis and bullet points.`;
+    const systemInstruction = `You are TripoNext's travel assistant (fluent in English and Hinglish — match the user's language naturally, without sounding robotic or overusing emojis).
+Give direct, practical answers about destinations, routes (From -> To), itineraries, budgets, local food, transport, weather, and packing.${routeCtx}
+Keep replies short and easy to scan.`;
 
     const fullPrompt = historyLines
         ? `${systemInstruction}\n\nRecent conversation:\n${historyLines}\n\nUser: ${cleanMsg}`
@@ -1829,10 +1864,11 @@ app.delete('/api/trips/:id/expenses/:expId', authenticateToken, async (req, res)
     }
 });
 
-// API: Get Trip Photos (public display fields only — never leak private user IDs/emails)
+// API: Get Trip Photos (public display fields only — supports is_mine without leaking user IDs)
 app.get('/api/photos', async (req, res) => {
+    const viewerId = getOptionalUserId(req);
     try {
-        const photos = await db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 50 });
+        const photos = await db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 60 });
         res.json(photos.map(p => ({
             id: p.id,
             author_name: p.author_name || 'Traveler',
@@ -1840,6 +1876,7 @@ app.get('/api/photos', async (req, res) => {
             caption: p.caption,
             photo_url: p.photo_url,
             likes: p.likes || 0,
+            is_mine: Boolean(viewerId && p.user_id && String(p.user_id) === viewerId),
             created_at: p.created_at
         })));
     } catch (e) {
@@ -1847,27 +1884,61 @@ app.get('/api/photos', async (req, res) => {
     }
 });
 
-// API: Post Trip Photo (requires authenticated user)
+// API: Post Trip Photo (supports real gallery base64 upload OR https URL — authenticated)
 app.post('/api/photos', authenticateToken, async (req, res) => {
-    const { destination, caption, photo_url } = req.body;
-    if (!destination || !photo_url) return res.status(400).json({ error: 'Destination and photo URL are required' });
+    const { destination, caption, photo_url } = req.body || {};
+    const destClean = String(destination || '').trim().slice(0, 100);
+    const rawUrl = String(photo_url || '').trim();
+    if (!destClean || !rawUrl) return res.status(400).json({ error: 'Destination and photo are required.' });
+
+    const isSafeDataImg = /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(rawUrl) && rawUrl.length <= 520000;
+    const isSafeHttpUrl = /^https?:\/\//i.test(rawUrl) && rawUrl.length <= 1500;
+    if (!isSafeDataImg && !isSafeHttpUrl) {
+        return res.status(400).json({ error: 'Please upload a valid JPEG/PNG/WebP image under 380KB or a valid https URL.' });
+    }
 
     try {
         const photo = await db.insert('trip_photos', {
             user_id: String(req.user.id),
             author_name: req.user.name || 'Traveler',
-            destination: String(destination).trim().slice(0, 100),
-            caption: String(caption || "Unforgettable trip moments!").trim().slice(0, 400),
-            photo_url,
-            likes: 0
+            destination: destClean,
+            caption: String(caption || '').trim().slice(0, 400),
+            photo_url: rawUrl,
+            likes: 0,
+            created_at: new Date().toISOString()
         });
         res.json({
             success: true,
             id: photo.id,
-            photo: { id: photo.id, author_name: photo.author_name, destination: photo.destination, caption: photo.caption, photo_url: photo.photo_url, likes: 0 }
+            photo: {
+                id: photo.id,
+                author_name: photo.author_name,
+                destination: photo.destination,
+                caption: photo.caption,
+                photo_url: photo.photo_url,
+                likes: 0,
+                is_mine: true,
+                created_at: photo.created_at
+            }
         });
     } catch (e) {
         res.status(500).json({ error: 'Database error saving photo' });
+    }
+});
+
+// API: Delete own Trip Photo
+app.delete('/api/photos/:id', authenticateToken, async (req, res) => {
+    const photoId = String(req.params.id);
+    try {
+        const existing = await db.get('trip_photos', photoId);
+        if (!existing) return res.status(404).json({ error: 'Moment not found' });
+        if (String(existing.user_id) !== String(req.user.id)) {
+            return res.status(403).json({ error: 'Unauthorized: you can only delete your own moments.' });
+        }
+        await db.delete('trip_photos', photoId);
+        res.json({ success: true, deletedId: photoId });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error deleting photo' });
     }
 });
 
