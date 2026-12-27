@@ -9,20 +9,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>My Trips & Bookings - TripoNext</title>
-    <script src="api-config.js?v=4"></script>
-    <script src="app-updater.js?v=280" defer></script>
-    <script src="destination-autocomplete.js?v=1" defer></script>
+    <script src="api-config.js?v=5"></script>
+    <script src="app-updater.js?v=290" defer></script>
+    <script src="destination-autocomplete.js?v=2" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=46">
+    <link rel="stylesheet" href="style.css?v=47">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=10">
+    <link rel="stylesheet" href="dark-mode.css?v=11">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -451,7 +451,7 @@
     </footer>
 
     <!-- App Scripts -->
-    <script src="script.js?v=43"></script>
+    <script src="script.js?v=44"></script>
 
     <script>
         let allTripsData = [];
@@ -663,12 +663,16 @@
                 const isOfflineDraft = trip.is_offline_draft || false;
                 const isCompleted = trip.status === 'completed';
 
+                const escTrip = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+                const routeLabel = trip.origin
+                    ? `${escTrip(trip.origin)} <span style="opacity:0.65;">→</span> ${escTrip(trip.destination || 'Unspecified')}`
+                    : escTrip(trip.destination || 'Unspecified');
                 html += `
                     <div class="trip-card ${isCompleted ? 'trip-completed-card' : ''}">
                         <div class="trip-header" style="display:flex; justify-content:space-between; align-items:flex-start;">
                             <div>
-                                <h3 style="margin:0; font-size:1.22rem; color:#242346; display:flex; align-items:center; gap:6px;">
-                                    <i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${trip.destination || 'Unspecified'}
+                                <h3 style="margin:0; font-size:1.22rem; color:#242346; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${routeLabel}
                                 </h3>
                                 <div style="margin-top:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                     ${isCompleted ?

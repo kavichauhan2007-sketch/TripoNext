@@ -202,6 +202,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const prefillTransport = urlParams.get('transport');
     const isMagic = urlParams.get('magic');
 
+    // Restore last saved departure city ("From") for convenience
+    const originInputEl = document.getElementById('origin-input');
+    if (originInputEl && !originInputEl.value) {
+        const savedOrigin = (window.tnGetUserStorage ? window.tnGetUserStorage('triponext_user_origin', '') : '') || '';
+        if (prefillOrigin) originInputEl.value = prefillOrigin;
+        else if (savedOrigin) originInputEl.value = savedOrigin;
+    }
+
     if (prefillDest && document.getElementById('destination-input')) {
         document.getElementById('destination-input').value = prefillDest;
 
@@ -373,12 +381,19 @@ function updateCurrency() {
 window.updateCurrency = updateCurrency;
 
 async function planTrip() {
-    const dest = document.getElementById('destination-input').value;
+    const originEl = document.getElementById('origin-input');
+    const origin = (originEl ? originEl.value : '').trim()
+        || (document.getElementById('calc-origin')?.value || '').trim();
+    const dest = document.getElementById('destination-input').value.trim();
     const dates = document.getElementById('dates-input').value;
     let budgetRaw = document.getElementById('budget-input').value;
     const travelers = parseInt(document.getElementById('people-input').value) || 1;
     const currencySelect = document.getElementById('budget-currency');
     const selectedCurrency = currencySelect ? currencySelect.value : 'INR';
+
+    if (origin && window.tnSetUserStorage) {
+        window.tnSetUserStorage('triponext_user_origin', origin);
+    }
 
     // Auto-calculate budget if 0 or empty, based on the selected currency!
     if (!budgetRaw || parseFloat(budgetRaw) === 0) {
@@ -417,12 +432,13 @@ async function planTrip() {
     const dashboard = document.getElementById('dashboard');
     dashboard.style.display = 'block';
 
-    // Update Title
-    const explicitOrigin = (document.getElementById('calc-origin')?.value || '').trim();
-    if (explicitOrigin) {
-        document.getElementById('trip-title').innerText = `Trip to ${dest.charAt(0).toUpperCase() + dest.slice(1)} (From ${explicitOrigin})`;
+    // Update Title with From -> To when origin is provided
+    const destTitle = dest.charAt(0).toUpperCase() + dest.slice(1);
+    if (origin) {
+        const originTitle = origin.charAt(0).toUpperCase() + origin.slice(1);
+        document.getElementById('trip-title').innerText = `${originTitle} → ${destTitle}`;
     } else {
-        document.getElementById('trip-title').innerText = `Trip to ${dest.charAt(0).toUpperCase() + dest.slice(1)}`;
+        document.getElementById('trip-title').innerText = `Trip to ${destTitle}`;
     }
     updateCurrency();
 
@@ -430,6 +446,41 @@ async function planTrip() {
     setTimeout(() => {
         dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
+
+    // Persist trip immediately (never blocked by Overpass/Nominatim map failures!)
+    const saveTripNow = async () => {
+        const token = localStorage.getItem('token');
+        const tripDates = dates && dates.trim() ? dates.trim() : 'Flexible Dates';
+        try {
+            const res = await fetch('/api/trips', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                },
+                body: JSON.stringify({ origin, destination: dest, dates: tripDates, budget: currentBudget })
+            });
+            if (!res.ok) throw new Error('API failed: ' + res.status);
+            const saved = await res.json();
+            if (window.showAppToast) window.showAppToast(`Trip ${origin ? origin + ' → ' : ''}${dest} saved to Cloud! ☁️`, 'success');
+            return saved;
+        } catch (e) {
+            console.warn("Backend unavailable, saving to user-isolated storage fallback", e);
+            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
+            localTrips.unshift({
+                id: Date.now(),
+                origin,
+                destination: dest,
+                dates: tripDates,
+                budget: currentBudget,
+                status: 'planned'
+            });
+            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
+            if (window.showAppToast) window.showAppToast('Trip saved offline (will sync online).', 'info');
+            return null;
+        }
+    };
+    const savePromise = saveTripNow();
 
     // Auto-build the AI Day-by-Day inline itinerary as well
     if (typeof window.generateAIItinerary === 'function') {
@@ -448,6 +499,29 @@ async function planTrip() {
             lat = parseFloat(geoData[0].lat);
             lon = parseFloat(geoData[0].lon);
         }
+
+        // If origin provided, calculate real approximate distance (km)
+        if (origin) {
+            try {
+                const oGeo = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(origin)}&format=json&limit=1`).then(r => r.json());
+                if (oGeo && oGeo.length > 0) {
+                    const oLat = parseFloat(oGeo[0].lat);
+                    const oLon = parseFloat(oGeo[0].lon);
+                    const R = 6371;
+                    const dLat = (lat - oLat) * Math.PI / 180;
+                    const dLon = (lon - oLon) * Math.PI / 180;
+                    const a = Math.sin(dLat / 2) ** 2 + Math.cos(oLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+                    const km = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.18);
+                    const distBadge = document.getElementById('distance-badge');
+                    const distText = document.getElementById('trip-distance');
+                    if (distBadge && distText && km > 0) {
+                        distText.textContent = `~${km.toLocaleString()} km (${origin} → ${dest})`;
+                        distBadge.style.display = 'inline-flex';
+                    }
+                }
+            } catch (e) {}
+        }
+        await savePromise;
 
         // 2. Initialize or Update Map
         if (!map) {
@@ -714,31 +788,7 @@ async function planTrip() {
             `;
         }
         placesContainer.innerHTML = html;
-        // else block removed intentionally since it is handled by fallback
-
-        // Save to Database / Local Storage
-        const token = localStorage.getItem('token');
-        try {
-            const res = await fetch('/api/trips', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ destination: dest, dates: dates, budget: currentBudget })
-            });
-            if (!res.ok) throw new Error("API failed");
-        } catch (e) {
-            console.warn("Backend unavailable, saving to user-isolated storage fallback", e);
-            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
-            localTrips.push({
-                id: Date.now(),
-                destination: dest,
-                dates: dates,
-                budget: currentBudget
-            });
-            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
-        }
+        // Trip is already saved immediately inside saveTripNow() above!
 
     } catch (e) {
         console.error("Error fetching live data", e);
@@ -1604,34 +1654,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.warn("Could not cache _currentMainPlan:", err);
         }
 
-        // Automatically save the AI generated trip
-        const token = localStorage.getItem('token');
-        let dates = document.getElementById('dates-input') ? document.getElementById('dates-input').value : "";
-        if (!dates || dates.trim() === "") dates = `${numDays} Days (AI Suggested)`;
-
-        try {
-            const res = await fetch('/api/trips', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ destination: destination, dates: dates, budget: currentBudget })
-            });
-            if (!res.ok) throw new Error("API failed");
-        } catch (e) {
-            console.warn("Backend unavailable, saving to user-isolated storage fallback", e);
-            let localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
-            localTrips.push({
-                id: Date.now(),
-                destination: destination,
-                dates: dates,
-                budget: currentBudget
-            });
-            if (window.tnSetUserStorage) window.tnSetUserStorage('localTrips', localTrips);
-        }
-
-        // Dispatch real notification with audio chime
+        // Dispatch real notification with audio chime (trip save handled cleanly by planTrip/saveMagicTripToMyTrips)
         if (typeof dispatchRealNotification === 'function') {
             dispatchRealNotification({
                 type: 'plan',
@@ -1985,9 +2008,12 @@ window.openGlobalSettings = async function () {
             </div>
 
             <div class="profile-details-block">
-                <div style="display:flex; align-items:center; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#242346;">${esc(realName)}</h3>
                     <i class="fa-solid fa-circle-check" style="color:#5b7ec2;" title="Verified Traveler"></i>
+                    <button type="button" class="profile-name-edit-inline" onclick="openEditProfileAndFocusName()" title="Change Your Name">
+                        <i class="fa-solid fa-pen"></i> Change Name
+                    </button>
                 </div>
                 <p class="profile-bio-text">${esc(profile.bio || 'Living for spontaneous roadtrips and secret viewpoints.')}</p>
                 <div class="profile-meta-row">
@@ -2049,10 +2075,10 @@ window.openGlobalSettings = async function () {
                 <input type="hidden" id="edit-avatar-val" value="${profile.avatar || 'avatar-1'}">
             </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
+            <div class="edit-profile-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Full Name</label>
-                    <input type="text" id="edit-name" value="${esc(realName)}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <input type="text" id="edit-name" value="${esc(realName)}" placeholder="Enter your full name" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
                 </div>
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Phone Number</label>
@@ -2060,7 +2086,7 @@ window.openGlobalSettings = async function () {
                 </div>
             </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
+            <div class="edit-profile-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
                 <div>
                     <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Home City</label>
                     <input type="text" id="edit-city" value="${esc(profile.home_city || '')}" placeholder="e.g. Delhi, India" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
@@ -2084,7 +2110,7 @@ window.openGlobalSettings = async function () {
 
             <div style="display:flex; justify-content:flex-end; gap:8px;">
                 <button onclick="toggleEditProfileView()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-                <button onclick="saveProfileChanges()" style="background:var(--primary); border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">Save Changes</button>
+                <button onclick="saveProfileChanges()" style="background:#34335a; border:none; color:#ffffff; padding:0.55rem 1.25rem; border-radius:10px; font-weight:700; cursor:pointer;">Save Changes</button>
             </div>
         </div>
 
@@ -2311,6 +2337,21 @@ window.toggleEditProfileView = function () {
     if (form) {
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
+};
+
+window.openEditProfileAndFocusName = function () {
+    const form = document.getElementById('edit-profile-form');
+    if (form) {
+        form.style.display = 'block';
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    setTimeout(() => {
+        const nameInput = document.getElementById('edit-name');
+        if (nameInput) {
+            nameInput.focus();
+            nameInput.select();
+        }
+    }, 180);
 };
 
 window.triggerProfilePhotoPicker = function () {
@@ -6553,11 +6594,16 @@ window.handleToolboxAiSubmit = async function (e) {
     }
 
     try {
+        const origin = document.getElementById('origin-input')?.value?.trim() || '';
         const dest = document.getElementById('destination-input')?.value || '';
+        const history = _toolboxAiMessages.slice(-6).map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            text: String(m.html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+        }));
         const res = await fetch('/api/ai-chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, currentTrip: dest })
+            body: JSON.stringify({ message: text, currentTrip: dest, origin, history })
         });
         const data = await res.json();
 
@@ -7245,7 +7291,9 @@ window.exportMagicPlanPDF = function () {
 
 async function saveMagicTripToMyTrips(plan) {
     const token = localStorage.getItem('token');
+    const originVal = plan.origin || document.getElementById('origin-input')?.value?.trim() || '';
     const tripPayload = {
+        origin: originVal,
         destination: plan.destination,
         dates: `${plan.days} Days Itinerary`,
         budget: 15000,
@@ -7271,8 +7319,9 @@ async function saveMagicTripToMyTrips(plan) {
 
     if (!savedToBackend) {
         const localTrips = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
-        localTrips.push({
+        localTrips.unshift({
             id: 'magic-' + Date.now(),
+            origin: originVal,
             destination: plan.destination,
             dates: `${plan.days} Days Itinerary`,
             budget: 15000,

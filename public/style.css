@@ -267,9 +267,32 @@ h1, h2, h3, h4, h5, h6 {
     border-right: none;
 }
 
+.search-group-origin {
+    flex: 1.35 !important;
+    min-width: 132px !important;
+    position: relative;
+}
+
+.search-group-origin input {
+    font-size: 0.92rem !important;
+    font-weight: 500 !important;
+    color: #242346 !important;
+    text-overflow: ellipsis;
+}
+
+.search-group-origin input::placeholder {
+    color: rgba(48, 46, 92, 0.7) !important;
+}
+
+@media (min-width: 960px) {
+    .search-bar {
+        max-width: 1180px !important;
+    }
+}
+
 .search-group-dest {
-    flex: 2.3 !important;
-    min-width: 200px !important;
+    flex: 1.65 !important;
+    min-width: 158px !important;
     position: relative;
 }
 
@@ -5483,6 +5506,27 @@ body {
     font-size: 0.8rem;
     color: #56557b;
     text-align: center;
+}
+
+/* Inline Name Edit Button in Profile Header */
+.profile-name-edit-inline {
+    background: rgba(91, 126, 194, 0.14);
+    border: 1px solid rgba(91, 126, 194, 0.34);
+    color: #34335a;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+@media (max-width: 600px) {
+    .edit-profile-grid-2 {
+        grid-template-columns: 1fr !important;
+    }
 }
 
 

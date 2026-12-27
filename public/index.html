@@ -9,9 +9,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>TripoNext - Smart AI Travel App</title>
-    <script src="api-config.js?v=4"></script>
-    <script src="app-updater.js?v=280" defer></script>
-    <script src="destination-autocomplete.js?v=1" defer></script>
+    <script src="api-config.js?v=5"></script>
+    <script src="app-updater.js?v=290" defer></script>
+    <script src="destination-autocomplete.js?v=2" defer></script>
     <!-- Google Fonts -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
@@ -31,12 +31,12 @@
     <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-    <link rel="stylesheet" href="style.css?v=46">
+    <link rel="stylesheet" href="style.css?v=47">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
-    <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=10">
+    <link rel="stylesheet" href="mobile-polish.css?v=9">
+    <link rel="stylesheet" href="dark-mode.css?v=11">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
 
@@ -102,9 +102,13 @@
 
             <!-- Centered Main Search Bar -->
             <div class="search-bar">
+                <div class="input-group search-group-origin">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <input type="text" placeholder="From (Delhi)" id="origin-input" autocomplete="off">
+                </div>
                 <div class="input-group search-group-dest">
                     <i class="fa-solid fa-location-dot"></i>
-                    <input type="text" placeholder="Where to go? (e.g. Manali, Goa, Paris)" id="destination-input"
+                    <input type="text" placeholder="To (Manali, Goa)" id="destination-input"
                         autocomplete="off">
                     <button id="voice-search-btn" class="search-icon-btn" title="Voice / Prompt Assistant">
                         <i class="fa-solid fa-microphone"></i>
@@ -667,7 +671,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=43"></script>
+    <script src="script.js?v=44"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

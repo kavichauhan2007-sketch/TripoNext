@@ -417,24 +417,29 @@
         width: 100% !important;
     }
 
-    body.home-page .search-group-dest {
+    body.home-page .search-group-origin {
         grid-column: 1 / -1 !important;
         order: 1 !important;
     }
 
+    body.home-page .search-group-dest {
+        grid-column: 1 / -1 !important;
+        order: 2 !important;
+    }
+
     body.home-page .search-group-dates {
         grid-column: 1 / 2 !important;
-        order: 2 !important;
+        order: 3 !important;
     }
 
     body.home-page .search-group-travelers {
         grid-column: 2 / 3 !important;
-        order: 3 !important;
+        order: 4 !important;
     }
 
     body.home-page .search-group-budget {
         grid-column: 1 / -1 !important;
-        order: 4 !important;
+        order: 5 !important;
     }
 
     body.home-page #budget-currency {
@@ -466,7 +471,7 @@
 
     body.home-page .search-btn {
         grid-column: 1 / -1 !important;
-        order: 5 !important;
+        order: 6 !important;
         width: 100% !important;
         height: 44px !important;
         min-height: 44px !important;

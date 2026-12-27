@@ -150,6 +150,7 @@
     ];
 
     const TARGET_IDS = [
+        'origin-input',
         'destination-input',
         'plan-modal-dest',
         'plan-modal-origin',

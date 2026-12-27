@@ -1095,16 +1095,23 @@ app.get(['/api/auth/mfa/audit-logs', '/auth/mfa/audit-logs'], authenticateToken,
 // TRIPS & COMMUNITY APIS (FIRESTORE)
 // ========================================================
 
-// API: Create Trip
+// API: Create Trip (sanitized for Firestore — supports origin -> destination)
 app.post('/api/trips', authenticateToken, async (req, res) => {
-    const { destination, dates, budget, itinerary } = req.body;
+    const { origin, destination, dates, budget, itinerary } = req.body || {};
+    const destClean = String(destination || '').trim().slice(0, 120);
+    if (!destClean) {
+        return res.status(400).json({ error: 'Destination is required' });
+    }
     const userId = String(req.user.id);
+    const parsedBudget = Number(budget);
     try {
         const newTrip = await db.insert('trips', {
             user_id: userId,
-            destination,
-            dates,
-            budget,
+            origin: String(origin || '').trim().slice(0, 120),
+            destination: destClean,
+            dates: String(dates || 'Flexible Dates').trim().slice(0, 100),
+            budget: Number.isFinite(parsedBudget) ? parsedBudget : 0,
+            status: 'planned',
             itinerary: itinerary || null
         });
         res.json(newTrip);
@@ -1271,79 +1278,118 @@ app.post('/api/hidden-gems', authenticateToken, async (req, res) => {
     }
 });
 
-// Shared fast Gemini caller with strict timeout & model fallback (prevents 503 retry hangs)
-async function callGeminiFast(prompt, timeoutMs = 5500) {
-    if (!process.env.GEMINI_API_KEY) return null;
-    const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash'];
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+// Shared fast Gemini caller with official current models & safe timeout
+async function callGeminiFast(prompt, timeoutMs = 12000) {
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
+        console.warn('[Gemini] GEMINI_API_KEY is not set.');
+        return { text: null, model: null, error: 'missing_key' };
+    }
+    const candidateModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const ai = new GoogleGenAI({ apiKey });
+    let lastError = null;
 
     for (const model of candidateModels) {
         try {
+            const perModelTimeout = model.includes('2.5-flash') ? timeoutMs : 9000;
             const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error(`Timeout after ${timeoutMs}ms`)), timeoutMs)
+                setTimeout(() => reject(new Error(`Timeout after ${perModelTimeout}ms`)), perModelTimeout)
             );
+            const reqParams = {
+                model,
+                contents: prompt,
+                config: {
+                    httpOptions: { timeout: perModelTimeout }
+                }
+            };
+            if (model.startsWith('gemini-2.5')) {
+                reqParams.config.thinkingConfig = { thinkingBudget: 0 };
+            }
             const response = await Promise.race([
-                ai.models.generateContent({
-                    model,
-                    contents: prompt,
-                    config: { httpOptions: { timeout: 10000 } }
-                }),
+                ai.models.generateContent(reqParams),
                 timeoutPromise
             ]);
-            if (response && response.text) {
-                return response.text.trim();
+            const text = response && response.text ? String(response.text).trim() : '';
+            if (text) {
+                return { text, model, error: null };
             }
         } catch (e) {
-            console.warn(`[Gemini:${model}] fast fallback:`, e.message);
-            // If timed out, break immediately rather than stalling further
-            if (e.message && e.message.includes('Timeout')) break;
+            lastError = e && e.message ? e.message : String(e);
+            console.warn(`[Gemini:${model}] failed:`, lastError);
+            // Move to next fallback model even on timeout or 404/429
         }
     }
-    return null;
+    return { text: null, model: null, error: lastError || 'all_models_failed' };
 }
 
-// API: AI Travel Assistant Chat (Gemini Powered with Instant Smart Fallback)
+// Health check for AI assistant configuration (never exposes key)
+app.get('/api/ai-status', (req, res) => {
+    res.json({
+        configured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
+        db_mode: db.isLive() ? 'firestore' : 'local-fallback'
+    });
+});
+
+// API: AI Travel Assistant Chat (Gemini Powered with Conversation History)
 app.post('/api/ai-chat', async (req, res) => {
-    const { message, history = [], currentTrip } = req.body;
-    if (!message) return res.status(400).json({ error: 'Message is required' });
+    const { message, history = [], currentTrip, origin } = req.body || {};
+    if (!message || !String(message).trim()) return res.status(400).json({ error: 'Message is required' });
+    const cleanMsg = String(message).trim().slice(0, 1500);
 
-    const tripContext = currentTrip ? `\nCurrent Destination Context: ${currentTrip}` : '';
-    const systemInstruction = `You are TripoNext AI, an expert, enthusiastic personal travel buddy & local guide.
-Help travelers with personalized recommendations, secret viewpoints, budget tips, authentic local eateries, packing essentials, and weather guidance.${tripContext}
-Keep answers friendly, concise, and structured with emojis and bullet points.`;
+    const routeCtx = (origin && currentTrip)
+        ? `\nCurrent Trip Route: ${origin} -> ${currentTrip}`
+        : (currentTrip ? `\nCurrent Destination Context: ${currentTrip}` : '');
+    const historyLines = Array.isArray(history)
+        ? history.slice(-6).map(h => `${h.role === 'user' ? 'User' : 'Assistant'}: ${String(h.text || '').slice(0, 300)}`).join('\n')
+        : '';
+    const systemInstruction = `You are TripoNext AI, a smart, friendly, hyper-helpful personal travel concierge (fluent in English and Hinglish — match the user's language!).
+Give direct, specific, accurate answers about destinations, routes (From -> To), itineraries, budget, local food, transport, weather, hidden gems, and packing.${routeCtx}
+Keep responses concise and well-structured with emojis and bullet points.`;
 
-    const aiReply = await callGeminiFast(`${systemInstruction}\n\nUser Question: ${message}`, 5500);
-    if (aiReply) {
-        return res.json({ reply: aiReply });
+    const fullPrompt = historyLines
+        ? `${systemInstruction}\n\nRecent conversation:\n${historyLines}\n\nUser: ${cleanMsg}`
+        : `${systemInstruction}\n\nUser: ${cleanMsg}`;
+
+    const aiResult = await callGeminiFast(fullPrompt, 12000);
+    if (aiResult.text) {
+        return res.json({ reply: aiResult.text, source: 'gemini', model: aiResult.model });
     }
 
-    const lower = message.toLowerCase();
-    if (lower.includes('budget') || lower.includes('cost') || lower.includes('money') || lower.includes('calculator')) {
-        return res.json({ reply: "💡 **TripoNext Budget Pro-Tips:**\n• Use the Budget Calculator (top of the page) to estimate daily expenses\n• Book trains or shared outstation cabs to save up to 50% on transit\n• Boutique heritage homestays can save up to 40% compared to luxury resorts\n• Track group split expenses in MyTrips!" });
-    } else if (lower.includes('packing') || lower.includes('pack')) {
-        return res.json({ reply: "🎒 **Essential Travel Packing Checklist:**\n• High-capacity power bank (10,000mAh+) & universal adapter\n• Lightweight waterproof jacket & breathable layers\n• Comfortable trail walking shoes & blister kit\n• Government photo ID, travel insurance, & offline maps" });
+    // Specific, varied fallback if Gemini temporarily fails
+    const lower = cleanMsg.toLowerCase();
+    let fallbackReply;
+    if (lower.includes('budget') || lower.includes('cost') || lower.includes('kitna') || lower.includes('money')) {
+        fallbackReply = "💡 **Budget Quick Tip:**\n• Trains or shared cabs save ~40–50% vs flights\n• Boutique homestays cost ~35% less than luxury resorts\n• Track every expense & buddy split inside **My Trips**!";
+    } else if (lower.includes('packing') || lower.includes('pack') || lower.includes('kya le jau')) {
+        fallbackReply = "🎒 **Essential Packing Checklist:**\n• Power bank (10,000mAh+) & chargers\n• Weather layers + rain jacket + comfy walking shoes\n• Photo ID, medicines & offline maps";
     } else if (lower.includes('goa')) {
-        return res.json({ reply: "🏖️ **3-Day Goa Travel Highlights:**\n• **Day 1:** North Goa – Anjuna flea market, sunset at Chapora Fort, and Curlies\n• **Day 2:** South Goa heritage – Fontainhas Latin Quarter, Se Cathedral, and quiet Palolem beach\n• **Day 3:** Water sports at Calangute and seafood shacks in Candolim!" });
+        fallbackReply = "🏖️ **Goa 3-Day Snapshot:**\n• **Day 1:** Anjuna, Chapora Fort sunset & Baga/Vagator\n• **Day 2:** Fontainhas Latin Quarter, Basilica & Palolem Beach\n• **Day 3:** Water sports, seafood shacks & souvenir lane";
     } else if (lower.includes('manali')) {
-        return res.json({ reply: "🏔️ **Manali Travel Highlights:**\n• Solang Valley for paragliding and scenic snow viewpoints\n• Old Manali for artistic cafes and Hadimba Devi Temple\n• Thermal inner-wear, windbreaker jacket, and UV sunglasses are essential\n• Check Rohtang Pass permits before heading up!" });
+        fallbackReply = "🏔️ **Manali Highlights:**\n• Hadimba Temple, Old Manali cafes & Mall Road\n• Solang Valley adventure + Atal Tunnel / Sissu day trip\n• Carry warm layers even in summer evenings!";
+    } else if (lower.includes('shimla')) {
+        fallbackReply = "🌲 **Shimla Highlights:**\n• The Ridge, Christ Church & Mall Road evening walk\n• Jakhoo Temple ropeway & Kufri viewpoint\n• Try Chana Madra, Siddu & Cafe Simla Times!";
     } else if (lower.includes('jaipur')) {
-        return res.json({ reply: "🏰 **Hidden Gems in Jaipur:**\n• Panna Meena Ka Kund stepwell near Amber Fort\n• Sunrise hike up to Nahargarh Fort for a breathtaking city view\n• Authentic Pyaz Kachori at Rawat Mishtan Bhandar\n• Handcrafted pottery in the lanes of the Pink City" });
+        fallbackReply = "🏰 **Jaipur Highlights:**\n• Amber Fort, Panna Meena Ka Kund & Hawa Mahal\n• Sunset from Nahargarh Fort\n• Authentic Pyaz Kachori at Rawat & Johari Bazaar shopping!";
     } else {
-        return res.json({ reply: `✨ **TripoNext AI Travel Tip:**\n• Great question about *${message}*!\n• Start mornings early to beat tourist rush hours\n• Always ask local vendors for regional delicacies\n• Check the **Currency** and **Phrases** tabs right here in your Travel Toolbox for quick conversions & speech translations!` });
+        fallbackReply = `⚠️ Live AI is temporarily busy (${aiResult.error || 'please retry'}). Ask again in a second, or use **Plan It** with your From & To cities for an instant day-by-day itinerary!`;
     }
+    return res.json({ reply: fallbackReply, source: 'fallback', reason: aiResult.error || 'unavailable' });
 });
 
 // API: AI Itinerary Generator (Gemini + Smart Authentic Travel Planner Engine)
 app.post('/api/ai-itinerary', async (req, res) => {
-    const { destination, days = 3, budget = 15000, currency = "INR", travelers = 1, style = "Balanced" } = req.body;
+    const { origin = '', destination, days = 3, budget = 15000, currency = "INR", travelers = 1, style = "Balanced" } = req.body || {};
     if (!destination) return res.status(400).json({ error: 'Destination is required' });
     const numDays = Math.min(Math.max(parseInt(days) || 3, 1), 7);
+    const routeLine = origin ? `Starting From: ${origin} -> Destination: ${destination}` : `Destination: ${destination}`;
 
-    const prompt = `Generate a realistic and exciting ${numDays}-day travel itinerary for ${destination}.
+    const prompt = `Generate a realistic and exciting ${numDays}-day travel itinerary.
+${routeLine}.
 Travel style: ${style}, Travelers: ${travelers}, Total Budget: ${currency} ${budget}.
-Include actual famous landmarks, authentic local food specialties, and realistic morning/afternoon/evening schedule.
+Include how to reach from ${origin || 'your city'}, actual famous landmarks, authentic local food specialties, and realistic morning/afternoon/evening schedule.
 Return strictly valid JSON only without markdown or backticks in this exact schema:
 {
+  "origin": "${origin}",
   "destination": "${destination}",
   "days": ${numDays},
   "summary": "Brief 2-line exciting summary of the trip",
@@ -1354,23 +1400,24 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
   "dailyPlan": [
     {
       "day": 1,
-      "theme": "Day theme (e.g. Arrival, Old Town Vibe & Sunset Eats)",
-      "morning": { "time": "09:00 AM", "activity": "Name of morning spot/activity", "location": "Exact landmark", "tip": "Insider morning tip" },
-      "afternoon": { "time": "01:30 PM", "activity": "Name of lunch & afternoon activity", "location": "Exact landmark", "tip": "Food or crowd tip" },
-      "evening": { "time": "06:30 PM", "activity": "Sunset/night activity or dining", "location": "Exact landmark", "tip": "Evening vibe tip" }
+      "theme": "Day theme",
+      "morning": { "time": "09:00 AM", "activity": "Spot/activity", "location": "Exact landmark", "tip": "Tip" },
+      "afternoon": { "time": "01:30 PM", "activity": "Lunch & activity", "location": "Exact landmark", "tip": "Tip" },
+      "evening": { "time": "06:30 PM", "activity": "Evening spot/dining", "location": "Exact landmark", "tip": "Tip" }
     }
   ]
 }`;
 
-    const aiText = await callGeminiFast(prompt, 6000);
-    if (aiText) {
+    const aiRes = await callGeminiFast(prompt, 12000);
+    if (aiRes.text) {
         try {
-            let cleanText = aiText;
+            let cleanText = aiRes.text;
             if (cleanText.startsWith('```')) {
                 cleanText = cleanText.replace(/^```(json)?\n?/, '').replace(/\n?```$/, '');
             }
             const parsed = JSON.parse(cleanText);
             if (parsed && Array.isArray(parsed.dailyPlan) && parsed.dailyPlan.length > 0) {
+                parsed.origin = parsed.origin || origin;
                 return res.json(parsed);
             }
         } catch (e) {
@@ -1379,6 +1426,7 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
     }
 
     const dynamicPlan = generateDynamicPlan(destination, numDays, budget, currency, travelers, style);
+    if (origin) dynamicPlan.origin = origin;
     res.json(dynamicPlan);
 });
 

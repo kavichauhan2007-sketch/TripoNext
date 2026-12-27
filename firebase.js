@@ -93,6 +93,7 @@ function initFirebase() {
                 credential: cert(serviceAccount)
             });
             firestoreInstance = getFirestore(app);
+            try { firestoreInstance.settings({ ignoreUndefinedProperties: true }); } catch (e) {}
             isLiveFirestore = true;
             console.log(`[Firebase] Successfully connected to Cloud Firestore (Project: ${serviceAccount.project_id || 'active'}) via serviceAccountKey.json.`);
             return firestoreInstance;
@@ -103,17 +104,23 @@ function initFirebase() {
 
     if (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
         try {
-            const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n');
+            const cleanProjectId = String(process.env.FIREBASE_PROJECT_ID).trim().replace(/^["']|["'],?$/g, '');
+            const cleanClientEmail = String(process.env.FIREBASE_CLIENT_EMAIL).trim().replace(/^["']|["'],?$/g, '');
+            const privateKey = String(process.env.FIREBASE_PRIVATE_KEY)
+                .trim()
+                .replace(/^["']|["'],?$/g, '')
+                .replace(/\\n/g, '\n');
             const app = initializeApp({
                 credential: cert({
-                    projectId: process.env.FIREBASE_PROJECT_ID,
-                    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+                    projectId: cleanProjectId,
+                    clientEmail: cleanClientEmail,
                     privateKey: privateKey
                 })
             });
             firestoreInstance = getFirestore(app);
+            try { firestoreInstance.settings({ ignoreUndefinedProperties: true }); } catch (e) {}
             isLiveFirestore = true;
-            console.log(`[Firebase] Successfully connected to Cloud Firestore (Project: ${process.env.FIREBASE_PROJECT_ID}) via environment variables.`);
+            console.log(`[Firebase] Successfully connected to Cloud Firestore (Project: ${cleanProjectId}) via environment variables.`);
             return firestoreInstance;
         } catch (e) {
             console.error('[Firebase] Error initializing Firebase with env vars:', e.message);
@@ -179,14 +186,32 @@ const dbService = {
                 for (const cond of conditions) {
                     query = query.where(cond.field, cond.op, cond.value);
                 }
-                if (options.orderBy) {
+                // Avoid Firestore composite-index failures (9 FAILED_PRECONDITION):
+                // only push orderBy/limit to Firestore when there are NO where filters.
+                const hasConditions = Array.isArray(conditions) && conditions.length > 0;
+                if (!hasConditions && options.orderBy) {
                     query = query.orderBy(options.orderBy, options.orderDir || 'asc');
                 }
-                if (options.limit) {
+                if (!hasConditions && options.limit) {
                     query = query.limit(options.limit);
                 }
                 const snapshot = await query.get();
-                return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                let docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (hasConditions && options.orderBy) {
+                    const field = options.orderBy;
+                    const dir = options.orderDir === 'desc' ? -1 : 1;
+                    docs.sort((a, b) => {
+                        const av = a[field] ?? '';
+                        const bv = b[field] ?? '';
+                        if (av < bv) return -1 * dir;
+                        if (av > bv) return 1 * dir;
+                        return 0;
+                    });
+                }
+                if (hasConditions && options.limit && options.limit > 0) {
+                    docs = docs.slice(0, options.limit);
+                }
+                return docs;
             } catch (e) {
                 console.warn(`[Firestore find ${collectionName}] error:`, e.message);
             }
