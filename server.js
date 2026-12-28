@@ -111,7 +111,83 @@ app.get('/api/app/version', (req, res) => {
 // In-memory cache for API catalog responses
 const _travelCatalogCache = new Map();
 
-// Middleware to authenticate JWT (strict: NO guest/local token bypasses)
+// ========================================================
+// ADMIN ROLE, SUSPENSION & AUDIT HELPERS (ENV-ONLY, ZERO HARDCODED EMAILS)
+// ========================================================
+const _userStatusCache = new Map(); // userId -> { suspended, isAdmin, email, name, mfaEnabled, expiresAt }
+
+function getAdminEmailSet() {
+    const raw = String(process.env.ADMIN_EMAILS || '').trim();
+    if (!raw) return new Set();
+    return new Set(
+        raw.split(',')
+            .map(e => e.trim().toLowerCase())
+            .filter(Boolean)
+    );
+}
+
+function isAdminEmail(email) {
+    if (!email) return false;
+    return getAdminEmailSet().has(String(email).trim().toLowerCase());
+}
+
+function invalidateUserStatusCache(userId) {
+    if (userId) _userStatusCache.delete(String(userId));
+}
+
+async function getLiveUserAuthState(userId, forceFresh = false) {
+    const uid = String(userId || '');
+    if (!uid) return null;
+    if (!forceFresh) {
+        const cached = _userStatusCache.get(uid);
+        if (cached && cached.expiresAt > Date.now()) return cached;
+    }
+    const u = await db.get('users', uid);
+    if (!u) return null;
+    const state = {
+        id: String(u.id),
+        name: u.name || 'Traveler',
+        email: String(u.email || '').toLowerCase(),
+        suspended: Boolean(u.is_suspended),
+        isAdmin: !u.is_suspended && isAdminEmail(u.email),
+        mfaEnabled: Number(u.mfa_enabled) === 1 || u.mfa_enabled === true,
+        expiresAt: Date.now() + 30000
+    };
+    _userStatusCache.set(uid, state);
+    return state;
+}
+
+async function isUserAdminLive(userId) {
+    const st = await getLiveUserAuthState(userId, true);
+    return Boolean(st && st.isAdmin && !st.suspended);
+}
+
+function maskEmailSafe(email) {
+    const s = String(email || '').trim();
+    const parts = s.split('@');
+    if (parts.length !== 2) return '***';
+    const local = parts[0];
+    const shown = local.length <= 2 ? local.charAt(0) : local.slice(0, 2);
+    return `${shown}***@${parts[1]}`;
+}
+
+async function logAdminAction(adminUser, action, targetType, targetId, summary = '') {
+    try {
+        await db.insert('admin_audit_logs', {
+            admin_id: String(adminUser.id),
+            admin_name: String(adminUser.name || 'Admin').slice(0, 80),
+            action: String(action).slice(0, 60),
+            target_type: String(targetType).slice(0, 40),
+            target_id: String(targetId || '').slice(0, 80),
+            summary: String(summary || '').slice(0, 240),
+            created_at: new Date().toISOString()
+        });
+    } catch (e) {
+        console.warn('[Admin Audit] log error:', e.message);
+    }
+}
+
+// Middleware to authenticate JWT (strict: NO guest/local token bypasses + live suspension block)
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -122,7 +198,7 @@ const authenticateToken = (req, res, next) => {
         return res.status(401).json({ error: 'Invalid session. Please log in with your own account.' });
     }
 
-    jwt.verify(token, SECRET_KEY, (err, user) => {
+    jwt.verify(token, SECRET_KEY, async (err, user) => {
         if (err || !user || !user.id) {
             return res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
         }
@@ -130,8 +206,30 @@ const authenticateToken = (req, res, next) => {
         if (user.purpose === 'mfa_challenge') {
             return res.status(401).json({ error: 'MFA challenge incomplete. You must complete two-factor authentication first.' });
         }
+        try {
+            const live = await getLiveUserAuthState(user.id, false);
+            if (live && live.suspended) {
+                return res.status(403).json({ error: 'This account has been suspended for policy violations.' });
+            }
+        } catch (e) {}
         req.user = user;
         next();
+    });
+};
+
+// Middleware strictly verifying admin role from live database + ADMIN_EMAILS env
+const requireAdmin = (req, res, next) => {
+    authenticateToken(req, res, async () => {
+        try {
+            const live = await getLiveUserAuthState(req.user.id, true);
+            if (!live || live.suspended || !live.isAdmin) {
+                return res.status(403).json({ error: 'Forbidden: admin access required.' });
+            }
+            req.adminUser = live;
+            next();
+        } catch (e) {
+            res.status(500).json({ error: 'Failed to verify admin permissions.' });
+        }
     });
 };
 
@@ -215,6 +313,9 @@ app.post('/api/login', authRateLimit, async (req, res) => {
 
         const validPassword = await bcrypt.compare(password, user.password);
         if (!validPassword) return res.status(401).json({ error: 'Invalid email or password' });
+        if (user.is_suspended) {
+            return res.status(403).json({ error: 'This account has been suspended. Contact support for review.' });
+        }
 
         // If MFA is enabled on user account, issue restricted short-lived challenge token
         if (user.mfa_enabled && (Number(user.mfa_enabled) === 1 || user.mfa_enabled === '1' || user.mfa_enabled === true)) {
@@ -501,8 +602,12 @@ app.post('/api/auth/otp/verify', authRateLimit, async (req, res) => {
             isNewAccount = true;
         }
 
+        if (user.is_suspended) {
+            return res.status(403).json({ error: 'This account has been suspended. Contact support for review.' });
+        }
+
         // Preserve 2FA if user enabled authenticator MFA
-        if (user.mfa_enabled === 1 || user.mfa_enabled === true) {
+        if (Number(user.mfa_enabled) === 1 || user.mfa_enabled === true) {
             const challengeId = crypto.randomUUID();
             const mfaExpiresAt = Date.now() + (5 * 60 * 1000);
             await db.insert('mfa_challenges', {
@@ -1176,16 +1281,45 @@ app.delete('/api/trips/:id', authenticateToken, async (req, res) => {
 
 // API: Get Community Posts (public fields only — never leak private email/phone/user_id)
 app.get('/api/posts', async (req, res) => {
+    const viewerId = getOptionalUserId(req);
+    const viewerIsAdmin = viewerId ? await isUserAdminLive(viewerId).catch(() => false) : false;
     try {
         const posts = await db.find('posts', [], { orderBy: 'created_at', orderDir: 'desc', limit: 50 });
-        res.json(posts.map(p => ({
-            id: p.id,
-            author_name: p.author_name || 'Traveler',
-            content: p.content,
-            timestamp: p.timestamp || p.created_at
-        })));
+        res.json(posts.map(p => {
+            const isMine = Boolean(viewerId && p.user_id && String(p.user_id) === viewerId);
+            return {
+                id: p.id,
+                author_name: p.author_name || 'Traveler',
+                content: p.content,
+                timestamp: p.timestamp || p.created_at,
+                is_mine: isMine,
+                can_delete: isMine || viewerIsAdmin
+            };
+        }));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching posts' });
+    }
+});
+
+// API: Delete Community Post (owner OR live admin with audit log)
+app.delete('/api/posts/:id', authenticateToken, async (req, res) => {
+    const postId = String(req.params.id);
+    try {
+        const existing = await db.get('posts', postId);
+        if (!existing) return res.status(404).json({ error: 'Post not found' });
+        const isOwner = String(existing.user_id || '') === String(req.user.id);
+        const isAdmin = !isOwner && await isUserAdminLive(req.user.id);
+        if (!isOwner && !isAdmin) {
+            return res.status(403).json({ error: 'Unauthorized: you can only delete your own posts.' });
+        }
+        await db.delete('posts', postId);
+        if (isAdmin) {
+            const adminLive = await getLiveUserAuthState(req.user.id, true);
+            await logAdminAction(adminLive || req.user, 'delete_post', 'post', postId, `Deleted post by ${existing.author_name || 'Traveler'}: ${String(existing.content || '').slice(0, 80)}`);
+        }
+        res.json({ success: true, deletedId: postId });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error deleting post' });
     }
 });
 
@@ -1244,32 +1378,43 @@ function getOptionalUserId(req) {
 app.get('/api/hidden-gems', async (req, res) => {
     const { country, category } = req.query;
     const viewerId = getOptionalUserId(req);
+    const viewerIsAdmin = viewerId ? await isUserAdminLive(viewerId).catch(() => false) : false;
     try {
         const conditions = [];
         if (country) conditions.push({ field: 'country', op: '==', value: country });
         if (category) conditions.push({ field: 'category', op: '==', value: category });
         const gems = await db.find('hidden_gems', conditions, { orderBy: 'gem_score', orderDir: 'desc' });
-        res.json(gems.map(g => ({
-            ...g,
-            user_id: undefined,
-            is_mine: Boolean(viewerId && g.user_id && String(g.user_id) === viewerId),
-            photo_url: normalizeExplorePhotoUrl(g.photo_url)
-        })));
+        res.json(gems.map(g => {
+            const isMine = Boolean(viewerId && g.user_id && String(g.user_id) === viewerId);
+            return {
+                ...g,
+                user_id: undefined,
+                is_mine: isMine,
+                can_delete: isMine || viewerIsAdmin,
+                photo_url: normalizeExplorePhotoUrl(g.photo_url)
+            };
+        }));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching hidden gems' });
     }
 });
 
-// API: Delete own Hidden Gem
+// API: Delete own Hidden Gem (or live admin with audit log)
 app.delete('/api/hidden-gems/:id', authenticateToken, async (req, res) => {
     const gemId = String(req.params.id);
     try {
         const existing = await db.get('hidden_gems', gemId);
         if (!existing) return res.status(404).json({ error: 'Place not found' });
-        if (String(existing.user_id) !== String(req.user.id)) {
+        const isOwner = String(existing.user_id || '') === String(req.user.id);
+        const isAdmin = !isOwner && await isUserAdminLive(req.user.id);
+        if (!isOwner && !isAdmin) {
             return res.status(403).json({ error: 'Unauthorized: you can only delete places you submitted.' });
         }
         await db.delete('hidden_gems', gemId);
+        if (isAdmin) {
+            const adminLive = await getLiveUserAuthState(req.user.id, true);
+            await logAdminAction(adminLive || req.user, 'delete_gem', 'gem', gemId, `Deleted place "${existing.name || ''}" (${existing.city || ''})`);
+        }
         res.json({ success: true, deletedId: gemId });
     } catch (e) {
         res.status(500).json({ error: 'Failed to delete place' });
@@ -1515,9 +1660,11 @@ app.get('/api/buddy-trips', authenticateToken, async (req, res) => {
             profileMap.set(oid, await getPublicUserDisplay(oid, 'Traveler'));
         }));
 
+        const viewerIsAdmin = await isUserAdminLive(userId).catch(() => false);
         const enriched = trips.map(t => {
             const oid = String(t.owner_id || '');
             const pub = profileMap.get(oid) || { name: t.organizer_name || 'Traveler', photo_url: '' };
+            const isMine = oid === userId;
             return {
                 id: t.id,
                 owner_id: oid,
@@ -1532,7 +1679,8 @@ app.get('/api/buddy-trips', authenticateToken, async (req, res) => {
                 description: t.description || '',
                 status: t.status || 'open',
                 join_count: Number(t.join_count) || 0,
-                is_mine: oid === userId,
+                is_mine: isMine,
+                can_delete: isMine || viewerIsAdmin,
                 created_at: t.created_at
             };
         });
@@ -1586,17 +1734,23 @@ app.post('/api/buddy-trips', authenticateToken, async (req, res) => {
     }
 });
 
-// API: Delete own buddy trip (strict owner check)
+// API: Delete own buddy trip (or live admin with audit log)
 app.delete('/api/buddy-trips/:id', authenticateToken, async (req, res) => {
     const tripId = String(req.params.id);
     const userId = String(req.user.id);
     try {
         const existing = await db.get('buddy_trips', tripId);
         if (!existing) return res.status(404).json({ error: 'Buddy trip not found' });
-        if (String(existing.owner_id) !== userId) {
+        const isOwner = String(existing.owner_id || '') === userId;
+        const isAdmin = !isOwner && await isUserAdminLive(userId);
+        if (!isOwner && !isAdmin) {
             return res.status(403).json({ error: 'Unauthorized: you can only delete your own posted trips.' });
         }
         await db.delete('buddy_trips', tripId);
+        if (isAdmin) {
+            const adminLive = await getLiveUserAuthState(userId, true);
+            await logAdminAction(adminLive || req.user, 'delete_buddy_trip', 'buddy_trip', tripId, `Deleted buddy trip "${existing.destination || ''}" by ${existing.organizer_name || 'Traveler'}`);
+        }
         res.json({ success: true, deletedId: tripId });
     } catch (e) {
         res.status(500).json({ error: 'Database error deleting buddy trip' });
@@ -1864,21 +2018,26 @@ app.delete('/api/trips/:id/expenses/:expId', authenticateToken, async (req, res)
     }
 });
 
-// API: Get Trip Photos (public display fields only — supports is_mine without leaking user IDs)
+// API: Get Trip Photos (public display fields only — supports is_mine & can_delete without leaking user IDs)
 app.get('/api/photos', async (req, res) => {
     const viewerId = getOptionalUserId(req);
+    const viewerIsAdmin = viewerId ? await isUserAdminLive(viewerId).catch(() => false) : false;
     try {
         const photos = await db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 60 });
-        res.json(photos.map(p => ({
-            id: p.id,
-            author_name: p.author_name || 'Traveler',
-            destination: p.destination,
-            caption: p.caption,
-            photo_url: p.photo_url,
-            likes: p.likes || 0,
-            is_mine: Boolean(viewerId && p.user_id && String(p.user_id) === viewerId),
-            created_at: p.created_at
-        })));
+        res.json(photos.map(p => {
+            const isMine = Boolean(viewerId && p.user_id && String(p.user_id) === viewerId);
+            return {
+                id: p.id,
+                author_name: p.author_name || 'Traveler',
+                destination: p.destination,
+                caption: p.caption,
+                photo_url: p.photo_url,
+                likes: p.likes || 0,
+                is_mine: isMine,
+                can_delete: isMine || viewerIsAdmin,
+                created_at: p.created_at
+            };
+        }));
     } catch (e) {
         res.status(500).json({ error: 'Database error fetching photos' });
     }
@@ -1926,19 +2085,189 @@ app.post('/api/photos', authenticateToken, async (req, res) => {
     }
 });
 
-// API: Delete own Trip Photo
+// API: Delete own Trip Photo (or live admin with audit log)
 app.delete('/api/photos/:id', authenticateToken, async (req, res) => {
     const photoId = String(req.params.id);
     try {
         const existing = await db.get('trip_photos', photoId);
         if (!existing) return res.status(404).json({ error: 'Moment not found' });
-        if (String(existing.user_id) !== String(req.user.id)) {
+        const isOwner = String(existing.user_id || '') === String(req.user.id);
+        const isAdmin = !isOwner && await isUserAdminLive(req.user.id);
+        if (!isOwner && !isAdmin) {
             return res.status(403).json({ error: 'Unauthorized: you can only delete your own moments.' });
         }
         await db.delete('trip_photos', photoId);
+        if (isAdmin) {
+            const adminLive = await getLiveUserAuthState(req.user.id, true);
+            await logAdminAction(adminLive || req.user, 'delete_photo', 'photo', photoId, `Deleted moment "${existing.destination || ''}" by ${existing.author_name || 'Traveler'}`);
+        }
         res.json({ success: true, deletedId: photoId });
     } catch (e) {
         res.status(500).json({ error: 'Database error deleting photo' });
+    }
+});
+
+// ========================================================
+// USER CONTENT REPORTING & ADMIN MODERATION (LEAST-PRIVILEGE)
+// ========================================================
+const ALLOWED_REPORT_TYPES = new Set(['buddy_trip', 'photo', 'gem', 'post']);
+
+app.post('/api/reports', authenticateToken, async (req, res) => {
+    const { target_type, target_id, reason = '' } = req.body || {};
+    const tType = String(target_type || '').trim().toLowerCase();
+    const tId = String(target_id || '').trim();
+    const cleanReason = String(reason || 'Reported as inappropriate or spam').trim().slice(0, 400);
+    if (!ALLOWED_REPORT_TYPES.has(tType) || !tId) {
+        return res.status(400).json({ error: 'Valid target_type and target_id are required.' });
+    }
+    try {
+        const existing = await db.find('content_reports', [
+            { field: 'reporter_id', op: '==', value: String(req.user.id) },
+            { field: 'target_id', op: '==', value: tId }
+        ]);
+        if (existing && existing.some(r => r.target_type === tType && r.status === 'open')) {
+            return res.json({ success: true, already_reported: true });
+        }
+        const created = await db.insert('content_reports', {
+            reporter_id: String(req.user.id),
+            reporter_name: String(req.user.name || 'Traveler').slice(0, 80),
+            target_type: tType,
+            target_id: tId,
+            reason: cleanReason,
+            status: 'open',
+            created_at: new Date().toISOString()
+        });
+        res.json({ success: true, report_id: created.id });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to submit report.' });
+    }
+});
+
+// Admin Overview (STRICT requireAdmin — NEVER exposes passwords, private trips, or DMs!)
+app.get('/api/admin/overview', requireAdmin, async (req, res) => {
+    try {
+        const [users, buddyTrips, photos, gems, posts, reports, auditLogs] = await Promise.all([
+            db.find('users', [], { limit: 200 }),
+            db.find('buddy_trips', [], { orderBy: 'created_at', orderDir: 'desc', limit: 100 }),
+            db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 100 }),
+            db.find('hidden_gems', [], { limit: 100 }),
+            db.find('posts', [], { orderBy: 'created_at', orderDir: 'desc', limit: 100 }),
+            db.find('content_reports', [], { orderBy: 'created_at', orderDir: 'desc', limit: 100 }),
+            db.find('admin_audit_logs', [], { orderBy: 'created_at', orderDir: 'desc', limit: 60 })
+        ]);
+
+        const openReports = reports.filter(r => r.status === 'open');
+
+        res.json({
+            mfa_enabled: req.adminUser.mfaEnabled,
+            stats: {
+                users: users.length,
+                buddy_trips: buddyTrips.length,
+                photos: photos.length,
+                gems: gems.length,
+                posts: posts.length,
+                open_reports: openReports.length
+            },
+            reports: openReports.map(r => ({
+                id: r.id,
+                target_type: r.target_type,
+                target_id: r.target_id,
+                reason: r.reason,
+                reporter_name: r.reporter_name || 'Traveler',
+                created_at: r.created_at
+            })),
+            buddy_trips: buddyTrips.map(t => ({
+                id: t.id,
+                author_name: t.organizer_name || 'Traveler',
+                title: t.origin ? `${t.origin} → ${t.destination}` : (t.destination || 'Trip'),
+                subtitle: `${t.dates || ''} · ${t.budget || ''}`.trim(),
+                created_at: t.created_at
+            })),
+            photos: photos.map(p => ({
+                id: p.id,
+                author_name: p.author_name || 'Traveler',
+                title: p.destination || 'Moment',
+                subtitle: String(p.caption || '').slice(0, 80),
+                thumb: p.photo_url,
+                created_at: p.created_at
+            })),
+            gems: gems.map(g => ({
+                id: g.id,
+                author_name: g.submitted_by || 'Traveler',
+                title: g.name || 'Place',
+                subtitle: `${g.city || ''}, ${g.country || ''}`.trim(),
+                created_at: g.created_at
+            })),
+            posts: posts.map(p => ({
+                id: p.id,
+                author_name: p.author_name || 'Traveler',
+                title: String(p.content || '').slice(0, 90),
+                subtitle: '',
+                created_at: p.timestamp || p.created_at
+            })),
+            users: users.map(u => ({
+                id: u.id,
+                name: u.name || 'Traveler',
+                masked_email: maskEmailSafe(u.email),
+                is_suspended: Boolean(u.is_suspended),
+                is_admin: isAdminEmail(u.email),
+                mfa_enabled: Number(u.mfa_enabled) === 1 || u.mfa_enabled === true,
+                created_at: u.created_at || ''
+            })),
+            audit_logs: auditLogs.map(l => ({
+                id: l.id,
+                admin_name: l.admin_name || 'Admin',
+                action: l.action,
+                target_type: l.target_type,
+                summary: l.summary,
+                created_at: l.created_at
+            }))
+        });
+    } catch (e) {
+        console.error('Admin overview error:', e);
+        res.status(500).json({ error: 'Failed to load moderation data.' });
+    }
+});
+
+// Admin Dismiss Report
+app.post('/api/admin/reports/:id/dismiss', requireAdmin, async (req, res) => {
+    const repId = String(req.params.id);
+    try {
+        const rep = await db.get('content_reports', repId);
+        if (!rep) return res.status(404).json({ error: 'Report not found' });
+        await db.update('content_reports', repId, { status: 'dismissed', resolved_at: new Date().toISOString() });
+        await logAdminAction(req.adminUser, 'dismiss_report', rep.target_type, rep.target_id, `Dismissed report: ${String(rep.reason || '').slice(0, 80)}`);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to dismiss report.' });
+    }
+});
+
+// Admin Suspend / Unsuspend User (cannot suspend self or another admin!)
+app.post('/api/admin/users/:id/suspend', requireAdmin, async (req, res) => {
+    const targetId = String(req.params.id);
+    const suspended = Boolean(req.body && req.body.suspended);
+    if (targetId === String(req.adminUser.id)) {
+        return res.status(400).json({ error: 'You cannot suspend your own admin account.' });
+    }
+    try {
+        const target = await db.get('users', targetId);
+        if (!target) return res.status(404).json({ error: 'User not found.' });
+        if (isAdminEmail(target.email)) {
+            return res.status(403).json({ error: 'Cannot suspend another admin account.' });
+        }
+        await db.update('users', targetId, { is_suspended: suspended });
+        invalidateUserStatusCache(targetId);
+        await logAdminAction(
+            req.adminUser,
+            suspended ? 'suspend_user' : 'unsuspend_user',
+            'user',
+            targetId,
+            `${suspended ? 'Suspended' : 'Restored'} account ${target.name || 'Traveler'} (${maskEmailSafe(target.email)})`
+        );
+        res.json({ success: true, is_suspended: suspended });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to update user status.' });
     }
 });
 
@@ -2006,7 +2335,9 @@ app.get('/api/user/profile', authenticateToken, async (req, res) => {
             referral_credits: user.referral_credits || 500,
             privacy_hide_phone: user.privacy_hide_phone !== false,
             privacy_hide_email: user.privacy_hide_email !== false,
-            privacy_private_trips: user.privacy_private_trips !== false
+            privacy_private_trips: user.privacy_private_trips !== false,
+            is_admin: !user.is_suspended && isAdminEmail(user.email),
+            mfa_enabled: Number(user.mfa_enabled) === 1 || user.mfa_enabled === true
         });
     } catch (e) {
         res.status(500).json({ error: 'Database error reading profile' });

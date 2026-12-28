@@ -2325,6 +2325,24 @@ window.openGlobalSettings = async function () {
                 </div>
             </div>
 
+            <!-- Admin Moderation Panel (ONLY visible when server verifies ADMIN_EMAILS) -->
+            ${profile && profile.is_admin ? `
+            <div class="settings-item-row tn-admin-entry-row" onclick="openAdminModerationModal()">
+                <div class="settings-item-left">
+                    <div class="settings-item-icon" style="background:rgba(200, 16, 46, 0.16); color:#C8102E;">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <div class="settings-item-title">Admin Moderation</div>
+                        <div class="settings-item-subtitle">Reports, delete spam content, users &amp; audit log</div>
+                    </div>
+                </div>
+                <div class="settings-item-right">
+                    <span class="tn-admin-badge">Admin</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </div>` : ''}
+
             <!-- App Updates (Hybrid OTA Check) -->
             <div class="settings-item-row" onclick="if(window.checkForTripoNextUpdate) window.checkForTripoNextUpdate(true)">
                 <div class="settings-item-left">
@@ -7984,5 +8002,239 @@ window.submitQuickPostBuddy = async function () {
         alert(e.message || 'Publish failed.');
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Publish Live'; }
+    }
+};
+
+// =========================================================================
+// v3.2.0 — CONTENT REPORTING & ADMIN MODERATION PANEL (SERVER-ENFORCED)
+// =========================================================================
+window.reportCommunityContent = async function (targetType, targetId, label = '') {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        if (window.showAppToast) window.showAppToast('Please login to report content.', 'error');
+        return;
+    }
+    const reason = prompt(`Report "${label || targetType}" for moderation.\nReason (spam, fake info, abusive):`, 'Spam or inappropriate content');
+    if (reason === null) return;
+    try {
+        const res = await fetch('/api/reports', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ target_type: targetType, target_id: String(targetId), reason: reason.trim() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not submit report.');
+        if (window.showAppToast) {
+            window.showAppToast(data.already_reported ? 'Already reported for review.' : 'Report sent to admin review.', 'info');
+        }
+    } catch (e) {
+        if (window.showAppToast) window.showAppToast(e.message || 'Report failed.', 'error');
+    }
+};
+
+let _tnAdminOverviewCache = null;
+let _tnAdminActiveTab = 'reports';
+
+window.openAdminModerationModal = async function (tab = 'reports') {
+    _tnAdminActiveTab = tab;
+    let overlay = document.getElementById('tn-admin-modal');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'tn-admin-modal';
+        overlay.className = 'payment-modal-overlay';
+        overlay.style.zIndex = '10095';
+        document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `
+        <div class="tn-admin-dialog" role="dialog" aria-label="Admin Moderation Panel">
+            <div class="tn-admin-head">
+                <div>
+                    <h3><i class="fa-solid fa-user-shield"></i> Admin Moderation</h3>
+                    <p>Public content only · private DMs &amp; passwords stay hidden</p>
+                </div>
+                <button type="button" onclick="document.getElementById('tn-admin-modal').style.display='none'" style="background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="tn-admin-body" style="padding:1rem; text-align:center; color:var(--text-muted);">
+                <i class="fa-solid fa-spinner fa-spin fa-lg"></i> Loading moderation overview...
+            </div>
+        </div>
+    `;
+    overlay.style.display = 'flex';
+
+    try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/admin/overview', {
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Access denied.');
+        _tnAdminOverviewCache = data;
+        renderAdminModerationBody();
+    } catch (e) {
+        const body = document.getElementById('tn-admin-body');
+        if (body) body.innerHTML = `<div style="padding:1.5rem; color:#dc2626; font-weight:600;">${(window.tnEscapeHtml || String)(e.message || 'Forbidden')}</div>`;
+    }
+};
+
+window.switchAdminTab = function (tab) {
+    _tnAdminActiveTab = tab;
+    renderAdminModerationBody();
+};
+
+function renderAdminModerationBody() {
+    const body = document.getElementById('tn-admin-body');
+    const data = _tnAdminOverviewCache;
+    if (!body || !data) return;
+    const escA = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    const st = data.stats || {};
+    const mfaWarn = !data.mfa_enabled
+        ? `<div class="tn-admin-mfa-warn"><i class="fa-solid fa-triangle-exclamation"></i> Enable 2FA (Authenticator App) in Profile to protect your admin account.</div>`
+        : `<div class="tn-admin-mfa-ok"><i class="fa-solid fa-circle-check"></i> 2FA Active on your admin account.</div>`;
+
+    let tabContent = '';
+    if (_tnAdminActiveTab === 'reports') {
+        const reps = data.reports || [];
+        tabContent = reps.length === 0
+            ? `<div class="tn-admin-empty">No open reports. Community is clean.</div>`
+            : reps.map(r => `
+                <div class="tn-admin-item">
+                    <div class="tn-admin-item-meta">
+                        <span class="tn-admin-type-pill">${escA(r.target_type)}</span>
+                        <strong>${escA(r.reason)}</strong>
+                        <small>Reported by ${escA(r.reporter_name)} · ${r.created_at ? escA(new Date(r.created_at).toLocaleString()) : ''}</small>
+                    </div>
+                    <div class="tn-admin-item-btns">
+                        <button type="button" class="tn-admin-btn-del" onclick="adminDeleteTarget('${escA(r.target_type)}', '${escA(r.target_id)}', '${escA(r.id)}')">Delete</button>
+                        <button type="button" class="tn-admin-btn-muted" onclick="adminDismissReport('${escA(r.id)}')">Dismiss</button>
+                    </div>
+                </div>
+            `).join('');
+    } else if (_tnAdminActiveTab === 'content') {
+        const rows = [
+            ...(data.buddy_trips || []).map(x => ({ ...x, type: 'buddy_trip', label: 'Trip' })),
+            ...(data.photos || []).map(x => ({ ...x, type: 'photo', label: 'Moment' })),
+            ...(data.gems || []).map(x => ({ ...x, type: 'gem', label: 'Place' })),
+            ...(data.posts || []).map(x => ({ ...x, type: 'post', label: 'Post' }))
+        ];
+        tabContent = rows.length === 0
+            ? `<div class="tn-admin-empty">No public content uploaded yet.</div>`
+            : rows.map(x => `
+                <div class="tn-admin-item">
+                    <div class="tn-admin-item-meta">
+                        <span class="tn-admin-type-pill">${escA(x.label)}</span>
+                        <strong>${escA(x.title)}</strong>
+                        <small>${escA(x.author_name)}${x.subtitle ? ' · ' + escA(x.subtitle) : ''}</small>
+                    </div>
+                    <button type="button" class="tn-admin-btn-del" onclick="adminDeleteTarget('${escA(x.type)}', '${escA(x.id)}', '')">Delete</button>
+                </div>
+            `).join('');
+    } else if (_tnAdminActiveTab === 'users') {
+        tabContent = (data.users || []).map(u => `
+            <div class="tn-admin-item">
+                <div class="tn-admin-item-meta">
+                    <strong>${escA(u.name)} ${u.is_admin ? '<span class="tn-admin-badge">Admin</span>' : ''} ${u.is_suspended ? '<span class="tn-admin-sus-badge">Suspended</span>' : ''}</strong>
+                    <small>${escA(u.masked_email)} · ${u.mfa_enabled ? '2FA On' : '2FA Off'}</small>
+                </div>
+                ${u.is_admin ? '' : `<button type="button" class="${u.is_suspended ? 'tn-admin-btn-muted' : 'tn-admin-btn-del'}" onclick="adminToggleSuspend('${escA(u.id)}', ${!u.is_suspended})">${u.is_suspended ? 'Restore' : 'Suspend'}</button>`}
+            </div>
+        `).join('');
+    } else {
+        const logs = data.audit_logs || [];
+        tabContent = logs.length === 0
+            ? `<div class="tn-admin-empty">No admin moderation actions recorded yet.</div>`
+            : logs.map(l => `
+                <div class="tn-admin-item">
+                    <div class="tn-admin-item-meta">
+                        <span class="tn-admin-type-pill">${escA(l.action)}</span>
+                        <strong>${escA(l.summary)}</strong>
+                        <small>${escA(l.admin_name)} · ${l.created_at ? escA(new Date(l.created_at).toLocaleString()) : ''}</small>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    body.innerHTML = `
+        ${mfaWarn}
+        <div class="tn-admin-stats">
+            <div><span>${st.users || 0}</span><small>Users</small></div>
+            <div><span>${st.buddy_trips || 0}</span><small>Trips</small></div>
+            <div><span>${st.photos || 0}</span><small>Moments</small></div>
+            <div><span>${st.gems || 0}</span><small>Places</small></div>
+            <div><span>${st.posts || 0}</span><small>Posts</small></div>
+            <div><span>${st.open_reports || 0}</span><small>Reports</small></div>
+        </div>
+        <div class="tn-admin-tabs">
+            <button type="button" class="${_tnAdminActiveTab === 'reports' ? 'active' : ''}" onclick="switchAdminTab('reports')">Reports (${st.open_reports || 0})</button>
+            <button type="button" class="${_tnAdminActiveTab === 'content' ? 'active' : ''}" onclick="switchAdminTab('content')">Content</button>
+            <button type="button" class="${_tnAdminActiveTab === 'users' ? 'active' : ''}" onclick="switchAdminTab('users')">Users</button>
+            <button type="button" class="${_tnAdminActiveTab === 'audit' ? 'active' : ''}" onclick="switchAdminTab('audit')">Audit</button>
+        </div>
+        <div class="tn-admin-list">${tabContent}</div>
+    `;
+}
+
+window.adminDeleteTarget = async function (targetType, targetId, reportId) {
+    if (!confirm(`Permanently delete this ${targetType}? This will be logged in the Admin Audit Log.`)) return;
+    const map = {
+        buddy_trip: `/api/buddy-trips/${encodeURIComponent(targetId)}`,
+        photo: `/api/photos/${encodeURIComponent(targetId)}`,
+        gem: `/api/hidden-gems/${encodeURIComponent(targetId)}`,
+        post: `/api/posts/${encodeURIComponent(targetId)}`
+    };
+    const url = map[targetType];
+    if (!url) return;
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch(url, { method: 'DELETE', headers: token ? { 'Authorization': `Bearer ${token}` } : {} });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || 'Delete failed.');
+        if (reportId) {
+            await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}/dismiss`, {
+                method: 'POST',
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+            }).catch(() => {});
+        }
+        if (window.showAppToast) window.showAppToast('Item deleted & logged.', 'success');
+        openAdminModerationModal(_tnAdminActiveTab);
+    } catch (e) {
+        alert(e.message || 'Delete failed.');
+    }
+};
+
+window.adminDismissReport = async function (reportId) {
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}/dismiss`, {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (!res.ok) throw new Error('Dismiss failed.');
+        openAdminModerationModal('reports');
+    } catch (e) {
+        alert(e.message || 'Failed to dismiss report.');
+    }
+};
+
+window.adminToggleSuspend = async function (userId, suspended) {
+    if (!confirm(suspended ? 'Suspend this user account from logging in and posting?' : 'Restore this user account?')) return;
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/suspend`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ suspended })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || 'Update failed.');
+        if (window.showAppToast) window.showAppToast(suspended ? 'User suspended.' : 'User restored.', 'success');
+        openAdminModerationModal('users');
+    } catch (e) {
+        alert(e.message || 'Action failed.');
     }
 };

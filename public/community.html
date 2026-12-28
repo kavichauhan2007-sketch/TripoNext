@@ -10,17 +10,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Community - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=310" defer></script>
+    <script src="app-updater.js?v=320" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=50">
+    <link rel="stylesheet" href="style.css?v=51">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=14">
+    <link rel="stylesheet" href="dark-mode.css?v=15">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -334,8 +334,11 @@
 
             container.innerHTML = photos.map(p => {
                 const pid = escPhoto(p.id);
-                const delBtn = p.is_mine
-                    ? `<button type="button" onclick="deletePhoto('${pid}')" style="background:rgba(220,38,38,0.12); border:1px solid rgba(220,38,38,0.32); color:#dc2626; border-radius:8px; padding:4px 8px; font-size:0.74rem; cursor:pointer;" title="Delete your moment"><i class="fa-solid fa-trash-can"></i></button>`
+                const delBtn = (p.is_mine || p.can_delete)
+                    ? `<button type="button" class="tn-admin-inline-del" onclick="deletePhoto('${pid}')" title="${p.is_mine ? 'Delete your moment' : 'Admin delete'}"><i class="fa-solid fa-trash-can"></i></button>`
+                    : '';
+                const repBtn = !p.is_mine
+                    ? `<button type="button" class="tn-report-inline-btn" onclick="if(window.reportCommunityContent) reportCommunityContent('photo', '${pid}', '${escPhoto(p.destination)}')" title="Report moment"><i class="fa-regular fa-flag"></i></button>`
                     : '';
                 return `
                 <div class="photo-moment-card" id="photo-card-${pid}">
@@ -355,6 +358,7 @@
                                 <span>${escPhoto(p.author_name || 'Traveler')}</span>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
+                                ${repBtn}
                                 ${delBtn}
                                 <button class="photo-like-btn" id="like-btn-${pid}" onclick="likePhoto('${pid}')">
                                     <i class="fa-solid fa-heart"></i>
@@ -510,7 +514,7 @@
             let posts = [];
 
             try {
-                const res = await fetch('/api/posts');
+                const res = await fetch('/api/posts', { headers: photoAuthHeaders(false) });
                 if (res.ok) {
                     posts = await res.json();
                 }
@@ -529,8 +533,24 @@
 
             allPosts.forEach(post => {
                 const time = post.timestamp ? new Date(post.timestamp).toLocaleString() : '';
-                container.innerHTML += createPostHTML(post.content, time, post.author_name, post.id);
+                container.innerHTML += createPostHTML(post.content, time, post.author_name, post.id, post.is_mine, post.can_delete);
             });
+        }
+
+        async function deleteCommunityPost(postId) {
+            if (!confirm('Delete this community post?')) return;
+            try {
+                const res = await fetch(`/api/posts/${encodeURIComponent(postId)}`, {
+                    method: 'DELETE',
+                    headers: photoAuthHeaders(false)
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(d.error || 'Could not delete post.');
+                if (window.showAppToast) window.showAppToast('Post deleted.', 'info');
+                loadFeed();
+            } catch (e) {
+                alert(e.message || 'Delete failed.');
+            }
         }
 
         async function submitFeedback() {
@@ -594,20 +614,27 @@
             }
         }
 
-        function createPostHTML(text, time, name, id = Date.now()) {
+        function createPostHTML(text, time, name, id = Date.now(), isMine = false, canDelete = false) {
             const escComm = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
             const safeNameAttr = escComm(String(name || 'Explorer').replace(/'/g, ''));
             const safeTextAttr = escComm(String(text || '').replace(/'/g, '').replace(/\n/g, ' '));
             const safeBody = escComm(String(text || '').replace(/<[^>]*>/g, ''));
             const safeAuthor = escComm(name || 'Explorer');
             const safeTime = escComm(time || '');
+            const sid = escComm(id);
             return `
-                <div class="post-card glassmorphism mb-3" id="post-${escComm(id)}" style="animation: slideUp 0.3s ease-out; background: rgba(48, 46, 92, 0.05);">
-                    <div class="post-header">
-                        <div class="avatar sm" style="background: var(--primary); display:flex; align-items:center; justify-content:center; color:#242346; font-weight:bold;">${escComm((name || 'T').charAt(0).toUpperCase())}</div>
-                        <div>
-                            <h4>${safeAuthor}</h4>
-                            <span class="text-sm text-muted">${safeTime}</span>
+                <div class="post-card glassmorphism mb-3" id="post-${sid}" style="animation: slideUp 0.3s ease-out; background: rgba(48, 46, 92, 0.05);">
+                    <div class="post-header" style="justify-content:space-between;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="avatar sm" style="background: var(--primary); display:flex; align-items:center; justify-content:center; color:#ffffff; font-weight:bold;">${escComm((name || 'T').charAt(0).toUpperCase())}</div>
+                            <div>
+                                <h4>${safeAuthor}</h4>
+                                <span class="text-sm text-muted">${safeTime}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            ${!isMine ? `<button type="button" class="tn-report-inline-btn" onclick="if(window.reportCommunityContent) reportCommunityContent('post', '${sid}', '${safeNameAttr}')" title="Report post"><i class="fa-regular fa-flag"></i></button>` : ''}
+                            ${(isMine || canDelete) ? `<button type="button" class="tn-admin-inline-del" onclick="deleteCommunityPost('${sid}')" title="${isMine ? 'Delete post' : 'Admin delete'}"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                         </div>
                     </div>
                     <div class="post-body mt-2">
@@ -753,7 +780,7 @@
                 href="javascript:void(0)" onclick="openHelpSupportModal()"
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
-    <script src="script.js?v=46"></script>
+    <script src="script.js?v=47"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

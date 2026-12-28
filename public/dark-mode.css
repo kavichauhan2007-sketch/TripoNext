@@ -2080,3 +2080,63 @@ html.dark-mode .trip-card button[onclick^="toggleTripCompletion"] {
     border-color: rgba(178, 182, 192, 0.25) !important;
     color: #E6E8EE !important;
 }
+
+/* v3.2.0 — Admin Moderation Panel & Report Controls Dark Mode */
+html.dark-mode .tn-admin-dialog {
+    background: #141519 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-admin-head h3,
+html.dark-mode .tn-admin-stats span,
+html.dark-mode .tn-admin-item-meta strong {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-admin-head p,
+html.dark-mode .tn-admin-stats small,
+html.dark-mode .tn-admin-item-meta small,
+html.dark-mode .tn-admin-empty {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .tn-admin-stats > div,
+html.dark-mode .tn-admin-item,
+html.dark-mode .tn-admin-tabs button:not(.active),
+html.dark-mode .tn-admin-btn-muted,
+html.dark-mode .tn-report-inline-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #D8DCE4 !important;
+}
+
+html.dark-mode .tn-admin-tabs button.active {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-admin-type-pill {
+    background: rgba(200, 16, 46, 0.2) !important;
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .tn-admin-badge {
+    background: rgba(200, 16, 46, 0.22) !important;
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .tn-admin-mfa-warn {
+    color: #fcd34d !important;
+}
+
+html.dark-mode .tn-admin-mfa-ok {
+    color: #6ee7b7 !important;
+}
+
+html.dark-mode .tn-admin-inline-del {
+    background: rgba(220, 38, 38, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.42) !important;
+    color: #fca5a5 !important;
+}
