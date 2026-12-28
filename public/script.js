@@ -435,7 +435,7 @@ window.tnGeocodePlace = async function (query) {
                 }
             }
         }
-    } catch (e) {}
+    } catch (e) { }
 
     // 2. Open-Meteo Geocoding API fallback (pick highest population match!)
     try {
@@ -450,7 +450,7 @@ window.tnGeocodePlace = async function (query) {
                 return { lat: Number(best.latitude), lon: Number(best.longitude), label };
             }
         }
-    } catch (e) {}
+    } catch (e) { }
 
     return null;
 };
@@ -610,7 +610,7 @@ async function planTrip(skipOriginPrompt = false) {
                         distBadge.style.display = 'inline-flex';
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         await savePromise;
 
@@ -3161,25 +3161,113 @@ window.renderMfaSettingsContent = function (statusData) {
     `;
 };
 
+// Shared MFA Re-auth Method State ('email_otp' | 'password')
+// Defaults automatically to 'email_otp' for OTP-only accounts so users never get stuck!
+let _mfaReauthMethod = 'email_otp';
+let _mfaReauthCooldown = null;
+
+function getDefaultMfaReauthMethod() {
+    const prov = (_userProfileCache && _userProfileCache.auth_provider) || '';
+    if (prov === 'otp') return 'email_otp';
+    return 'email_otp';
+}
+
+window.switchMfaReauthMethod = function (prefix, method) {
+    _mfaReauthMethod = method === 'password' ? 'password' : 'email_otp';
+    const otpBtn = document.getElementById(`${prefix}-tab-otp`);
+    const pwBtn = document.getElementById(`${prefix}-tab-pw`);
+    const otpBox = document.getElementById(`${prefix}-otp-box`);
+    const pwBox = document.getElementById(`${prefix}-pw-box`);
+    if (otpBtn) otpBtn.classList.toggle('active', _mfaReauthMethod === 'email_otp');
+    if (pwBtn) pwBtn.classList.toggle('active', _mfaReauthMethod === 'password');
+    if (otpBox) otpBox.style.display = _mfaReauthMethod === 'email_otp' ? 'block' : 'none';
+    if (pwBox) pwBox.style.display = _mfaReauthMethod === 'password' ? 'block' : 'none';
+};
+
+window.sendMfaReauthOtp = async function (prefix) {
+    const btn = document.getElementById(`${prefix}-send-otp-btn`);
+    const statusEl = document.getElementById(`${prefix}-otp-status`);
+    const token = localStorage.getItem('token');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+    }
+    try {
+        const res = await fetch('/api/auth/mfa/reauth-otp/send', {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            if (statusEl) { statusEl.textContent = data.error || 'Could not send code.'; statusEl.style.color = '#e11d48'; }
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-regular fa-envelope"></i> Send Code to My Email'; }
+            return;
+        }
+        if (statusEl) {
+            statusEl.textContent = `6-digit code sent to ${data.email_masked || 'your email'}. Expires in 5 min.`;
+            statusEl.style.color = '#10b981';
+        }
+        let left = 30;
+        clearInterval(_mfaReauthCooldown);
+        _mfaReauthCooldown = setInterval(() => {
+            left -= 1;
+            const liveBtn = document.getElementById(`${prefix}-send-otp-btn`);
+            if (!liveBtn) { clearInterval(_mfaReauthCooldown); return; }
+            if (left <= 0) {
+                clearInterval(_mfaReauthCooldown);
+                liveBtn.disabled = false;
+                liveBtn.innerHTML = '<i class="fa-regular fa-envelope"></i> Resend Code';
+            } else {
+                liveBtn.textContent = `Resend in ${left}s`;
+            }
+        }, 1000);
+    } catch (e) {
+        if (statusEl) { statusEl.textContent = 'Network error. Please retry.'; statusEl.style.color = '#e11d48'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-regular fa-envelope"></i> Send Code to My Email'; }
+    }
+};
+
+function renderMfaReauthFieldsHtml(prefix) {
+    return `
+        <div class="tn-mfa-reauth-tabs">
+            <button type="button" id="${prefix}-tab-otp" class="active" onclick="switchMfaReauthMethod('${prefix}', 'email_otp')">
+                <i class="fa-regular fa-envelope"></i> Email OTP
+            </button>
+            <button type="button" id="${prefix}-tab-pw" onclick="switchMfaReauthMethod('${prefix}', 'password')">
+                <i class="fa-solid fa-lock"></i> Password
+            </button>
+        </div>
+        <div id="${prefix}-otp-box" style="margin-bottom:0.85rem;">
+            <button type="button" id="${prefix}-send-otp-btn" class="tn-mfa-otp-send-btn" onclick="sendMfaReauthOtp('${prefix}')">
+                <i class="fa-regular fa-envelope"></i> Send Code to My Email
+            </button>
+            <div id="${prefix}-otp-status" style="font-size:0.74rem; color:#56557b; margin:6px 0;"></div>
+            <input type="text" id="${prefix}-otp-input" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit email code" style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none; font-size:0.95rem; letter-spacing:3px; text-align:center;">
+        </div>
+        <div id="${prefix}-pw-box" style="display:none; margin-bottom:0.85rem;">
+            <input type="password" id="${prefix}-pass" placeholder="Enter Current Password" style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none; font-size:0.95rem;">
+        </div>
+    `;
+}
+
 // 1. Enrollment Flow
 window.startEnrollmentFlow = function () {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
+    _mfaReauthMethod = getDefaultMfaReauthMethod();
 
     container.innerHTML = `
     <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.1); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
-            <i class="fa-solid fa-key"></i> Step 1: Re-authenticate
+        <h4 style="margin:0 0 0.5rem 0; font-size:0.95rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
+            <i class="fa-solid fa-key"></i> Step 1: Verify It's You
         </h4>
-        <p style="font-size:0.82rem; color:#56557b; margin:0 0 1rem 0;">
-            Please enter your current account password to begin setting up Two-Factor Authentication.
+        <p style="font-size:0.82rem; color:#56557b; margin:0 0 0.85rem 0;">
+            Logged in with OTP? Use <strong>Email OTP</strong> below (no password needed).
         </p>
-        <div style="margin-bottom:1rem;">
-            <input type="password" id="mfa-enroll-pass" placeholder="Enter Current Password" style="width:100%; padding:0.75rem 1rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none; font-size:0.95rem;">
-        </div>
+        ${renderMfaReauthFieldsHtml('mfa-enroll')}
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitEnrollPassword()" id="mfa-enroll-pass-btn" style="background:var(--primary); border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button type="button" onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button type="button" onclick="submitEnrollPassword()" id="mfa-enroll-pass-btn" style="background:var(--primary); border:none; color:#ffffff; padding:0.55rem 1.2rem; border-radius:8px; font-weight:700; cursor:pointer;">
                 Continue <i class="fa-solid fa-arrow-right" style="margin-left:4px;"></i>
             </button>
         </div>
@@ -3188,11 +3276,21 @@ window.startEnrollmentFlow = function () {
 };
 
 window.submitEnrollPassword = async function () {
-    const passInput = document.getElementById('mfa-enroll-pass');
-    const pass = passInput ? passInput.value : '';
-    if (!pass) {
-        showAppToast('Please enter your password to continue', 'error');
-        return;
+    const payload = {};
+    if (_mfaReauthMethod === 'email_otp') {
+        const otp = (document.getElementById('mfa-enroll-otp-input')?.value || '').replace(/\D/g, '').trim();
+        if (otp.length !== 6) {
+            showAppToast('Enter the 6-digit code sent to your email.', 'error');
+            return;
+        }
+        payload.email_otp = otp;
+    } else {
+        const pass = document.getElementById('mfa-enroll-pass')?.value || '';
+        if (!pass) {
+            showAppToast('Please enter your password or switch to Email OTP.', 'error');
+            return;
+        }
+        payload.current_password = pass;
     }
 
     const btn = document.getElementById('mfa-enroll-pass-btn');
@@ -3208,7 +3306,7 @@ window.submitEnrollPassword = async function () {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ current_password: pass })
+            body: JSON.stringify(payload)
         });
         const data = await res.json();
         btn.disabled = false;
@@ -3217,7 +3315,7 @@ window.submitEnrollPassword = async function () {
         if (res.ok) {
             renderEnrollmentQrStep(data);
         } else {
-            showAppToast(data.error || 'Password verification failed', 'error');
+            showAppToast(data.error || 'Verification failed', 'error');
         }
     } catch (e) {
         btn.disabled = false;
@@ -3354,30 +3452,28 @@ window.renderRecoveryCodesDisplay = function (codes, isInitial = false) {
     `;
 };
 
-// 2. Disable Flow
+// 2. Disable Flow (supports Email OTP OR Password!)
 window.startDisableMfaFlow = function () {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
+    _mfaReauthMethod = getDefaultMfaReauthMethod();
 
     container.innerHTML = `
     <div style="background:rgba(141, 185, 240, 0.08); border:1px solid rgba(141, 185, 240, 0.25); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#e89a7e; display:flex; align-items:center; gap:6px;">
+        <h4 style="margin:0 0 0.5rem 0; font-size:0.95rem; color:#e89a7e; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-triangle-exclamation"></i> Turn Off Two-Factor Authentication
         </h4>
-        <p style="font-size:0.82rem; color:#5b7ec2; margin:0 0 1rem 0; line-height:1.4;">
-            This will remove the extra security protection from your account. To confirm, enter your current password and a 6-digit authenticator code (or backup code).
+        <p style="font-size:0.82rem; color:#56557b; margin:0 0 0.85rem 0; line-height:1.4;">
+            Verify with Email OTP (or password) plus your 6-digit authenticator code (or backup code).
         </p>
-        <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Current Password</label>
-            <input type="password" id="mfa-disable-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
-        </div>
+        ${renderMfaReauthFieldsHtml('mfa-disable')}
         <div style="margin-bottom:1rem;">
             <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Authenticator Code or Backup Code</label>
             <input type="text" id="mfa-disable-code" placeholder="6-digit code or XXXX-XXXX" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitDisableMfa()" id="mfa-disable-btn" style="background:#e28c6f; border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button type="button" onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button type="button" onclick="submitDisableMfa()" id="mfa-disable-btn" style="background:#dc2626; border:none; color:#ffffff; padding:0.5rem 1.2rem; border-radius:8px; font-weight:700; cursor:pointer;">
                 Disable Protection
             </button>
         </div>
@@ -3386,12 +3482,22 @@ window.startDisableMfaFlow = function () {
 };
 
 window.submitDisableMfa = async function () {
-    const current_password = document.getElementById('mfa-disable-pass')?.value || '';
     const code = document.getElementById('mfa-disable-code')?.value || '';
-
-    if (!current_password || !code) {
-        showAppToast('Please provide both password and verification code', 'error');
-        return;
+    const payload = { code };
+    if (_mfaReauthMethod === 'email_otp') {
+        const otp = (document.getElementById('mfa-disable-otp-input')?.value || '').replace(/\D/g, '').trim();
+        if (otp.length !== 6 || !code) {
+            showAppToast('Enter both the 6-digit email code and authenticator code.', 'error');
+            return;
+        }
+        payload.email_otp = otp;
+    } else {
+        const current_password = document.getElementById('mfa-disable-pass')?.value || '';
+        if (!current_password || !code) {
+            showAppToast('Enter both password and authenticator code.', 'error');
+            return;
+        }
+        payload.current_password = current_password;
     }
 
     const btn = document.getElementById('mfa-disable-btn');
@@ -3407,7 +3513,7 @@ window.submitDisableMfa = async function () {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ current_password, code })
+            body: JSON.stringify(payload)
         });
         const data = await res.json();
         btn.disabled = false;
@@ -3426,30 +3532,28 @@ window.submitDisableMfa = async function () {
     }
 };
 
-// 3. Regenerate Recovery Codes Flow
+// 3. Regenerate Recovery Codes Flow (supports Email OTP OR Password!)
 window.startRegenerateCodesFlow = function () {
     const container = document.getElementById('mfa-action-container');
     if (!container) return;
+    _mfaReauthMethod = getDefaultMfaReauthMethod();
 
     container.innerHTML = `
     <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.1); border-radius:14px; padding:1.2rem;">
-        <h4 style="margin:0 0 0.8rem 0; font-size:0.95rem; color:#5b7ec2; display:flex; align-items:center; gap:6px;">
+        <h4 style="margin:0 0 0.5rem 0; font-size:0.95rem; color:#5b7ec2; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-rotate"></i> Regenerate Backup Recovery Codes
         </h4>
-        <p style="font-size:0.82rem; color:#5b7ec2; margin:0 0 1rem 0; line-height:1.4;">
-            Generating new recovery codes will instantly invalidate all previous codes. Enter your password to continue.
+        <p style="font-size:0.82rem; color:#56557b; margin:0 0 0.85rem 0; line-height:1.4;">
+            Generating new codes invalidates all old backup codes. Verify via Email OTP or password below.
         </p>
-        <div style="margin-bottom:0.8rem;">
-            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Current Password</label>
-            <input type="password" id="mfa-regen-pass" placeholder="Account Password" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
-        </div>
+        ${renderMfaReauthFieldsHtml('mfa-regen')}
         <div style="margin-bottom:1rem;">
-            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Authenticator 6-Digit Code (Optional verification)</label>
+            <label style="font-size:0.75rem; color:#56557b; display:block; margin-bottom:4px;">Authenticator 6-Digit Code (Optional)</label>
             <input type="text" id="mfa-regen-code" placeholder="000000" maxlength="6" inputmode="numeric" style="width:100%; padding:0.65rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-            <button onclick="submitRegenerateCodes()" id="mfa-regen-btn" style="background:#302e5c; border:none; color:#242346; padding:0.5rem 1.2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+            <button type="button" onclick="openMfaSettingsModal()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
+            <button type="button" onclick="submitRegenerateCodes()" id="mfa-regen-btn" style="background:#302e5c; border:none; color:#ffffff; padding:0.5rem 1.2rem; border-radius:8px; font-weight:700; cursor:pointer;">
                 Generate New Codes
             </button>
         </div>
@@ -3458,12 +3562,22 @@ window.startRegenerateCodesFlow = function () {
 };
 
 window.submitRegenerateCodes = async function () {
-    const current_password = document.getElementById('mfa-regen-pass')?.value || '';
     const code = document.getElementById('mfa-regen-code')?.value || '';
-
-    if (!current_password) {
-        showAppToast('Please enter your account password', 'error');
-        return;
+    const payload = { code };
+    if (_mfaReauthMethod === 'email_otp') {
+        const otp = (document.getElementById('mfa-regen-otp-input')?.value || '').replace(/\D/g, '').trim();
+        if (otp.length !== 6) {
+            showAppToast('Enter the 6-digit email verification code.', 'error');
+            return;
+        }
+        payload.email_otp = otp;
+    } else {
+        const current_password = document.getElementById('mfa-regen-pass')?.value || '';
+        if (!current_password) {
+            showAppToast('Please enter your account password or switch to Email OTP.', 'error');
+            return;
+        }
+        payload.current_password = current_password;
     }
 
     const btn = document.getElementById('mfa-regen-btn');
@@ -3479,7 +3593,7 @@ window.submitRegenerateCodes = async function () {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ current_password, code })
+            body: JSON.stringify(payload)
         });
         const data = await res.json();
         btn.disabled = false;
@@ -5763,7 +5877,7 @@ window.startVoiceListeningInModal = function () {
 
     try {
         if (_tnVoiceRec) {
-            try { _tnVoiceRec.stop(); } catch (e) {}
+            try { _tnVoiceRec.stop(); } catch (e) { }
         }
         const rec = new SpeechRecognition();
         _tnVoiceRec = rec;
@@ -6722,7 +6836,7 @@ window.loadNotifications = async function () {
                 }));
             }
         }
-    } catch (e) {}
+    } catch (e) { }
 
     let localNotifs = getStoredNotifications();
     // Filter out any old dummy default IDs cached on upgraded phones
@@ -7759,7 +7873,7 @@ window.detectOriginFromGps = function (onSuccess) {
                         cityLabel = p.city || p.district || p.town || p.county || p.name || p.state || cityLabel;
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             if (originInput) originInput.value = cityLabel;
             if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_user_origin', cityLabel);
@@ -7881,7 +7995,7 @@ window.openOriginMapPickerModal = function (onConfirm) {
                     const p = data && data.features && data.features[0] && data.features[0].properties;
                     if (p) label = p.city || p.district || p.town || p.county || p.name || p.state || label;
                 }
-            } catch (e) {}
+            } catch (e) { }
             _tnOriginPickerSelected = { label, lat, lon };
             if (lbl) lbl.textContent = `Selected: ${label}`;
         };

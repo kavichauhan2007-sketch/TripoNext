@@ -2140,3 +2140,41 @@ html.dark-mode .tn-admin-inline-del {
     border-color: rgba(248, 113, 113, 0.42) !important;
     color: #fca5a5 !important;
 }
+
+/* v3.3.0 — MFA Email OTP Re-auth & Forgot Password Dark Mode */
+html.dark-mode .tn-forgot-link {
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .tn-mfa-reauth-tabs {
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.dark-mode .tn-mfa-reauth-tabs button:not(.active) {
+    color: #B8BCC6 !important;
+}
+
+html.dark-mode .tn-mfa-reauth-tabs button.active {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-mfa-otp-send-btn {
+    background: rgba(200, 16, 46, 0.16) !important;
+    border-color: rgba(255, 92, 117, 0.42) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #mfa-settings-modal input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.28) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode #mfa-enroll-pass-btn,
+html.dark-mode #mfa-disable-btn,
+html.dark-mode #mfa-regen-btn {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}

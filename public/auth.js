@@ -716,8 +716,10 @@ function toggleAuth() {
     const loginBox = document.getElementById('login-box');
     const registerBox = document.getElementById('register-box');
     const mfaBox = document.getElementById('mfa-box');
+    const forgotBox = document.getElementById('forgot-box');
 
     if (mfaBox) mfaBox.style.display = 'none';
+    if (forgotBox) forgotBox.style.display = 'none';
 
     if (loginBox.style.display === 'none') {
         loginBox.style.display = 'block';
@@ -727,6 +729,162 @@ function toggleAuth() {
         registerBox.style.display = 'block';
     }
 }
+
+// ========================================================
+// FORGOT / SET PASSWORD FLOW (EMAIL OTP)
+// ========================================================
+let _forgotEmail = '';
+let _forgotCooldownTimer = null;
+
+function setForgotBanner(msg, type = 'info') {
+    const b = document.getElementById('forgot-status-banner');
+    if (!b) return;
+    if (!msg) { b.style.display = 'none'; return; }
+    b.textContent = msg;
+    b.className = `otp-status-banner ${type}`;
+    b.style.display = 'block';
+}
+
+function startForgotResendCooldown() {
+    const btn = document.getElementById('forgot-resend-btn');
+    if (!btn) return;
+    let left = 30;
+    btn.disabled = true;
+    btn.textContent = `Resend in ${left}s`;
+    clearInterval(_forgotCooldownTimer);
+    _forgotCooldownTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+            clearInterval(_forgotCooldownTimer);
+            btn.disabled = false;
+            btn.textContent = 'Resend Code';
+        } else {
+            btn.textContent = `Resend in ${left}s`;
+        }
+    }, 1000);
+}
+
+window.openForgotPasswordBox = function () {
+    const loginBox = document.getElementById('login-box');
+    const registerBox = document.getElementById('register-box');
+    const mfaBox = document.getElementById('mfa-box');
+    const forgotBox = document.getElementById('forgot-box');
+    if (loginBox) loginBox.style.display = 'none';
+    if (registerBox) registerBox.style.display = 'none';
+    if (mfaBox) mfaBox.style.display = 'none';
+    if (forgotBox) forgotBox.style.display = 'block';
+    const preEmail = (document.getElementById('login-email')?.value || '').trim();
+    const fe = document.getElementById('forgot-email');
+    if (preEmail && fe && !fe.value) fe.value = preEmail;
+    window.resetForgotStep();
+};
+
+window.closeForgotPasswordBox = function () {
+    clearInterval(_forgotCooldownTimer);
+    const forgotBox = document.getElementById('forgot-box');
+    const loginBox = document.getElementById('login-box');
+    if (forgotBox) forgotBox.style.display = 'none';
+    if (loginBox) loginBox.style.display = 'block';
+};
+
+window.resetForgotStep = function () {
+    clearInterval(_forgotCooldownTimer);
+    const reqF = document.getElementById('forgot-request-form');
+    const confF = document.getElementById('forgot-confirm-form');
+    if (reqF) reqF.style.display = 'block';
+    if (confF) confF.style.display = 'none';
+    setForgotBanner('');
+};
+
+async function sendForgotResetOtp(email) {
+    const btn = document.getElementById('forgot-send-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...'; }
+    try {
+        const res = await fetch('/api/auth/password/reset/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            setForgotBanner(data.error || 'Could not send reset code.', 'error');
+            return false;
+        }
+        _forgotEmail = email;
+        document.getElementById('forgot-request-form').style.display = 'none';
+        document.getElementById('forgot-confirm-form').style.display = 'block';
+        setForgotBanner(data.message || 'Check your email for the 6-digit reset code.', 'success');
+        startForgotResendCooldown();
+        const codeEl = document.getElementById('forgot-code');
+        if (codeEl) codeEl.focus();
+        return true;
+    } catch (e) {
+        setForgotBanner('Network error. Please try again.', 'error');
+        return false;
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="margin-right: 6px;"></i> Send Reset Code'; }
+    }
+}
+
+window.resendForgotOtp = function () {
+    if (_forgotEmail) sendForgotResetOtp(_forgotEmail);
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const reqForm = document.getElementById('forgot-request-form');
+    const confForm = document.getElementById('forgot-confirm-form');
+    if (reqForm) {
+        reqForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = (document.getElementById('forgot-email')?.value || '').trim().toLowerCase();
+            if (!email) return;
+            await sendForgotResetOtp(email);
+        });
+    }
+    if (confForm) {
+        confForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = (document.getElementById('forgot-code')?.value || '').replace(/\D/g, '').trim();
+            const pw = document.getElementById('forgot-new-password')?.value || '';
+            const cpw = document.getElementById('forgot-confirm-password')?.value || '';
+            if (code.length !== 6) {
+                setForgotBanner('Please enter the 6-digit code from your email.', 'error');
+                return;
+            }
+            if (pw.length < 6) {
+                setForgotBanner('Password must be at least 6 characters long.', 'error');
+                return;
+            }
+            if (pw !== cpw) {
+                setForgotBanner('Both password fields do not match.', 'error');
+                return;
+            }
+            const btn = document.getElementById('forgot-confirm-btn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'; }
+            try {
+                const res = await fetch('/api/auth/password/reset/confirm', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: _forgotEmail, code, new_password: pw })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setForgotBanner(data.error || 'Could not reset password.', 'error');
+                    return;
+                }
+                const loginEmail = document.getElementById('login-email');
+                if (loginEmail) loginEmail.value = _forgotEmail;
+                alert(data.message || 'Password updated! You can now sign in with your new password.');
+                window.closeForgotPasswordBox();
+                if (typeof window.switchLoginMethod === 'function') window.switchLoginMethod('password');
+            } catch (err) {
+                setForgotBanner('Network error. Please try again.', 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Save New Password'; }
+            }
+        });
+    }
+});
 
 window.loginAsGuest = function() {
     showAuthAlert('Please sign in or create your personal account so your trips, bookings, and profile photo stay completely private.');

@@ -386,13 +386,13 @@ app.post('/api/login', authRateLimit, async (req, res) => {
 // ========================================================
 // PASSWORDLESS EMAIL OTP LOGIN / SIGN-UP APIS
 // ========================================================
-async function sendLoginOtpEmail(toEmail, otp) {
+async function sendLoginOtpEmail(toEmail, otp, customTitle = 'TripoNext Login Code', customDesc = 'Use this 6-digit verification code to sign in to your private TripoNext account.') {
     const fromEmail = process.env.EMAIL_FROM || 'TripoNext <onboarding@resend.dev>';
-    const subject = `${otp} is your TripoNext login code`;
+    const subject = `${otp} is your ${customTitle}`;
     const html = `
         <div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;padding:24px;border-radius:16px;background:#f4f7fc;color:#1c1b3a;">
-            <h2 style="margin:0 0 8px;">TripoNext Login Code</h2>
-            <p style="margin:0 0 18px;color:#4a4e69;">Use this 6-digit verification code to sign in to your private TripoNext account. It expires in <strong>5 minutes</strong>.</p>
+            <h2 style="margin:0 0 8px;">${customTitle}</h2>
+            <p style="margin:0 0 18px;color:#4a4e69;">${customDesc} It expires in <strong>5 minutes</strong>.</p>
             <div style="font-size:32px;letter-spacing:8px;font-weight:800;text-align:center;padding:16px;background:#ffffff;border:1px solid #d7e0f0;border-radius:12px;color:#1c1b3a;">${otp}</div>
             <p style="margin:18px 0 0;font-size:12px;color:#6c728a;">If you did not request this code, you can safely ignore this email.</p>
         </div>
@@ -684,27 +684,240 @@ app.get(['/api/auth/mfa/status', '/auth/mfa/status'], authenticateToken, async (
     }
 });
 
-// 2. POST /api/auth/mfa/enroll - Initiate enrollment with password re-authentication
-app.post(['/api/auth/mfa/enroll', '/auth/mfa/enroll'], authenticateToken, async (req, res) => {
-    const { current_password } = req.body;
-    if (!current_password) {
-        return res.status(400).json({ error: 'Current password is required to enable Two-Factor Authentication' });
+// ========================================================
+// FORGOT PASSWORD (EMAIL OTP) & SET PASSWORD APIS
+// ========================================================
+app.post('/api/auth/password/reset/request', authRateLimit, async (req, res) => {
+    const emailRaw = (req.body && req.body.email) ? String(req.body.email).trim().toLowerCase() : '';
+    if (!emailRaw || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
+        return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+    const genericResp = {
+        success: true,
+        message: 'If an account exists for that email, a 6-digit password reset code has been sent.'
+    };
+    try {
+        const user = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
+        if (!user || user.is_suspended) return res.json(genericResp);
+
+        const prev = await db.find('password_reset_otps', [
+            { field: 'user_id', op: '==', value: String(user.id) },
+            { field: 'consumed', op: '==', value: 0 }
+        ]);
+        const latest = prev.sort((a, b) => Number(b.created_ts || 0) - Number(a.created_ts || 0))[0];
+        if (latest && (Date.now() - Number(latest.created_ts || 0)) < 30000) {
+            return res.status(429).json({ error: 'Please wait 30 seconds before requesting another reset code.' });
+        }
+        for (const old of prev) {
+            await db.update('password_reset_otps', old.id, { consumed: 1 });
+        }
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const salt = crypto.randomBytes(16).toString('hex');
+        const otpHash = crypto.createHash('sha256').update(`${otp}:${salt}`).digest('hex');
+
+        await db.insert('password_reset_otps', {
+            user_id: String(user.id),
+            email: emailRaw,
+            otp_hash: otpHash,
+            salt,
+            expires_at: Date.now() + 5 * 60 * 1000,
+            attempts_left: 5,
+            consumed: 0,
+            created_ts: Date.now()
+        });
+
+        const delivery = await sendLoginOtpEmail(
+            emailRaw,
+            otp,
+            'TripoNext Password Reset Code',
+            'Use this 6-digit verification code to set or reset your TripoNext account password.'
+        );
+        if (!delivery.sent) {
+            return res.status(503).json({ error: 'Email service is not configured on the server yet.' });
+        }
+        return res.json(genericResp);
+    } catch (e) {
+        console.error('Password reset request error:', e.message);
+        return res.status(502).json({ error: 'Failed to send reset code. Please try again in a moment.' });
+    }
+});
+
+app.post('/api/auth/password/reset/confirm', authRateLimit, async (req, res) => {
+    const emailRaw = (req.body && req.body.email) ? String(req.body.email).trim().toLowerCase() : '';
+    const codeRaw = (req.body && req.body.code) ? String(req.body.code).replace(/\D/g, '').trim() : '';
+    const newPassword = (req.body && req.body.new_password) ? String(req.body.new_password) : '';
+
+    if (!emailRaw || !/^\d{6}$/.test(codeRaw)) {
+        return res.status(400).json({ error: 'Valid email and 6-digit reset code are required.' });
+    }
+    if (newPassword.length < 6) {
+        return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
     }
 
+    try {
+        const user = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
+        if (!user || user.is_suspended) {
+            return res.status(400).json({ error: 'Invalid or expired reset code.' });
+        }
+        const recs = await db.find('password_reset_otps', [
+            { field: 'user_id', op: '==', value: String(user.id) },
+            { field: 'consumed', op: '==', value: 0 }
+        ]);
+        const otpRecord = recs.sort((a, b) => Number(b.created_ts || 0) - Number(a.created_ts || 0))[0];
+        if (!otpRecord) return res.status(400).json({ error: 'No active reset code found. Please request a new code.' });
+        if (Date.now() > Number(otpRecord.expires_at || 0)) {
+            await db.update('password_reset_otps', otpRecord.id, { consumed: 1 });
+            return res.status(400).json({ error: 'Reset code has expired. Please request a new one.' });
+        }
+        if (Number(otpRecord.attempts_left || 0) <= 0) {
+            await db.update('password_reset_otps', otpRecord.id, { consumed: 1 });
+            return res.status(429).json({ error: 'Too many invalid attempts. Please request a new code.' });
+        }
+
+        const expected = Buffer.from(String(otpRecord.otp_hash), 'hex');
+        const actual = Buffer.from(crypto.createHash('sha256').update(`${codeRaw}:${otpRecord.salt}`).digest('hex'), 'hex');
+        const matches = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+        if (!matches) {
+            const left = Math.max(0, Number(otpRecord.attempts_left || 1) - 1);
+            await db.update('password_reset_otps', otpRecord.id, { attempts_left: left, consumed: left <= 0 ? 1 : 0 });
+            return res.status(401).json({
+                error: left > 0 ? `Incorrect code. ${left} attempt(s) left.` : 'Maximum attempts exceeded. Please request a new code.'
+            });
+        }
+
+        await db.update('password_reset_otps', otpRecord.id, { consumed: 1 });
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await db.update('users', user.id, { password: hashedPassword, auth_provider: 'both' });
+
+        mfaService.logAuditEvent(db, {
+            userId: user.id,
+            event: 'PASSWORD_RESET_SUCCESS',
+            status: 'SUCCESS',
+            req
+        });
+        return res.json({ success: true, message: 'Password updated! You can now sign in with your new password.' });
+    } catch (e) {
+        console.error('Password reset confirm error:', e.message);
+        return res.status(500).json({ error: 'Server error resetting password.' });
+    }
+});
+
+// Helper: Verify logged-in user identity via EITHER current_password OR email_otp (supports OTP-only accounts!)
+async function verifyMfaReauth(user, body = {}) {
+    const emailOtpRaw = body && body.email_otp ? String(body.email_otp).replace(/\D/g, '').trim() : '';
+    const currentPassword = body && body.current_password ? String(body.current_password) : '';
+
+    if (emailOtpRaw) {
+        if (!/^\d{6}$/.test(emailOtpRaw)) {
+            return { ok: false, status: 400, error: 'Please enter the 6-digit email verification code.' };
+        }
+        const recs = await db.find('mfa_reauth_otps', [
+            { field: 'user_id', op: '==', value: String(user.id) },
+            { field: 'consumed', op: '==', value: 0 }
+        ]);
+        const otpRecord = recs.sort((a, b) => Number(b.created_ts || 0) - Number(a.created_ts || 0))[0];
+        if (!otpRecord) return { ok: false, status: 400, error: 'No active verification code found. Tap "Send Code to Email" first.' };
+        if (Date.now() > Number(otpRecord.expires_at || 0)) {
+            await db.update('mfa_reauth_otps', otpRecord.id, { consumed: 1 });
+            return { ok: false, status: 400, error: 'Email code expired. Please send a fresh code.' };
+        }
+        if (Number(otpRecord.attempts_left || 0) <= 0) {
+            await db.update('mfa_reauth_otps', otpRecord.id, { consumed: 1 });
+            return { ok: false, status: 429, error: 'Too many invalid attempts. Please send a fresh code.' };
+        }
+        const expected = Buffer.from(String(otpRecord.otp_hash), 'hex');
+        const actual = Buffer.from(crypto.createHash('sha256').update(`${emailOtpRaw}:${otpRecord.salt}`).digest('hex'), 'hex');
+        const matches = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+        if (!matches) {
+            const left = Math.max(0, Number(otpRecord.attempts_left || 1) - 1);
+            await db.update('mfa_reauth_otps', otpRecord.id, { attempts_left: left, consumed: left <= 0 ? 1 : 0 });
+            return { ok: false, status: 401, error: left > 0 ? `Incorrect email code. ${left} attempt(s) left.` : 'Maximum attempts exceeded. Please request a new code.' };
+        }
+        await db.update('mfa_reauth_otps', otpRecord.id, { consumed: 1 });
+        return { ok: true, method: 'email_otp' };
+    }
+
+    if (currentPassword) {
+        const validPassword = await bcrypt.compare(currentPassword, user.password);
+        if (!validPassword) {
+            return { ok: false, status: 401, error: 'Incorrect password. Re-authentication failed (or verify via Email OTP).' };
+        }
+        return { ok: true, method: 'password' };
+    }
+
+    return { ok: false, status: 400, error: 'Verify with your Email OTP code or current password to continue.' };
+}
+
+// POST /api/auth/mfa/reauth-otp/send - Sends a 6-digit security code to the logged-in user's own email
+app.post(['/api/auth/mfa/reauth-otp/send', '/auth/mfa/reauth-otp/send'], authenticateToken, async (req, res) => {
+    try {
+        const user = await db.get('users', req.user.id);
+        if (!user) return res.status(404).json({ error: 'Account not found.' });
+
+        const prev = await db.find('mfa_reauth_otps', [
+            { field: 'user_id', op: '==', value: String(user.id) },
+            { field: 'consumed', op: '==', value: 0 }
+        ]);
+        const latest = prev.sort((a, b) => Number(b.created_ts || 0) - Number(a.created_ts || 0))[0];
+        if (latest && (Date.now() - Number(latest.created_ts || 0)) < 30000) {
+            return res.status(429).json({ error: 'Please wait 30 seconds before resending the code.' });
+        }
+        for (const old of prev) {
+            await db.update('mfa_reauth_otps', old.id, { consumed: 1 });
+        }
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const salt = crypto.randomBytes(16).toString('hex');
+        const otpHash = crypto.createHash('sha256').update(`${otp}:${salt}`).digest('hex');
+
+        await db.insert('mfa_reauth_otps', {
+            user_id: String(user.id),
+            email: String(user.email || '').toLowerCase(),
+            otp_hash: otpHash,
+            salt,
+            expires_at: Date.now() + 5 * 60 * 1000,
+            attempts_left: 5,
+            consumed: 0,
+            created_ts: Date.now()
+        });
+
+        const delivery = await sendLoginOtpEmail(
+            user.email,
+            otp,
+            'TripoNext 2FA Verification Code',
+            'Use this 6-digit security code to verify your identity for Two-Factor Authentication settings.'
+        );
+        if (!delivery.sent) {
+            return res.status(503).json({ error: 'Email service is not configured on the server yet.' });
+        }
+        return res.json({
+            success: true,
+            email_masked: mfaService.maskEmail(user.email),
+            expires_in: 300
+        });
+    } catch (e) {
+        console.error('MFA reauth OTP error:', e.message);
+        return res.status(502).json({ error: 'Failed to send verification code. Please try again.' });
+    }
+});
+
+// 2. POST /api/auth/mfa/enroll - Initiate enrollment with Email OTP OR password re-authentication
+app.post(['/api/auth/mfa/enroll', '/auth/mfa/enroll'], authenticateToken, async (req, res) => {
     try {
         const user = await db.get('users', req.user.id);
         if (!user) return res.status(500).json({ error: 'User record not found' });
 
-        const validPassword = await bcrypt.compare(current_password, user.password);
-        if (!validPassword) {
+        const reauth = await verifyMfaReauth(user, req.body);
+        if (!reauth.ok) {
             mfaService.logAuditEvent(db, {
                 userId: user.id,
                 event: 'MFA_ENROLL_FAILED',
                 status: 'FAILED',
                 req,
-                details: { reason: 'Incorrect current password' }
+                details: { reason: reauth.error }
             });
-            return res.status(401).json({ error: 'Incorrect password. Re-authentication failed.' });
+            return res.status(reauth.status).json({ error: reauth.error });
         }
 
         const secret = mfaService.generateTotpSecret();
@@ -987,23 +1200,23 @@ app.post(['/api/auth/mfa/verify', '/auth/mfa/verify'], async (req, res) => {
     });
 });
 
-// 5. POST /api/auth/mfa/disable - Disable MFA after re-authentication & verification
+// 5. POST /api/auth/mfa/disable - Disable MFA after Email OTP OR password re-authentication & verification
 app.post(['/api/auth/mfa/disable', '/auth/mfa/disable'], authenticateToken, async (req, res) => {
-    const { current_password, code } = req.body;
-    if (!current_password || !code) {
-        return res.status(400).json({ error: 'Password and current authenticator code are required to disable MFA' });
+    const { code } = req.body || {};
+    if (!code) {
+        return res.status(400).json({ error: 'Current authenticator or backup code is required to disable MFA' });
     }
 
     try {
         const user = await db.get('users', req.user.id);
         if (!user) return res.status(500).json({ error: 'User not found' });
-        if (!user.mfa_enabled) {
+        if (!user.mfa_enabled || String(user.mfa_enabled) === '0') {
             return res.status(400).json({ error: 'MFA is not currently enabled on this account' });
         }
 
-        const validPassword = await bcrypt.compare(current_password, user.password);
-        if (!validPassword) {
-            return res.status(401).json({ error: 'Incorrect password' });
+        const reauth = await verifyMfaReauth(user, req.body);
+        if (!reauth.ok) {
+            return res.status(reauth.status).json({ error: reauth.error });
         }
 
         const plainSecret = mfaService.decryptSecret(user.mfa_secret_encrypted);
@@ -1055,23 +1268,20 @@ app.post(['/api/auth/mfa/disable', '/auth/mfa/disable'], authenticateToken, asyn
     }
 });
 
-// 6. POST /api/auth/mfa/recovery-codes/regenerate - Invalidate and regenerate recovery codes
+// 6. POST /api/auth/mfa/recovery-codes/regenerate - Invalidate and regenerate recovery codes (Email OTP OR password)
 app.post(['/api/auth/mfa/recovery-codes/regenerate', '/auth/mfa/recovery-codes/regenerate'], authenticateToken, async (req, res) => {
-    const { current_password, code } = req.body;
-    if (!current_password) {
-        return res.status(400).json({ error: 'Current password is required to regenerate recovery codes' });
-    }
+    const { code } = req.body || {};
 
     try {
         const user = await db.get('users', req.user.id);
         if (!user) return res.status(500).json({ error: 'User not found' });
-        if (!user.mfa_enabled) {
+        if (!user.mfa_enabled || String(user.mfa_enabled) === '0') {
             return res.status(400).json({ error: 'MFA is not enabled on this account' });
         }
 
-        const validPassword = await bcrypt.compare(current_password, user.password);
-        if (!validPassword) {
-            return res.status(401).json({ error: 'Incorrect password' });
+        const reauth = await verifyMfaReauth(user, req.body);
+        if (!reauth.ok) {
+            return res.status(reauth.status).json({ error: reauth.error });
         }
 
         if (code) {
@@ -2337,7 +2547,8 @@ app.get('/api/user/profile', authenticateToken, async (req, res) => {
             privacy_hide_email: user.privacy_hide_email !== false,
             privacy_private_trips: user.privacy_private_trips !== false,
             is_admin: !user.is_suspended && isAdminEmail(user.email),
-            mfa_enabled: Number(user.mfa_enabled) === 1 || user.mfa_enabled === true
+            mfa_enabled: Number(user.mfa_enabled) === 1 || user.mfa_enabled === true,
+            auth_provider: user.auth_provider || 'password'
         });
     } catch (e) {
         res.status(500).json({ error: 'Database error reading profile' });
@@ -2448,7 +2659,9 @@ app.delete('/api/user/account', authenticateToken, async (req, res) => {
             { col: 'mfa_challenges', field: 'user_id' },
             { col: 'mfa_audit_logs', field: 'user_id' },
             { col: 'mfa_pending_enrollments', field: 'user_id' },
-            { col: 'mfa_email_otps', field: 'user_id' }
+            { col: 'mfa_email_otps', field: 'user_id' },
+            { col: 'mfa_reauth_otps', field: 'user_id' },
+            { col: 'password_reset_otps', field: 'user_id' }
         ];
         for (const item of ownedCollections) {
             const rows = await db.find(item.col, [{ field: item.field, op: '==', value: userId }]);

@@ -10,17 +10,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Login - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=320" defer></script>
+    <script src="app-updater.js?v=330" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=51">
+    <link rel="stylesheet" href="style.css?v=52">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=8">
-    <link rel="stylesheet" href="dark-mode.css?v=15">
+    <link rel="stylesheet" href="dark-mode.css?v=16">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -205,6 +205,9 @@
                             <i class="fa-solid fa-lock"></i>
                             <input type="password" id="login-password" placeholder="Password" required>
                         </div>
+                        <div style="display:flex; justify-content:flex-end; margin:-0.55rem 0 0.75rem 0;">
+                            <button type="button" class="otp-link-btn tn-forgot-link" onclick="openForgotPasswordBox()">Forgot Password?</button>
+                        </div>
                         <button type="submit" class="auth-btn">Login to Dashboard</button>
                     </form>
 
@@ -297,6 +300,55 @@
                     </div>
                 </div>
 
+                <!-- Forgot / Set Password Box (Email OTP Reset) -->
+                <div class="auth-card" id="forgot-box" style="display: none;" role="region" aria-labelledby="forgot-heading">
+                    <div style="font-size: 2.2rem; color: var(--primary); margin-bottom: 0.75rem;">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <h2 id="forgot-heading">Reset Password</h2>
+                    <p class="subtitle" style="margin-bottom: 1.2rem;">Enter your email to get a 6-digit code and set a new password. Works for OTP-only accounts too.</p>
+
+                    <div id="forgot-status-banner" class="otp-status-banner" style="display: none;"></div>
+
+                    <form id="forgot-request-form">
+                        <div class="input-group">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input type="email" id="forgot-email" placeholder="Your account email" required autocomplete="email">
+                        </div>
+                        <button type="submit" id="forgot-send-btn" class="auth-btn">
+                            <i class="fa-solid fa-paper-plane" style="margin-right: 6px;"></i> Send Reset Code
+                        </button>
+                    </form>
+
+                    <form id="forgot-confirm-form" style="display: none;">
+                        <div class="input-group otp-code-group">
+                            <i class="fa-solid fa-shield-check"></i>
+                            <input type="text" id="forgot-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="forgot-new-password" minlength="6" placeholder="New Password (min 6 chars)" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="forgot-confirm-password" minlength="6" placeholder="Confirm New Password" required>
+                        </div>
+                        <div class="otp-meta-row" style="margin-bottom: 0.65rem;">
+                            <button type="button" id="forgot-resend-btn" class="otp-link-btn" onclick="resendForgotOtp()" disabled>Resend in 30s</button>
+                            <button type="button" class="otp-link-btn" onclick="resetForgotStep()">Change Email</button>
+                        </div>
+                        <button type="submit" id="forgot-confirm-btn" class="auth-btn">
+                            Save New Password
+                        </button>
+                    </form>
+
+                    <div class="toggle-auth" style="margin-top: 1.3rem;">
+                        <a href="javascript:void(0)" onclick="closeForgotPasswordBox()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Login
+                        </a>
+                    </div>
+                </div>
+
                 <!-- MFA Verification Box -->
                 <div class="auth-card" id="mfa-box" style="display: none;" role="region" aria-labelledby="mfa-heading">
                     <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">
@@ -381,7 +433,7 @@
         </div>
     </div>
 
-    <script src="auth.js?v=41"></script>
+    <script src="auth.js?v=42"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

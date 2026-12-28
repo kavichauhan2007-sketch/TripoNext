@@ -10,17 +10,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Community - TripoNext</title>
     <script src="api-config.js?v=5"></script>
-    <script src="app-updater.js?v=320" defer></script>
+    <script src="app-updater.js?v=330" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=51">
+    <link rel="stylesheet" href="style.css?v=52">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=15">
+    <link rel="stylesheet" href="dark-mode.css?v=16">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -238,34 +238,44 @@
                 <div style="display: flex; flex-direction: column; gap: 0.9rem;">
                     <div>
                         <label
-                            style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px; font-weight:600;">Destination /
+                            style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px; font-weight:600;">Destination
+                            /
                             Place Name</label>
                         <input type="text" id="photo-dest-input" placeholder="e.g. Manali, Himachal"
                             class="glass-select" style="width: 100%; padding: 0.65rem; border-radius: 8px;">
                     </div>
 
                     <div>
-                        <label style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 6px; font-weight:600;">Upload Photo from Gallery</label>
-                        <input type="file" id="photo-file-input" accept="image/*" style="display:none;" onchange="handleMomentPhotoFile(event)">
-                        <button type="button" onclick="document.getElementById('photo-file-input').click()" class="tn-moment-upload-btn">
+                        <label
+                            style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 6px; font-weight:600;">Upload
+                            Photo from Gallery</label>
+                        <input type="file" id="photo-file-input" accept="image/*" style="display:none;"
+                            onchange="handleMomentPhotoFile(event)">
+                        <button type="button" onclick="document.getElementById('photo-file-input').click()"
+                            class="tn-moment-upload-btn">
                             <i class="fa-solid fa-image"></i> Choose Photo from Gallery
                         </button>
-                        <div id="moment-photo-preview-wrap" style="display:none; margin-top:8px; position:relative; border-radius:12px; overflow:hidden; max-height:190px;">
-                            <img id="moment-photo-preview" src="" alt="Preview" style="width:100%; max-height:190px; object-fit:cover; display:block;">
-                            <button type="button" onclick="clearMomentPhotoFile()" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,0.68); color:#fff; cursor:pointer;">
+                        <div id="moment-photo-preview-wrap"
+                            style="display:none; margin-top:8px; position:relative; border-radius:12px; overflow:hidden; max-height:190px;">
+                            <img id="moment-photo-preview" src="" alt="Preview"
+                                style="width:100%; max-height:190px; object-fit:cover; display:block;">
+                            <button type="button" onclick="clearMomentPhotoFile()"
+                                style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,0.68); color:#fff; cursor:pointer;">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
                     </div>
 
                     <div>
-                        <label style="font-size: 0.76rem; color: #56557b; display: block; margin-bottom: 4px;">Or paste an image URL (optional)</label>
-                        <input type="text" id="photo-url-input" placeholder="https://..."
-                            class="glass-select" style="width: 100%; padding: 0.6rem; border-radius: 8px;">
+                        <label style="font-size: 0.76rem; color: #56557b; display: block; margin-bottom: 4px;">Or paste
+                            an image URL (optional)</label>
+                        <input type="text" id="photo-url-input" placeholder="https://..." class="glass-select"
+                            style="width: 100%; padding: 0.6rem; border-radius: 8px;">
                     </div>
 
                     <div>
-                        <label style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px; font-weight:600;">Caption</label>
+                        <label
+                            style="font-size: 0.8rem; color: #56557b; display: block; margin-bottom: 4px; font-weight:600;">Caption</label>
                         <textarea id="photo-caption-input" rows="2"
                             placeholder="Write a short note about this moment..." class="glass-select"
                             style="width: 100%; padding: 0.65rem; border-radius: 8px; resize: none;"></textarea>
@@ -274,8 +284,8 @@
                     <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem;">
                         <button type="button" onclick="closeSharePhotoModal()" class="btn-small"
                             style="background: rgba(48, 46, 92, 0.1); border: none; color: #242346; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer;">Cancel</button>
-                        <button type="button" id="post-moment-submit-btn" onclick="submitTripPhoto()" class="btn-primary"
-                            style="padding: 0.6rem 1.4rem; border-radius: 8px; cursor: pointer;"><i
+                        <button type="button" id="post-moment-submit-btn" onclick="submitTripPhoto()"
+                            class="btn-primary" style="padding: 0.6rem 1.4rem; border-radius: 8px; cursor: pointer;"><i
                                 class="fa-solid fa-paper-plane"></i> Post Moment</button>
                     </div>
                 </div>
@@ -780,7 +790,7 @@
                 href="javascript:void(0)" onclick="openHelpSupportModal()"
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
-    <script src="script.js?v=47"></script>
+    <script src="script.js?v=48"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

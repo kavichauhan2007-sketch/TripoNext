@@ -6313,4 +6313,62 @@ body {
     border-radius: 12px;
 }
 
+/* v3.3.0 — MFA Email OTP Re-auth & Forgot Password */
+.tn-forgot-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #34335a;
+}
+
+.tn-mfa-reauth-tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(48, 46, 92, 0.08);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 0.8rem;
+}
+
+.tn-mfa-reauth-tabs button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #34335a;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.tn-mfa-reauth-tabs button.active {
+    background: #302e5c;
+    color: #FFFFFF;
+}
+
+.tn-mfa-otp-send-btn {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(91, 126, 194, 0.45);
+    background: rgba(91, 126, 194, 0.12);
+    color: #242346;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.tn-mfa-otp-send-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 

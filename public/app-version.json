@@ -1,15 +1,13 @@
 {
-  "version": "3.2.0",
-  "build": 320,
+  "version": "3.3.0",
+  "build": 330,
   "released_at": "2026-12-28",
   "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
   "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
   "force_update": false,
   "notes": [
-    "Added secure env-only Admin Moderation role (ADMIN_EMAILS, zero hardcoded emails)",
-    "Added Admin Moderation Panel in Profile (Reports, Content, Users & Audit Log)",
-    "Added Report flag button on Moments, Buddies, Explore Places & Posts",
-    "Added account suspension guard and immutable admin audit logging",
-    "Strict privacy preserved: passwords, private DMs & saved trips stay hidden"
+    "2FA Setup, Disable & Recovery Codes now work with Email OTP (no password needed!)",
+    "Added Forgot / Reset Password flow via Email OTP on Login screen",
+    "Works seamlessly for OTP-only accounts wanting to set a password or enable 2FA"
   ]
 }
