@@ -2343,6 +2343,23 @@ window.openGlobalSettings = async function () {
                 </div>
             </div>` : ''}
 
+            <!-- Share TripoNext -->
+            <div class="settings-item-row" onclick="shareTripoNextApp()">
+                <div class="settings-item-left">
+                    <div class="settings-item-icon" style="background:rgba(22, 163, 74, 0.14); color:#16a34a;">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </div>
+                    <div>
+                        <div class="settings-item-title">Share TripoNext</div>
+                        <div class="settings-item-subtitle">Invite friends on WhatsApp or copy app link</div>
+                    </div>
+                </div>
+                <div class="settings-item-right">
+                    <span style="background:rgba(22, 163, 74, 0.14); color:#16a34a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Share</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </div>
+
             <!-- App Updates (Hybrid OTA Check) -->
             <div class="settings-item-row" onclick="if(window.checkForTripoNextUpdate) window.checkForTripoNextUpdate(true)">
                 <div class="settings-item-left">
@@ -2355,7 +2372,7 @@ window.openGlobalSettings = async function () {
                     </div>
                 </div>
                 <div class="settings-item-right">
-                    <span id="app-update-status-badge" class="app-update-pill ${window._latestTripoNextUpdate ? 'has-update' : ''}">${window._latestTripoNextUpdate ? 'v' + esc(window._latestTripoNextUpdate.version) + ' New' : 'v' + esc(window.TRIPONEXT_APP_VERSION || '2.6.0')}</span>
+                    <span id="app-update-status-badge" class="app-update-pill ${window._latestTripoNextUpdate ? 'has-update' : ''}">${window._latestTripoNextUpdate ? 'v' + esc(window._latestTripoNextUpdate.version) + ' New' : 'v' + esc(window.TRIPONEXT_APP_VERSION || '3.4.0')}</span>
                     <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
@@ -4293,6 +4310,7 @@ window.clearOfflineCache = function () {
 let _currentBookingTab = 'hotels';
 
 window.openBookingsHub = function (activeTab = 'hotels') {
+    if (window.hideDestinationAutocomplete) window.hideDestinationAutocomplete();
     _currentBookingTab = activeTab;
     let modal = document.getElementById('bookings-hub-modal');
     if (!modal) {
@@ -4365,18 +4383,38 @@ window.switchBookingTab = function (tab) {
     renderBookingTabContent(tab);
 };
 
+function tnFutureIsoDate(daysOffset = 1) {
+    const d = new Date(Date.now() + daysOffset * 86400000);
+    return d.toISOString().split('T')[0];
+}
+
+function tnFutureIsoDateTime(daysOffset = 1, hour = 9) {
+    const d = new Date(Date.now() + daysOffset * 86400000);
+    d.setHours(hour, 0, 0, 0);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
+}
+
+function tnCalcNights(checkin, checkout) {
+    if (!checkin || !checkout) return 1;
+    const diff = Math.round((new Date(checkout) - new Date(checkin)) / 86400000);
+    return diff > 0 ? diff : 1;
+}
+
 async function renderBookingTabContent(tab) {
     const container = document.getElementById('booking-tab-content');
     if (!container) return;
+    const originVal = (document.getElementById('origin-input')?.value.trim()) || (window.tnGetUserStorage && window.tnGetUserStorage('triponext_user_origin', '')) || 'Delhi';
+    const destVal = (document.getElementById('destination-input')?.value.trim()) || 'Manali';
 
     if (tab === 'my-bookings') {
         container.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
             <div>
                 <h4 style="margin:0; color:#242346; display:flex; align-items:center; gap:8px;">
-                    <i class="fa-solid fa-receipt" style="color:#5b7ec2;"></i> My Confirmed Tickets & Boarding Passes
+                    <i class="fa-solid fa-receipt" style="color:#5b7ec2;"></i> My Bookings &amp; Saved Requests
                 </h4>
-                <span style="font-size:0.8rem; color:#56557b;">Instant digital verification & QR boarding passes</span>
+                <span style="font-size:0.8rem; color:#56557b;">Share details or download PDF vouchers anytime</span>
             </div>
             <button onclick="switchBookingTab('hotels')" class="btn-small btn-primary" style="padding:0.4rem 0.8rem; border-radius:8px; font-size:0.8rem;">
                 <i class="fa-solid fa-plus"></i> New Booking
@@ -4385,7 +4423,7 @@ async function renderBookingTabContent(tab) {
         <div id="hub-my-bookings-list" class="active-bookings-grid">
             <div style="text-align:center; padding:2rem; color:#56557b;">
                 <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
-                <p style="margin-top:8px;">Loading your active bookings...</p>
+                <p style="margin-top:8px;">Loading your bookings...</p>
             </div>
         </div>
         `;
@@ -4396,13 +4434,25 @@ async function renderBookingTabContent(tab) {
     }
 
     if (tab === 'hotels') {
-        const destInput = document.getElementById('destination-input');
-        const defaultCity = (destInput && destInput.value.trim()) || "Manali";
-
         container.innerHTML = `
-        <div class="booking-filter-bar">
-            <input type="text" id="hotel-city-input" class="booking-filter-input" placeholder="City / Destination" value="${defaultCity}">
-            <button onclick="fetchHotelResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer;">
+        <div class="booking-filter-bar tn-booking-grid">
+            <div class="tn-bfield">
+                <label for="hotel-city-input">Destination City</label>
+                <input type="text" id="hotel-city-input" class="booking-filter-input" placeholder="City / Destination" value="${(window.tnEscapeHtml || String)(destVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="hotel-checkin-input">Check-in</label>
+                <input type="date" id="hotel-checkin-input" class="booking-filter-input" value="${tnFutureIsoDate(2)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="hotel-checkout-input">Check-out</label>
+                <input type="date" id="hotel-checkout-input" class="booking-filter-input" value="${tnFutureIsoDate(4)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="hotel-guests-input">Guests</label>
+                <input type="number" id="hotel-guests-input" class="booking-filter-input" min="1" max="12" value="2">
+            </div>
+            <button onclick="fetchHotelResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer; height:42px;">
                 <i class="fa-solid fa-magnifying-glass"></i> Search
             </button>
         </div>
@@ -4414,45 +4464,91 @@ async function renderBookingTabContent(tab) {
     }
     else if (tab === 'cabs') {
         container.innerHTML = `
-        <div class="booking-filter-bar">
-            <input type="text" id="cab-pickup-input" class="booking-filter-input" placeholder="Pickup (e.g. Airport / Station)" value="Delhi Airport T3">
-            <input type="text" id="cab-drop-input" class="booking-filter-input" placeholder="Drop Location" value="Connaught Place, Central Delhi">
-            <button onclick="fetchCabResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer;">
+        <div class="booking-filter-bar tn-booking-grid">
+            <div class="tn-bfield">
+                <label for="cab-pickup-input">Pickup Location</label>
+                <input type="text" id="cab-pickup-input" class="booking-filter-input" placeholder="From / Pickup" value="${(window.tnEscapeHtml || String)(originVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="cab-drop-input">Drop Location</label>
+                <input type="text" id="cab-drop-input" class="booking-filter-input" placeholder="To / Drop" value="${(window.tnEscapeHtml || String)(destVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="cab-datetime-input">Pickup Date &amp; Time</label>
+                <input type="datetime-local" id="cab-datetime-input" class="booking-filter-input" value="${tnFutureIsoDateTime(1, 9)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="cab-passengers-input">Passengers</label>
+                <input type="number" id="cab-passengers-input" class="booking-filter-input" min="1" max="8" value="2">
+            </div>
+            <button onclick="fetchCabResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer; height:42px;">
                 <i class="fa-solid fa-magnifying-glass"></i> Find Cabs
             </button>
         </div>
         <div id="cabs-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Finding nearby drivers...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Checking cab estimates...</div>
         </div>
         `;
         fetchCabResults();
     }
     else if (tab === 'flights') {
         container.innerHTML = `
-        <div class="booking-filter-bar">
-            <input type="text" id="flight-from-input" class="booking-filter-input" placeholder="From (e.g. DEL)" value="DEL">
-            <input type="text" id="flight-to-input" class="booking-filter-input" placeholder="To (e.g. BOM)" value="BOM">
-            <button onclick="fetchFlightResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer;">
+        <div class="booking-filter-bar tn-booking-grid">
+            <div class="tn-bfield">
+                <label for="flight-from-input">From</label>
+                <input type="text" id="flight-from-input" class="booking-filter-input" placeholder="From (e.g. DEL)" value="${(window.tnEscapeHtml || String)(originVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="flight-to-input">To</label>
+                <input type="text" id="flight-to-input" class="booking-filter-input" placeholder="To (e.g. BOM)" value="${(window.tnEscapeHtml || String)(destVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="flight-depart-input">Depart Date</label>
+                <input type="date" id="flight-depart-input" class="booking-filter-input" value="${tnFutureIsoDate(3)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="flight-return-input">Return (Optional)</label>
+                <input type="date" id="flight-return-input" class="booking-filter-input" value="">
+            </div>
+            <div class="tn-bfield">
+                <label for="flight-pax-input">Passengers</label>
+                <input type="number" id="flight-pax-input" class="booking-filter-input" min="1" max="9" value="1">
+            </div>
+            <button onclick="fetchFlightResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer; height:42px;">
                 <i class="fa-solid fa-plane"></i> Search
             </button>
         </div>
         <div id="flights-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Searching best airline rates...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Checking flight estimates...</div>
         </div>
         `;
         fetchFlightResults();
     }
     else if (tab === 'buses') {
         container.innerHTML = `
-        <div class="booking-filter-bar">
-            <input type="text" id="bus-from-input" class="booking-filter-input" placeholder="From City" value="Delhi">
-            <input type="text" id="bus-to-input" class="booking-filter-input" placeholder="To City" value="Manali">
-            <button onclick="fetchBusResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer;">
+        <div class="booking-filter-bar tn-booking-grid">
+            <div class="tn-bfield">
+                <label for="bus-from-input">From City</label>
+                <input type="text" id="bus-from-input" class="booking-filter-input" placeholder="From City" value="${(window.tnEscapeHtml || String)(originVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="bus-to-input">To City</label>
+                <input type="text" id="bus-to-input" class="booking-filter-input" placeholder="To City" value="${(window.tnEscapeHtml || String)(destVal)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="bus-date-input">Travel Date</label>
+                <input type="date" id="bus-date-input" class="booking-filter-input" value="${tnFutureIsoDate(2)}">
+            </div>
+            <div class="tn-bfield">
+                <label for="bus-seats-input">Seats</label>
+                <input type="number" id="bus-seats-input" class="booking-filter-input" min="1" max="6" value="1">
+            </div>
+            <button onclick="fetchBusResults()" class="btn-primary" style="padding:0.65rem 1.2rem; border-radius:10px; border:none; cursor:pointer; height:42px;">
                 <i class="fa-solid fa-bus"></i> Find Buses
             </button>
         </div>
         <div id="buses-results-list">
-            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching Volvo & Sleeper buses...</div>
+            <div style="text-align:center; padding:1.5rem; color:#56557b;"><i class="fa-solid fa-spinner fa-spin"></i> Checking bus estimates...</div>
         </div>
         `;
         fetchBusResults();
@@ -4549,11 +4645,17 @@ function getFallbackBuses(from = 'Delhi', to = 'Manali') {
     ];
 }
 
-// 1. Fetch Hotels (Online Real API with Live Gemini Fallback)
+// 1. Fetch Hotels (Estimated Catalog + Direct Live Partner Links)
 window.fetchHotelResults = async function () {
     const listEl = document.getElementById('hotels-results-list');
     if (!listEl) return;
     const city = (document.getElementById('hotel-city-input')?.value.trim()) || 'Manali';
+    const checkin = (document.getElementById('hotel-checkin-input')?.value) || tnFutureIsoDate(2);
+    const checkout = (document.getElementById('hotel-checkout-input')?.value) || tnFutureIsoDate(4);
+    const guests = Math.max(1, parseInt(document.getElementById('hotel-guests-input')?.value || '2', 10));
+    const nights = tnCalcNights(checkin, checkout);
+    const bookingComUrl = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}&checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}&group_adults=${guests}`;
+    const mmtUrl = `https://www.makemytrip.com/hotels/hotel-listing/?city=${encodeURIComponent(city)}&checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}&roomStayQualifier=${guests}e0e`;
 
     let hotels = [];
     try {
@@ -4562,56 +4664,60 @@ window.fetchHotelResults = async function () {
             const data = await res.json();
             if (data.hotels && data.hotels.length > 0) hotels = data.hotels;
         }
-    } catch (e) {
-        console.warn('Using offline hotel catalog:', e);
-    }
+    } catch (e) { }
+    if (!hotels || hotels.length === 0) hotels = getFallbackHotels(city);
 
-    if (!hotels || hotels.length === 0) {
-        hotels = getFallbackHotels(city);
-    }
-
-    let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-shield-halved" style="color:#5b7ec2; margin-right:4px;"></i> Guaranteed Instant Digital Boarding Pass • Zero Cancellation Fee</span>
+    let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.65rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-circle-info" style="color:#5b7ec2; margin-right:4px;"></i> Estimated fares for <strong>${nights} night${nights > 1 ? 's' : ''}</strong>, ${guests} guest${guests > 1 ? 's' : ''}. Open partner links for live inventory.</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Booking.com <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.makemytrip.com/hotels/" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">MakeMyTrip <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="${bookingComUrl}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Booking.com <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="${mmtUrl}" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">MakeMyTrip <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
-    let html = partnerBar;
     hotels.forEach(h => {
         const amenitiesPills = (h.amenities || []).slice(0, 3).map(a => `<span style="background:rgba(48, 46, 92, 0.06); padding:2px 8px; border-radius:6px; font-size:0.72rem; color:#5b7ec2;">✓ ${a}</span>`).join('');
-        const safeName = (h.name || 'Hotel').replace(/'/g, "\\'");
-        const safeAddr = (h.address || city).replace(/'/g, "\\'");
+        const totalStay = Number(h.pricePerNight) * nights;
+        const payload = JSON.stringify({
+            type: 'hotel',
+            title: h.name || 'Hotel',
+            subtitle: `${checkin} → ${checkout} (${nights}N · ${guests} guests)`,
+            price: totalStay,
+            destination: city,
+            origin: '',
+            travel_date: checkin,
+            return_date: checkout,
+            passengers: guests,
+            details: `${h.address || city} · ₹${Number(h.pricePerNight).toLocaleString()}/night`,
+            partner_url: `https://www.booking.com/searchresults.html?ss=${encodeURIComponent((h.name || '') + ' ' + city)}&checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}&group_adults=${guests}`
+        }).replace(/"/g, '&quot;');
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
                 <div>
                     <div style="font-weight:700; color:#242346; font-size:1rem;">${h.name}</div>
-                    <div style="font-size:0.78rem; color:#56557b; margin:2px 0;">📍 ${h.address}</div>
+                    <div style="font-size:0.78rem; color:#56557b; margin:2px 0;">${h.address}</div>
                     <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
-                        <span style="background:#5b7ec2; color:#242346; padding:1px 6px; border-radius:4px; font-size:0.75rem; font-weight:700;">★ ${h.rating}</span>
-                        <span style="font-size:0.75rem; color:#a88e66;">(${h.reviewsCount} verified reviews)</span>
+                        <span style="background:#5b7ec2; color:#ffffff; padding:1px 6px; border-radius:4px; font-size:0.75rem; font-weight:700;">★ ${h.rating}</span>
+                        <span style="font-size:0.75rem; color:#56557b;">${checkin} → ${checkout}</span>
                     </div>
                 </div>
                 <span style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#34335a; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
                     ${h.tag}
                 </span>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${amenitiesPills}
-            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${amenitiesPills}</div>
             <div class="booking-item-bottom">
                 <div>
-                    <span class="booking-price">₹${Number(h.pricePerNight).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#56557b;"> / night</span>
+                    <span class="booking-price">₹${totalStay.toLocaleString()}</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> est. for ${nights}N (₹${Number(h.pricePerNight).toLocaleString()}/n)</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(h.name + ' ' + city)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.16); border:1px solid rgba(48, 46, 92, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'hotel', title: '${safeName}', subtitle: 'Deluxe Room for 2 Guests', price: ${h.pricePerNight}, destination: '${city}', details: '${safeAddr}' })">
-                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Room
+                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent((h.name || '') + ' ' + city)}&checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}&group_adults=${guests}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.16); border:1px solid rgba(48, 46, 92, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live Rate <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal(${payload})">
+                        <i class="fa-solid fa-ticket" style="margin-right:4px;"></i> Continue
                     </button>
                 </div>
             </div>
@@ -4621,12 +4727,16 @@ window.fetchHotelResults = async function () {
     listEl.innerHTML = html;
 };
 
-// 2. Fetch Cabs (Online Real API with Live Fare Calculator)
+// 2. Fetch Cabs (Estimated Rates + Direct Partner Links)
 window.fetchCabResults = async function () {
     const listEl = document.getElementById('cabs-results-list');
     if (!listEl) return;
     const pickup = (document.getElementById('cab-pickup-input')?.value.trim()) || 'Delhi Airport T3';
     const drop = (document.getElementById('cab-drop-input')?.value.trim()) || 'Connaught Place';
+    const dt = (document.getElementById('cab-datetime-input')?.value) || tnFutureIsoDateTime(1, 9);
+    const passengers = Math.max(1, parseInt(document.getElementById('cab-passengers-input')?.value || '2', 10));
+    const prettyDt = dt.replace('T', ' ');
+    const uberUrl = `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(drop)}`;
 
     let cabs = [];
     try {
@@ -4635,25 +4745,19 @@ window.fetchCabResults = async function () {
             const data = await res.json();
             if (data.cabs && data.cabs.length > 0) cabs = data.cabs;
         }
-    } catch (e) {
-        console.warn('Using offline cabs catalog:', e);
-    }
+    } catch (e) { }
+    if (!cabs || cabs.length === 0) cabs = getFallbackCabs(pickup, drop);
 
-    if (!cabs || cabs.length === 0) {
-        cabs = getFallbackCabs(pickup, drop);
-    }
-
-    let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-clock-rotate-left" style="color:#5b7ec2; margin-right:4px;"></i> Verified Commercial Drivers • Free cancellation before pickup</span>
+    let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.65rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-circle-info" style="color:#5b7ec2; margin-right:4px;"></i> Estimated fares for ${passengers} pax · ${prettyDt}. Check Uber/Ola for live dispatch.</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://m.uber.com/looking" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="${uberUrl}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
             <a href="https://www.olacabs.com" target="_blank" rel="noopener" style="background:rgba(229, 207, 164, 0.15); border:1px solid rgba(229, 207, 164, 0.3); color:#34335a; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Ola <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
-    let html = partnerBar;
     cabs.forEach(c => {
         const cat = c.category || c.type || 'Cab';
         const veh = c.vehicle || c.model || 'AC Sedan';
@@ -4661,9 +4765,20 @@ window.fetchCabResults = async function () {
         const cap = c.capacity || `${c.seats || 4} Seats • AC`;
         const bColor = c.badgeColor || '#5b7ec2';
         const iconCls = c.icon || 'fa-taxi';
-        const tag = c.tag || 'Verified Ride';
+        const tag = c.tag || 'Estimate';
         const perKm = c.perKm || 16;
-        const safeTitle = `${cat} (${veh})`.replace(/'/g, "\\'");
+        const payload = JSON.stringify({
+            type: 'cab',
+            title: `${cat} (${veh})`,
+            subtitle: `${pickup} → ${drop} (${prettyDt})`,
+            price: fare,
+            destination: drop,
+            origin: pickup,
+            travel_date: prettyDt,
+            passengers,
+            details: `${cap} · ${passengers} passenger${passengers > 1 ? 's' : ''}`,
+            partner_url: uberUrl
+        }).replace(/"/g, '&quot;');
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
@@ -4673,22 +4788,20 @@ window.fetchCabResults = async function () {
                     </div>
                     <div>
                         <div style="font-weight:700; color:#242346; font-size:1rem;">${cat} • <span style="font-size:0.85rem; color:#56557b; font-weight:normal;">${veh}</span></div>
-                        <div style="font-size:0.75rem; color:#56557b;">${cap} • <i class="fa-solid fa-clock" style="color:#5b7ec2;"></i> ${c.eta || '5 mins'}</div>
+                        <div style="font-size:0.75rem; color:#56557b;">${cap} • Pickup: ${prettyDt}</div>
                     </div>
                 </div>
-                <span style="background:${bColor}22; border:1px solid ${bColor}55; color:${bColor}; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
-                    ${tag}
-                </span>
+                <span style="background:${bColor}22; border:1px solid ${bColor}55; color:${bColor}; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">${tag}</span>
             </div>
             <div class="booking-item-bottom">
                 <div>
                     <span class="booking-price">₹${Number(fare).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#56557b;"> (₹${perKm}/km)</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> est. (₹${perKm}/km)</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(drop)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'cab', title: '${safeTitle}', subtitle: '${pickup} to ${drop}', price: ${fare}, destination: '${drop}', origin: '${pickup}', details: '${cap} • ${c.eta || '5 mins'}' })">
-                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Cab
+                    <a href="${uberUrl}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live Uber <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal(${payload})">
+                        <i class="fa-solid fa-ticket" style="margin-right:4px;"></i> Continue
                     </button>
                 </div>
             </div>
@@ -4698,12 +4811,17 @@ window.fetchCabResults = async function () {
     listEl.innerHTML = html;
 };
 
-// 3. Fetch Flights (Online Real API with Live Airline Tariffs)
+// 3. Fetch Flights (Estimated Tariffs + Direct Google Flights / Skyscanner Links)
 window.fetchFlightResults = async function () {
     const listEl = document.getElementById('flights-results-list');
     if (!listEl) return;
     const from = (document.getElementById('flight-from-input')?.value.trim()) || 'DEL';
     const to = (document.getElementById('flight-to-input')?.value.trim()) || 'BOM';
+    const departDate = (document.getElementById('flight-depart-input')?.value) || tnFutureIsoDate(3);
+    const returnDate = (document.getElementById('flight-return-input')?.value) || '';
+    const pax = Math.max(1, parseInt(document.getElementById('flight-pax-input')?.value || '1', 10));
+    const gFlightsQuery = `Flights from ${from} to ${to} on ${departDate}${returnDate ? ' returning ' + returnDate : ''}`;
+    const gFlightsUrl = `https://www.google.com/travel/flights?q=${encodeURIComponent(gFlightsQuery)}`;
 
     let flights = [];
     try {
@@ -4712,29 +4830,36 @@ window.fetchFlightResults = async function () {
             const data = await res.json();
             if (data.flights && data.flights.length > 0) flights = data.flights;
         }
-    } catch (e) {
-        console.warn('Using offline flights catalog:', e);
-    }
+    } catch (e) { }
+    if (!flights || flights.length === 0) flights = getFallbackFlights(from, to);
 
-    if (!flights || flights.length === 0) {
-        flights = getFallbackFlights(from, to);
-    }
-
-    let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-plane" style="color:#5b7ec2; margin-right:4px;"></i> Live airline tariffs • Official DGCA verified airlines</span>
+    let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.65rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-circle-info" style="color:#5b7ec2; margin-right:4px;"></i> Estimated fares for ${departDate}${returnDate ? ' → ' + returnDate : ''} · ${pax} pax. Verify live PNR fares on partners.</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.skyscanner.co.in" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Skyscanner <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-            <a href="https://www.google.com/travel/flights" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Google Flights <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="${gFlightsUrl}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Google Flights <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="https://www.skyscanner.co.in" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">Skyscanner <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
-    let html = partnerBar;
     flights.forEach(f => {
         const baggage = f.baggage || '15kg Check-in + 7kg Cabin';
-        const tag = f.tag || f.badge || 'Verified Flight';
-        const safeTitle = `${f.airline} ${f.flightNumber}`.replace(/'/g, "\\'");
+        const tag = f.tag || f.badge || 'Estimate';
+        const totalFare = Number(f.price) * pax * (returnDate ? 2 : 1);
+        const payload = JSON.stringify({
+            type: 'flight',
+            title: `${f.airline} ${f.flightNumber}`,
+            subtitle: `${from} → ${to} (${departDate}${returnDate ? ' / Ret ' + returnDate : ''} · ${pax} pax)`,
+            price: totalFare,
+            destination: to,
+            origin: from,
+            travel_date: departDate,
+            return_date: returnDate,
+            passengers: pax,
+            details: `${f.departureTime} - ${f.arrivalTime} · ${f.duration} · ${baggage}`,
+            partner_url: gFlightsUrl
+        }).replace(/"/g, '&quot;');
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
@@ -4745,21 +4870,19 @@ window.fetchFlightResults = async function () {
                     <div style="font-size:0.85rem; color:#5b7ec2; margin-top:4px; font-weight:600;">
                         ${f.departureTime} (${f.origin}) ➔ ${f.arrivalTime} (${f.destination})
                     </div>
-                    <div style="font-size:0.75rem; color:#56557b;">${f.duration} • ${f.stops} • ${baggage}</div>
+                    <div style="font-size:0.75rem; color:#56557b;">${departDate}${returnDate ? ' → ' + returnDate : ''} · ${f.duration} · ${baggage}</div>
                 </div>
-                <span style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
-                    ${tag}
-                </span>
+                <span style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#5b7ec2; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">${tag}</span>
             </div>
             <div class="booking-item-bottom">
                 <div>
-                    <span class="booking-price">₹${Number(f.price).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#56557b;"> / passenger</span>
+                    <span class="booking-price">₹${totalFare.toLocaleString()}</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> est. (${pax} pax${returnDate ? ' round-trip' : ''})</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://www.google.com/travel/flights?q=Flights%20from%20${encodeURIComponent(f.origin)}%20to%20${encodeURIComponent(f.destination)}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.14); border:1px solid rgba(48, 46, 92, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'flight', title: '${safeTitle}', subtitle: '${f.origin} to ${f.destination} (${f.departureTime})', price: ${f.price}, destination: '${to}', origin: '${from}', details: '${f.duration} • ${baggage}' })">
-                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Flight
+                    <a href="${gFlightsUrl}" target="_blank" rel="noopener" style="background:rgba(48, 46, 92, 0.14); border:1px solid rgba(48, 46, 92, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">Live Fare <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal(${payload})">
+                        <i class="fa-solid fa-ticket" style="margin-right:4px;"></i> Continue
                     </button>
                 </div>
             </div>
@@ -4769,12 +4892,15 @@ window.fetchFlightResults = async function () {
     listEl.innerHTML = html;
 };
 
-// 4. Fetch Buses (Online Real API with Volvo & Sleeper Buses)
+// 4. Fetch Buses (Estimated Rates + Direct RedBus / AbhiBus Links)
 window.fetchBusResults = async function () {
     const listEl = document.getElementById('buses-results-list');
     if (!listEl) return;
     const from = (document.getElementById('bus-from-input')?.value.trim()) || 'Delhi';
     const to = (document.getElementById('bus-to-input')?.value.trim()) || 'Manali';
+    const travelDate = (document.getElementById('bus-date-input')?.value) || tnFutureIsoDate(2);
+    const seats = Math.max(1, parseInt(document.getElementById('bus-seats-input')?.value || '1', 10));
+    const redbusUrl = `https://www.redbus.in/bus-tickets/${encodeURIComponent(from.toLowerCase())}-to-${encodeURIComponent(to.toLowerCase())}?onward=${encodeURIComponent(travelDate)}`;
 
     let buses = [];
     try {
@@ -4783,32 +4909,37 @@ window.fetchBusResults = async function () {
             const data = await res.json();
             if (data.buses && data.buses.length > 0) buses = data.buses;
         }
-    } catch (e) {
-        console.warn('Using offline bus catalog:', e);
-    }
+    } catch (e) { }
+    if (!buses || buses.length === 0) buses = getFallbackBuses(from, to);
 
-    if (!buses || buses.length === 0) {
-        buses = getFallbackBuses(from, to);
-    }
-
-    let partnerBar = `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.6rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-bus" style="color:#302e5c; margin-right:4px;"></i> AC Volvo & Multi-Axle Operators • Live GPS tracking</span>
+    let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.08); border-radius:12px; padding:0.65rem 0.9rem; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.78rem; color:#56557b;"><i class="fa-solid fa-circle-info" style="color:#302e5c; margin-right:4px;"></i> Estimated bus fares for ${travelDate} · ${seats} seat${seats > 1 ? 's' : ''}. Open RedBus/AbhiBus for live seat map.</span>
         <div style="display:flex; gap:6px;">
-            <a href="https://www.redbus.in" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+            <a href="${redbusUrl}" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
             <a href="https://www.abhibus.com" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); padding:3px 8px; border-radius:6px; font-size:0.75rem; text-decoration:none; font-weight:600;">AbhiBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
         </div>
     </div>
     `;
 
-    let html = partnerBar;
     buses.forEach(b => {
         const bType = b.busType || b.type || 'AC Sleeper';
         const dep = b.departureTime || b.departure || '08:30 PM';
         const arr = b.arrivalTime || b.arrival || '07:30 AM';
-        const seatsLeft = b.seatsAvailable || 10;
-        const bTag = b.tag || 'Verified Operator';
-        const safeOperator = (b.operator || 'Bus Operator').replace(/'/g, "\\'");
+        const bTag = b.tag || 'Estimate';
+        const totalFare = Number(b.price) * seats;
+        const payload = JSON.stringify({
+            type: 'bus',
+            title: b.operator || 'Bus Operator',
+            subtitle: `${from} → ${to} (${travelDate} · ${dep})`,
+            price: totalFare,
+            destination: to,
+            origin: from,
+            travel_date: travelDate,
+            passengers: seats,
+            details: `${bType} · ${b.duration} · ${seats} seat${seats > 1 ? 's' : ''}`,
+            partner_url: redbusUrl
+        }).replace(/"/g, '&quot;');
         html += `
         <div class="booking-item-card">
             <div class="booking-item-top">
@@ -4820,21 +4951,19 @@ window.fetchBusResults = async function () {
                     <div style="font-size:0.85rem; color:#5b7ec2; font-weight:600;">
                         ${dep} (${from}) ➔ ${arr} (${to})
                     </div>
-                    <div style="font-size:0.75rem; color:#56557b;">${b.duration} • 💺 ${seatsLeft} seats left • ★ ${b.rating || 4.7}</div>
+                    <div style="font-size:0.75rem; color:#56557b;">${travelDate} · ${b.duration} · ${seats} seat${seats > 1 ? 's' : ''}</div>
                 </div>
-                <span style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">
-                    ${bTag}
-                </span>
+                <span style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">${bTag}</span>
             </div>
             <div class="booking-item-bottom">
                 <div>
-                    <span class="booking-price">₹${Number(b.price).toLocaleString()}</span>
-                    <span style="font-size:0.75rem; color:#56557b;"> / seat</span>
+                    <span class="booking-price">₹${totalFare.toLocaleString()}</span>
+                    <span style="font-size:0.75rem; color:#56557b;"> est. (${seats} seat${seats > 1 ? 's' : ''})</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <a href="https://www.redbus.in/bus-tickets/${encodeURIComponent(from.toLowerCase())}-to-${encodeURIComponent(to.toLowerCase())}" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.14); border:1px solid rgba(141, 185, 240, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
-                    <button class="book-now-btn" onclick="openPaymentGatewayModal({ type: 'bus', title: '${safeOperator}', subtitle: '${from} to ${to} (${dep})', price: ${b.price}, destination: '${to}', origin: '${from}', details: '${bType} • ${b.duration}' })">
-                        <i class="fa-solid fa-credit-card" style="margin-right:4px;"></i> Book Seat
+                    <a href="${redbusUrl}" target="_blank" rel="noopener" style="background:rgba(141, 185, 240, 0.14); border:1px solid rgba(141, 185, 240, 0.35); color:#34335a; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.78rem; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:4px;">RedBus <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></a>
+                    <button class="book-now-btn" onclick="openPaymentGatewayModal(${payload})">
+                        <i class="fa-solid fa-ticket" style="margin-right:4px;"></i> Continue
                     </button>
                 </div>
             </div>
@@ -4850,12 +4979,42 @@ window.fetchBusResults = async function () {
 let _currentCheckoutItem = null;
 let _currentCouponDiscount = 0;
 let _selectedPaymentTab = 'upi';
+let _tnPaymentConfig = { razorpay_enabled: false, key_id: '' };
 
-window.openPaymentGatewayModal = function (item) {
+async function fetchPaymentConfig() {
+    try {
+        const res = await fetch('/api/payments/config');
+        if (res.ok) {
+            const d = await res.json();
+            _tnPaymentConfig = { razorpay_enabled: Boolean(d.razorpay_enabled && d.key_id), key_id: String(d.key_id || '') };
+        }
+    } catch (e) {
+        _tnPaymentConfig = { razorpay_enabled: false, key_id: '' };
+    }
+    return _tnPaymentConfig;
+}
+
+function loadRazorpaySdk() {
+    return new Promise((resolve) => {
+        if (typeof window.Razorpay === 'function') return resolve(true);
+        const existing = document.querySelector('script[src*="checkout.razorpay.com"]');
+        if (existing) {
+            setTimeout(() => resolve(typeof window.Razorpay === 'function'), 1500);
+            return;
+        }
+        const sc = document.createElement('script');
+        sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        sc.onload = () => resolve(typeof window.Razorpay === 'function');
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+    });
+}
+
+window.openPaymentGatewayModal = async function (item) {
     if (!item) return;
     _currentCheckoutItem = item;
     _currentCouponDiscount = 0;
-    _selectedPaymentTab = 'upi';
+    _selectedPaymentTab = 'razorpay';
 
     let modal = document.getElementById('payment-gateway-modal');
     if (!modal) {
@@ -4868,6 +5027,8 @@ window.openPaymentGatewayModal = function (item) {
 
     renderPaymentGatewayModalContent();
     modal.style.display = 'flex';
+    await fetchPaymentConfig();
+    renderPaymentGatewayModalContent();
 };
 
 window.closePaymentGatewayModal = function () {
@@ -4944,7 +5105,8 @@ function renderPaymentGatewayModalContent() {
     const item = _currentCheckoutItem;
     const baseFare = Number(item.price || 0);
     const taxes = Math.round(baseFare * 0.05);
-    const netTotal = Math.max(0, baseFare + taxes - _currentCouponDiscount);
+    const netTotal = Math.max(0, baseFare + taxes);
+    const livePay = Boolean(_tnPaymentConfig && _tnPaymentConfig.razorpay_enabled && _tnPaymentConfig.key_id);
 
     let user = { name: '', email: '', phone: '' };
     try {
@@ -4952,20 +5114,18 @@ function renderPaymentGatewayModalContent() {
         if (raw) user = Object.assign(user, JSON.parse(raw));
     } catch (e) { }
     const escCheckout = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-
     const typeEmoji = item.type === 'hotel' ? '🏨' : item.type === 'cab' ? '🚕' : item.type === 'flight' ? '✈️' : '🚌';
 
     modal.innerHTML = `
-    <div class="payment-gateway-dialog">
-        <!-- Header -->
+    <div class="payment-gateway-dialog" style="max-width:680px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(48, 46, 92, 0.1); padding-bottom:0.8rem;">
             <div style="display:flex; align-items:center; gap:10px;">
                 <div style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
-                    <i class="fa-solid fa-lock"></i>
+                    <i class="fa-solid ${livePay ? 'fa-shield-halved' : 'fa-file-invoice'}"></i>
                 </div>
                 <div>
-                    <h3 style="margin:0; font-size:1.15rem; color:#242346;">TripoNext Secure Checkout</h3>
-                    <div style="font-size:0.75rem; color:#56557b;"><i class="fa-solid fa-shield-halved" style="color:#5b7ec2;"></i> 256-bit Bank Grade SSL Encryption • Instant Digital E-Ticket</div>
+                    <h3 style="margin:0; font-size:1.12rem; color:#242346;">${livePay ? 'Razorpay Live Checkout' : 'Booking Request &amp; Partner Check'}</h3>
+                    <div style="font-size:0.75rem; color:#56557b;">${escCheckout(item.type.toUpperCase())} · ${escCheckout(item.travel_date || 'Select date')}${item.return_date ? ' → ' + escCheckout(item.return_date) : ''}</div>
                 </div>
             </div>
             <button onclick="closePaymentGatewayModal()" style="background:none; border:none; color:#56557b; font-size:1.4rem; cursor:pointer;">
@@ -4973,209 +5133,70 @@ function renderPaymentGatewayModalContent() {
             </button>
         </div>
 
-        <div class="payment-grid-layout">
-            <!-- Left Column: Item Summary & Price Breakdown -->
-            <div style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.08); border-radius:18px; padding:1.2rem; display:flex; flex-direction:column; gap:1rem;">
-                <!-- Item Card -->
+        <div class="payment-grid-layout" style="margin-top:0.9rem;">
+            <div style="background:rgba(233, 232, 248, 0.35); border:1px solid rgba(48, 46, 92, 0.08); border-radius:16px; padding:1.1rem; display:flex; flex-direction:column; gap:0.85rem;">
                 <div>
-                    <span style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:var(--primary); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">
-                        ${item.type} Booking
+                    <span style="background:rgba(141, 185, 240, 0.18); border:1px solid rgba(141, 185, 240, 0.35); color:var(--primary); font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">
+                        ${escCheckout(item.type)}
                     </span>
-                    <h4 style="margin:6px 0 2px 0; font-size:1.15rem; color:#242346; display:flex; align-items:center; gap:6px;">
-                        ${typeEmoji} ${item.title}
-                    </h4>
-                    <p style="margin:0; font-size:0.82rem; color:#56557b;">${item.subtitle || item.details}</p>
+                    <h4 style="margin:6px 0 3px 0; font-size:1.1rem; color:#242346;">${typeEmoji} ${escCheckout(item.title)}</h4>
+                    <p style="margin:0; font-size:0.82rem; color:#56557b;">${escCheckout(item.subtitle || item.details || '')}</p>
+                    ${item.origin ? `<p style="margin:4px 0 0; font-size:0.78rem; color:#34335a;"><strong>Route:</strong> ${escCheckout(item.origin)} → ${escCheckout(item.destination || '')}</p>` : (item.destination ? `<p style="margin:4px 0 0; font-size:0.78rem; color:#34335a;"><strong>City:</strong> ${escCheckout(item.destination)}</p>` : '')}
+                    ${item.passengers ? `<p style="margin:2px 0 0; font-size:0.78rem; color:#34335a;"><strong>Travelers:</strong> ${escCheckout(item.passengers)}</p>` : ''}
                 </div>
-
                 <div class="ticket-tear-line"></div>
-
-                <!-- Price Breakdown Table -->
-                <div style="display:flex; flex-direction:column; gap:8px; font-size:0.85rem;">
-                    <div style="display:flex; justify-content:space-between; color:#5b7ec2;">
-                        <span>Base Tariff</span>
+                <div style="display:flex; flex-direction:column; gap:7px; font-size:0.84rem;">
+                    <div style="display:flex; justify-content:space-between; color:#56557b;">
+                        <span>Estimated Base Fare</span>
                         <span style="font-weight:600;">₹${baseFare.toLocaleString()}</span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; color:#5b7ec2;">
-                        <span>Govt. GST & Taxes (5%)</span>
+                    <div style="display:flex; justify-content:space-between; color:#56557b;">
+                        <span>Est. Taxes / Fees (5%)</span>
                         <span style="font-weight:600;">₹${taxes.toLocaleString()}</span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; color:#34335a;">
-                        <span>Convenience & Booking Fee</span>
-                        <span style="font-weight:700;">FREE (₹0)</span>
-                    </div>
-                    <div id="checkout-discount-row" style="display:none; justify-content:space-between; color:#5b7ec2;">
-                        <span>Promo Code Discount</span>
-                        <span id="checkout-discount-val" style="font-weight:700;">-₹0</span>
-                    </div>
                     <div class="ticket-tear-line"></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; color:#242346; font-size:1.1rem; font-weight:800;">
-                        <span>Total Payable</span>
-                        <span id="checkout-net-total" style="color:#5b7ec2; font-size:1.3rem;">₹${netTotal.toLocaleString()}</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; color:#242346; font-size:1.05rem; font-weight:800;">
+                        <span>Estimated Total</span>
+                        <span id="checkout-net-total" style="color:#34335a; font-size:1.22rem;">₹${netTotal.toLocaleString()}</span>
                     </div>
                 </div>
-
-                <!-- Promo Coupons -->
-                <div style="background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.06); border-radius:12px; padding:0.8rem;">
-                    <div style="font-size:0.78rem; color:#5b7ec2; font-weight:600; margin-bottom:6px;">
-                        <i class="fa-solid fa-tag" style="color:var(--primary); margin-right:4px;"></i> Have a Promo Code?
-                    </div>
-                    <div style="display:flex; gap:6px;">
-                        <input type="text" id="payment-coupon-input" placeholder="e.g. TRIPNEXT500" style="background:rgba(233, 232, 248, 0.4); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.45rem 0.7rem; border-radius:8px; font-size:0.82rem; flex:1; outline:none; text-transform:uppercase;">
-                        <button onclick="applyPaymentCoupon()" class="btn-small btn-primary" style="padding:0.45rem 0.9rem; border-radius:8px; font-size:0.8rem; cursor:pointer;">
-                            Apply
-                        </button>
-                    </div>
-                    <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-                        <span class="coupon-pill" onclick="applyPaymentCoupon('TRIPNEXT500')">🎁 TRIPNEXT500 (₹500 OFF)</span>
-                        <span class="coupon-pill" onclick="applyPaymentCoupon('FIRST10')">⚡ FIRST10 (10% OFF)</span>
-                    </div>
-                </div>
+                ${item.partner_url ? `
+                <a href="${escCheckout(item.partner_url)}" target="_blank" rel="noopener" style="text-align:center; background:rgba(91, 126, 194, 0.14); border:1px solid rgba(91, 126, 194, 0.35); color:#34335a; padding:0.65rem 0.9rem; border-radius:10px; font-size:0.82rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                    Compare Live Partner Fare <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>` : ''}
             </div>
 
-            <!-- Right Column: Traveler Info & Payment Modes -->
             <div>
-                <!-- Traveler Details -->
-                <div style="margin-bottom:1rem;">
-                    <div style="font-size:0.85rem; color:#5b7ec2; font-weight:700; margin-bottom:8px;">
+                <div style="margin-bottom:0.9rem;">
+                    <div style="font-size:0.84rem; color:#242346; font-weight:700; margin-bottom:8px;">
                         <i class="fa-solid fa-user-check" style="color:#5b7ec2; margin-right:4px;"></i> Passenger / Guest Details
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <input type="text" id="checkout-guest-name" value="${escCheckout(user.name || '')}" placeholder="Full Name" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                        <input type="text" id="checkout-guest-phone" value="${escCheckout(user.phone || '')}" placeholder="Mobile Number" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.6rem; border-radius:10px; font-size:0.85rem; outline:none;">
+                    <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+                        <input type="text" id="checkout-guest-name" value="${escCheckout(user.name || '')}" placeholder="Full Name" style="background:rgba(233, 232, 248, 0.35); border:1px solid rgba(48, 46, 92, 0.16); color:#242346; padding:0.65rem 0.8rem; border-radius:10px; font-size:0.86rem; outline:none;">
+                        <input type="tel" id="checkout-guest-phone" value="${escCheckout(user.phone || '')}" placeholder="Mobile Number (e.g. +91...)" style="background:rgba(233, 232, 248, 0.35); border:1px solid rgba(48, 46, 92, 0.16); color:#242346; padding:0.65rem 0.8rem; border-radius:10px; font-size:0.86rem; outline:none;">
+                        <input type="email" id="checkout-guest-email" value="${escCheckout(user.email || '')}" placeholder="Email for voucher copy" style="background:rgba(233, 232, 248, 0.35); border:1px solid rgba(48, 46, 92, 0.16); color:#242346; padding:0.65rem 0.8rem; border-radius:10px; font-size:0.86rem; outline:none;">
                     </div>
                 </div>
 
-                <!-- Payment Method Switcher Tabs -->
-                <div class="payment-method-nav">
-                    <button class="payment-tab-btn active" onclick="switchPaymentMethodTab('upi')">
-                        <i class="fa-solid fa-qrcode"></i> UPI / QR
-                    </button>
-                    <button class="payment-tab-btn" onclick="switchPaymentMethodTab('card')">
-                        <i class="fa-solid fa-credit-card"></i> Card
-                    </button>
-                    <button class="payment-tab-btn" onclick="switchPaymentMethodTab('netbanking')">
-                        <i class="fa-solid fa-building-columns"></i> NetBanking
-                    </button>
-                    <button class="payment-tab-btn" onclick="switchPaymentMethodTab('wallet')">
-                        <i class="fa-solid fa-wallet"></i> Wallets
-                    </button>
-                </div>
+                ${livePay ? `
+                <div class="tn-pay-live-badge">
+                    <i class="fa-solid fa-circle-check"></i> Live Razorpay Checkout Active — UPI, Cards &amp; NetBanking supported.
+                </div>` : `
+                <div class="tn-pay-notice">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Live Payment Gateway Not Configured Yet</strong>
+                    No money is deducted here. Real UPI/Card payments require <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> (after business KYC) on Render, and live PNR ticketing requires partner APIs. You can compare live fares on partners or save this booking request with a shareable PDF summary.
+                </div>`}
 
-                <!-- 1. UPI Tab Content -->
-                <div id="pay-content-upi">
-                    <div class="upi-qr-box">
-                        <div class="upi-scan-radar"></div>
-                        <div style="display:flex; justify-content:center; margin-bottom:8px;">
-                            <div style="background:#242346; padding:8px; border-radius:12px; display:inline-block; box-shadow:0 6px 20px rgba(233, 232, 248, 0.4);">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=triponext@axisbank%26pn=TripoNext%26am=${netTotal}%26cu=INR" alt="UPI QR" style="width:130px; height:130px; display:block;">
-                            </div>
-                        </div>
-                        <div style="font-size:0.85rem; font-weight:700; color:#242346;">Scan with any UPI App</div>
-                        <div style="display:flex; justify-content:center; gap:8px; margin:6px 0; font-size:0.75rem; color:#56557b;">
-                            <span>GPay</span> • <span>PhonePe</span> • <span>Paytm</span> • <span>BHIM</span> • <span>CRED</span>
-                        </div>
-                        <div style="font-size:0.75rem; color:#5b7ec2; font-weight:600;">
-                            <i class="fa-solid fa-clock"></i> Live QR expires in <span id="upi-qr-timer">04:59</span>
-                        </div>
-                    </div>
-
-                    <div style="margin-top:10px;">
-                        <label style="display:block; font-size:0.78rem; color:#5b7ec2; margin-bottom:4px;">Or Pay via UPI ID / VPA</label>
-                        <div style="display:flex; gap:6px;">
-                            <input type="text" id="checkout-upi-vpa" placeholder="e.g. yourname@okhdfcbank" value="" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; flex:1; outline:none;">
-                            <button type="button" onclick="const v=document.getElementById('checkout-upi-vpa').value.trim(); showAppToast(v ? 'VPA verified: ' + v + ' ✓' : 'Enter a valid UPI ID first', v ? 'success' : 'error')" class="btn-small" style="background:rgba(48, 46, 92, 0.15); border:1px solid rgba(48, 46, 92, 0.3); color:#34335a; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.8rem; cursor:pointer;">
-                                Verify
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Card Tab Content -->
-                <div id="pay-content-card" style="display:none;">
-                    <div class="virtual-card-mockup">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
-                            <span style="font-weight:700; font-size:0.9rem; letter-spacing:1px;">TripoNext Virtual Pay</span>
-                            <i class="fa-brands fa-cc-visa" style="font-size:1.8rem;"></i>
-                        </div>
-                        <div style="font-family:monospace; font-size:1.15rem; letter-spacing:2px; margin-bottom:1rem;" id="card-mock-number">
-                            •••• •••• •••• 4242
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
-                            <div>
-                                <span style="display:block; opacity:0.8;">CARDHOLDER</span>
-                                <strong id="card-mock-holder">${escCheckout((user.name || 'TRAVELER').toUpperCase())}</strong>
-                            </div>
-                            <div>
-                                <span style="display:block; opacity:0.8;">EXPIRES</span>
-                                <strong id="card-mock-exp">08/29</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                        <input type="text" id="checkout-card-number" placeholder="Card Number (XXXX XXXX XXXX XXXX)" value="4532 8920 1824 4242" maxlength="19" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                            <input type="text" id="checkout-card-exp" placeholder="MM/YY" value="08/29" maxlength="5" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                            <input type="password" id="checkout-card-cvv" placeholder="CVV (3 digits)" value="894" maxlength="4" style="background:rgba(233, 232, 248, 0.3); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; padding:0.55rem 0.8rem; border-radius:10px; font-size:0.85rem; outline:none;">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. NetBanking Tab Content -->
-                <div id="pay-content-netbanking" style="display:none;">
-                    <div style="font-size:0.8rem; color:#5b7ec2; margin-bottom:8px;">Select Your Preferred Bank</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
-                            <input type="radio" name="bank-choice" checked> <span>HDFC Bank</span>
-                        </label>
-                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
-                            <input type="radio" name="bank-choice"> <span>State Bank of India</span>
-                        </label>
-                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
-                            <input type="radio" name="bank-choice"> <span>ICICI Bank</span>
-                        </label>
-                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.6rem; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem;">
-                            <input type="radio" name="bank-choice"> <span>Axis Bank</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- 4. Wallet Tab Content -->
-                <div id="pay-content-wallet" style="display:none;">
-                    <div style="font-size:0.8rem; color:#5b7ec2; margin-bottom:8px;">Linked Digital Wallets</div>
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <input type="radio" name="wallet-choice" checked>
-                                <strong>Amazon Pay Balance</strong>
-                            </div>
-                            <span style="color:#5b7ec2; font-weight:700;">₹5,420 Available</span>
-                        </label>
-                        <label style="background:rgba(48, 46, 92, 0.05); border:1px solid rgba(48, 46, 92, 0.1); border-radius:10px; padding:0.7rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.85rem;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <input type="radio" name="wallet-choice">
-                                <strong>Paytm Wallet</strong>
-                            </div>
-                            <span style="color:#5b7ec2;">Linked (Auto-debit)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Live Status & Payment Button -->
-                <div id="payment-processing-banner" style="display:none; background:rgba(48, 46, 92, 0.12); border:1px solid rgba(48, 46, 92, 0.3); border-radius:12px; padding:0.8rem; margin:1rem 0; text-align:center; font-size:0.85rem; color:#34335a;">
+                <div id="payment-processing-banner" style="display:none; background:rgba(48, 46, 92, 0.1); border:1px solid rgba(48, 46, 92, 0.25); border-radius:12px; padding:0.75rem; margin:0.8rem 0; text-align:center; font-size:0.84rem; color:#34335a;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>
-                    <span id="payment-processing-text">Connecting to secure banking gateway...</span>
+                    <span id="payment-processing-text">Processing...</span>
                 </div>
 
-                <div style="margin-top:1.2rem;">
-                    <button type="button" id="execute-pay-btn" onclick="processPaymentTransaction()" class="btn-primary" style="width:100%; padding:0.9rem; border-radius:12px; font-weight:700; font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 25px rgba(141, 185, 240, 0.4);">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span id="pay-now-btn-text">Pay ₹${netTotal.toLocaleString()} Securely</span>
+                <div style="margin-top:1rem; display:flex; flex-direction:column; gap:8px;">
+                    <button type="button" id="execute-pay-btn" onclick="processPaymentTransaction()" class="btn-primary" style="width:100%; padding:0.88rem; border-radius:12px; font-weight:700; font-size:0.96rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <i class="fa-solid ${livePay ? 'fa-shield-halved' : 'fa-bookmark'}"></i>
+                        <span id="pay-now-btn-text">${livePay ? 'Pay ₹' + netTotal.toLocaleString() + ' via Razorpay' : 'Save Booking Request (Payment Pending)'}</span>
                     </button>
-                    <div style="display:flex; justify-content:center; gap:16px; margin-top:8px; font-size:0.75rem; color:#a88e66;">
-                        <span><i class="fa-solid fa-rotate-left"></i> 100% Refundable</span>
-                        <span><i class="fa-solid fa-receipt"></i> Instant GST Invoice</span>
-                    </div>
                 </div>
             </div>
         </div>
@@ -5183,62 +5204,33 @@ function renderPaymentGatewayModalContent() {
     `;
 }
 
-window.processPaymentTransaction = async function () {
-    if (!_currentCheckoutItem) return;
-    const item = _currentCheckoutItem;
-
-    const guestNameInput = document.getElementById('checkout-guest-name');
-    const guestPhoneInput = document.getElementById('checkout-guest-phone');
-    const guestName = (guestNameInput && guestNameInput.value.trim()) || 'Traveler';
-    const guestPhone = (guestPhoneInput && guestPhoneInput.value.trim()) || '+91 98765 43210';
-
-    const baseFare = Number(item.price || 0);
-    const taxes = Math.round(baseFare * 0.05);
-    const finalAmount = Math.max(0, baseFare + taxes - _currentCouponDiscount);
-
-    const banner = document.getElementById('payment-processing-banner');
-    const statusText = document.getElementById('payment-processing-text');
-    const payBtn = document.getElementById('execute-pay-btn');
-
-    if (banner) banner.style.display = 'block';
-    if (payBtn) {
-        payBtn.disabled = true;
-        payBtn.style.opacity = '0.6';
-    }
-
-    // Step 1: Gateway connection
-    if (statusText) statusText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Contacting Payment Gateway & Bank Server...';
-    await new Promise(r => setTimeout(r, 900));
-
-    // Step 2: Authorizing
-    const methodNames = { upi: 'UPI (Instant Pay)', card: 'Credit Card (Visa/Mastercard)', netbanking: 'NetBanking (HDFC/SBI)', wallet: 'Digital Wallet' };
-    const selectedMethodName = methodNames[_selectedPaymentTab] || 'UPI';
-    if (statusText) statusText.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Authorizing ₹${finalAmount.toLocaleString()} via ${selectedMethodName}...`;
-    await new Promise(r => setTimeout(r, 1100));
-
-    // Step 3: Approved
-    if (statusText) statusText.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#5b7ec2;"></i> Payment Approved! Issuing digital boarding pass & PNR...';
-    await new Promise(r => setTimeout(r, 800));
-
-    // Backend save
+async function finalizeAndSaveBookingRecord(item, guestName, guestPhone, finalAmount, status, paymentMethod, paymentId, orderId) {
     const token = localStorage.getItem('token');
     const typePrefix = item.type === 'flight' ? 'FLT' : item.type === 'hotel' ? 'HTL' : item.type === 'cab' ? 'CAB' : 'BUS';
-    const txnId = `TXN-TN-${Date.now().toString().slice(-8)}${Math.floor(1000 + Math.random() * 9000)}`;
+    const txnId = paymentId || `REQ-TN-${Date.now().toString().slice(-8)}`;
     const fallbackRef = `TN-${typePrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
 
     let confirmedRecord = {
         booking_ref: fallbackRef,
         txn_id: txnId,
+        payment_id: paymentId || '',
+        order_id: orderId || '',
         type: item.type,
         title: item.title,
         subtitle: item.subtitle || item.details || '',
+        details: item.details || '',
+        origin: item.origin || '',
+        destination: item.destination || '',
         price: finalAmount,
         currency: 'INR',
-        payment_method: selectedMethodName,
+        payment_method: paymentMethod,
         guest_name: guestName,
         guest_phone: guestPhone,
-        travel_date: new Date().toISOString().split('T')[0],
-        status: 'Confirmed'
+        travel_date: item.travel_date || new Date().toISOString().split('T')[0],
+        return_date: item.return_date || '',
+        passengers: item.passengers || 1,
+        partner_url: item.partner_url || '',
+        status
     };
 
     try {
@@ -5248,76 +5240,114 @@ window.processPaymentTransaction = async function () {
                 'Content-Type': 'application/json',
                 ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             },
-            body: JSON.stringify({
-                type: item.type,
-                title: item.title,
-                subtitle: item.subtitle,
-                details: item.details,
-                price: finalAmount,
-                currency: 'INR',
-                destination: item.destination || 'Destination',
-                origin: item.origin || '',
-                travel_date: new Date().toISOString().split('T')[0],
-                payment_method: selectedMethodName,
-                txn_id: txnId,
-                guest_name: guestName,
-                guest_phone: guestPhone
-            })
+            body: JSON.stringify(confirmedRecord)
         });
         if (res.ok) {
             const data = await res.json();
-            if (data.booking_ref) confirmedRecord = data;
+            if (data.booking_ref) confirmedRecord = Object.assign(confirmedRecord, data, { status, payment_id: paymentId || '', payment_method: paymentMethod });
         }
-    } catch (e) {
-        console.warn('Backend booking save error, local fallback active:', e);
-    }
+    } catch (e) { }
 
-    // Persist to user-isolated bookings storage
     try {
         const local = window.tnGetUserStorage ? window.tnGetUserStorage('myBookings', []) : [];
-        local.unshift({
-            id: confirmedRecord.id || Date.now(),
-            booking_ref: confirmedRecord.booking_ref,
-            txn_id: confirmedRecord.txn_id || txnId,
-            type: item.type,
-            title: item.title,
-            item_name: item.title,
-            subtitle: item.subtitle || '',
-            price: finalAmount,
-            payment_method: selectedMethodName,
-            guest_name: guestName,
-            guest_phone: guestPhone,
-            date: new Date().toISOString().split('T')[0],
-            travel_date: new Date().toISOString().split('T')[0],
-            status: 'Confirmed'
-        });
+        local.unshift(Object.assign({ id: confirmedRecord.id || Date.now(), item_name: item.title, date: confirmedRecord.travel_date }, confirmedRecord));
         if (window.tnSetUserStorage) window.tnSetUserStorage('myBookings', local);
     } catch (e) { }
 
-    // Dispatch REAL action notification
     dispatchRealNotification({
         type: 'booking',
-        title: `✅ Booking Confirmed: ${item.title}!`,
-        message: `PNR: ${confirmedRecord.booking_ref} issued. ₹${finalAmount.toLocaleString()} paid via ${selectedMethodName}.`,
-        actionText: 'View E-Ticket',
+        title: paymentId ? `Booking Paid: ${item.title}` : `Booking Request Saved: ${item.title}`,
+        message: `Ref: ${confirmedRecord.booking_ref} · ${confirmedRecord.travel_date} · ${status}`,
+        actionText: 'View Voucher',
         actionType: 'ticket',
         payload: confirmedRecord
     });
 
     closePaymentGatewayModal();
     showDigitalVoucher(confirmedRecord);
+    if (typeof renderActiveBookings === 'function') renderActiveBookings();
+}
 
-    // Refresh Active Bookings on Home & My Trips
-    if (typeof renderActiveBookings === 'function') {
-        renderActiveBookings();
+window.processPaymentTransaction = async function () {
+    if (!_currentCheckoutItem) return;
+    const item = _currentCheckoutItem;
+    const guestName = (document.getElementById('checkout-guest-name')?.value.trim()) || 'Traveler';
+    const guestPhone = (document.getElementById('checkout-guest-phone')?.value.trim()) || '';
+    const guestEmail = (document.getElementById('checkout-guest-email')?.value.trim()) || '';
+    const baseFare = Number(item.price || 0);
+    const taxes = Math.round(baseFare * 0.05);
+    const finalAmount = Math.max(0, baseFare + taxes);
+
+    const banner = document.getElementById('payment-processing-banner');
+    const statusText = document.getElementById('payment-processing-text');
+    const payBtn = document.getElementById('execute-pay-btn');
+    if (banner) banner.style.display = 'block';
+    if (payBtn) payBtn.disabled = true;
+
+    if (!_tnPaymentConfig || !_tnPaymentConfig.razorpay_enabled || !_tnPaymentConfig.key_id) {
+        if (statusText) statusText.textContent = 'Saving booking request with Payment Pending...';
+        await finalizeAndSaveBookingRecord(item, guestName, guestPhone, finalAmount, 'Request Saved (Payment Pending)', 'Partner / Pending', '', '');
+        return;
+    }
+
+    try {
+        if (statusText) statusText.textContent = 'Creating Razorpay order...';
+        const sdkOk = await loadRazorpaySdk();
+        if (!sdkOk) throw new Error('Could not load Razorpay checkout SDK.');
+
+        const token = localStorage.getItem('token');
+        const orderRes = await fetch('/api/payments/razorpay/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
+            body: JSON.stringify({ amount_inr: finalAmount, notes: { type: item.type, title: item.title } })
+        });
+        const order = await orderRes.json().catch(() => ({}));
+        if (!orderRes.ok || !order.order_id) throw new Error(order.error || 'Could not create payment order.');
+
+        if (banner) banner.style.display = 'none';
+        if (payBtn) payBtn.disabled = false;
+
+        const rzp = new window.Razorpay({
+            key: order.key_id || _tnPaymentConfig.key_id,
+            amount: order.amount,
+            currency: order.currency || 'INR',
+            name: 'TripoNext',
+            description: `${item.title} (${item.travel_date || ''})`,
+            order_id: order.order_id,
+            prefill: { name: guestName, email: guestEmail, contact: guestPhone },
+            theme: { color: '#302e5c' },
+            handler: async function (resp) {
+                if (banner) banner.style.display = 'block';
+                if (statusText) statusText.textContent = 'Verifying payment signature...';
+                const vRes = await fetch('/api/payments/razorpay/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
+                    body: JSON.stringify(resp)
+                });
+                const vData = await vRes.json().catch(() => ({}));
+                if (!vRes.ok || !vData.verified) {
+                    if (window.showAppToast) showAppToast('Payment verification failed. Contact support with ID: ' + resp.razorpay_payment_id, 'error');
+                    return;
+                }
+                await finalizeAndSaveBookingRecord(item, guestName, guestPhone, finalAmount, 'Confirmed (Paid)', 'Razorpay (Live)', vData.payment_id, vData.order_id);
+            }
+        });
+        rzp.open();
+    } catch (e) {
+        if (banner) banner.style.display = 'none';
+        if (payBtn) payBtn.disabled = false;
+        if (window.showAppToast) showAppToast(e.message || 'Payment checkout failed.', 'error');
     }
 };
 
 // ========================================================
-// 6. OFFICIAL DIGITAL BOARDING PASS & E-TICKET VOUCHER MODAL
+// 6. BOOKING VOUCHER MODAL (PDF DOWNLOAD + SHARE)
 // ========================================================
+window._lastShownVoucher = null;
+
 window.showDigitalVoucher = function (b) {
     if (!b) return;
+    window._lastShownVoucher = b;
     let ticketModal = document.getElementById('ticket-voucher-modal');
     if (!ticketModal) {
         ticketModal = document.createElement('div');
@@ -5326,89 +5356,86 @@ window.showDigitalVoucher = function (b) {
         ticketModal.style.zIndex = '10010';
         document.body.appendChild(ticketModal);
     }
+    const escV = window.tnEscapeHtml || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
     const typeEmoji = b.type === 'hotel' ? '🏨' : b.type === 'cab' ? '🚕' : b.type === 'flight' ? '✈️' : '🚌';
     const typeLabel = b.type ? b.type.toUpperCase() : 'BOOKING';
     const pnr = b.booking_ref || b.ref || ('TN-' + Math.floor(100000 + Math.random() * 900000));
-    const txn = b.txn_id || ('TXN-TN-' + Date.now().toString().slice(-8));
+    const txn = b.payment_id || b.txn_id || 'PENDING';
     const priceFormatted = Number(b.price || 0).toLocaleString();
+    const isPaid = Boolean(b.payment_id || String(b.status || '').toLowerCase().includes('paid'));
 
     ticketModal.innerHTML = `
-    <div class="payment-gateway-dialog" style="max-width: 520px; text-align: center; padding: 2rem;">
+    <div class="payment-gateway-dialog" style="max-width: 520px; text-align: center; padding: 1.6rem;">
         <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'" style="position: absolute; right: 18px; top: 18px; background: none; border: none; color: #56557b; font-size: 1.4rem; cursor: pointer;">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(48, 46, 92, 0.2); border: 2px solid #5b7ec2; color: #5b7ec2; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 0.8rem; animation: bounce 0.6s ease;">
-            <i class="fa-solid fa-check"></i>
+        <div style="width: 54px; height: 54px; border-radius: 50%; background: ${isPaid ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)'}; border: 2px solid ${isPaid ? '#10b981' : '#d97706'}; color: ${isPaid ? '#059669' : '#d97706'}; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 0.65rem;">
+            <i class="fa-solid ${isPaid ? 'fa-check' : 'fa-bookmark'}"></i>
         </div>
-        <h3 style="margin: 0; font-size: 1.4rem; color: #242346;">Official Digital E-Ticket</h3>
-        <p style="margin: 4px 0 1.2rem 0; color: #34335a; font-size: 0.88rem; font-weight: 600;">
-            <i class="fa-solid fa-shield-halved"></i> Confirmed & Verified by TripoNext
+        <h3 style="margin: 0; font-size: 1.3rem; color: #242346;">${isPaid ? 'Booking Voucher (Paid)' : 'Saved Booking Summary'}</h3>
+        <p style="margin: 4px 0 1rem 0; color: ${isPaid ? '#059669' : '#b45309'}; font-size: 0.85rem; font-weight: 700;">
+            ${isPaid ? 'Paid via Razorpay' : 'Payment Pending — Complete on Partner or Configure Razorpay'}
         </p>
 
-        <!-- Digital Boarding Pass Ticket -->
-        <div id="printable-e-ticket" style="background: rgba(233, 232, 248, 0.95); border: 1px solid rgba(48, 46, 92, 0.15); border-radius: 18px; padding: 1.4rem; text-align: left; margin-bottom: 1.2rem; box-shadow: inset 0 0 20px rgba(233, 232, 248, 0.5);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(48, 46, 92, 0.2); padding-bottom: 0.75rem; margin-bottom: 0.9rem;">
+        <div id="printable-e-ticket" style="background: #ffffff; border: 1px solid rgba(48, 46, 92, 0.16); border-radius: 16px; padding: 1.25rem; text-align: left; margin-bottom: 1rem; color:#242346;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(48, 46, 92, 0.22); padding-bottom: 0.7rem; margin-bottom: 0.85rem;">
                 <div>
-                    <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 800;">TRIPONEXT VERIFIED TICKET</span>
-                    <div style="font-size: 0.82rem; color: #5b7ec2; font-weight: 700;">${typeLabel} RESERVATION</div>
+                    <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #302e5c; font-weight: 800;">TRIPONEXT</span>
+                    <div style="font-size: 0.82rem; color: #5b7ec2; font-weight: 700;">${escV(typeLabel)} ${isPaid ? 'VOUCHER' : 'REQUEST'}</div>
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-size: 0.7rem; color: #56557b;">BOOKING PNR</div>
-                    <span class="pnr-copy-chip" onclick="navigator.clipboard.writeText('${pnr}'); showAppToast('PNR Copied: ${pnr}', 'info');">
-                        ${pnr} <i class="fa-regular fa-copy" style="font-size: 0.7rem;"></i>
+                    <div style="font-size: 0.68rem; color: #56557b;">REFERENCE</div>
+                    <span class="pnr-copy-chip" onclick="navigator.clipboard.writeText('${escV(pnr)}'); showAppToast('Copied: ${escV(pnr)}', 'info');">
+                        ${escV(pnr)} <i class="fa-regular fa-copy" style="font-size: 0.7rem;"></i>
                     </span>
                 </div>
             </div>
 
-            <div style="margin-bottom: 0.9rem;">
-                <div style="font-size: 1.15rem; font-weight: 700; color: #242346; display: flex; align-items: center; gap: 8px;">
-                    <span>${typeEmoji}</span> <span>${b.title || b.item_name}</span>
-                </div>
-                <div style="font-size: 0.85rem; color: #56557b; margin-top: 3px;">
-                    ${b.subtitle || b.details || 'Confirmed Reservation'}
-                </div>
+            <div style="margin-bottom: 0.85rem;">
+                <div style="font-size: 1.08rem; font-weight: 700; color: #242346;">${typeEmoji} ${escV(b.title || b.item_name)}</div>
+                <div style="font-size: 0.82rem; color: #56557b; margin-top: 3px;">${escV(b.subtitle || b.details || '')}</div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; background: rgba(48, 46, 92, 0.03); border: 1px solid rgba(48, 46, 92, 0.06); padding: 0.8rem; border-radius: 12px; margin-bottom: 0.9rem; font-size: 0.82rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: #f4f6fc; padding: 0.8rem; border-radius: 12px; margin-bottom: 0.85rem; font-size: 0.8rem;">
                 <div>
-                    <span style="color: #56557b; display: block; font-size: 0.72rem;">PASSENGER / GUEST</span>
-                    <strong style="color: #242346;">${b.guest_name || 'Traveler'}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.68rem;">GUEST / PASSENGER</span>
+                    <strong style="color: #242346;">${escV(b.guest_name || 'Traveler')}</strong>
                 </div>
                 <div>
-                    <span style="color: #56557b; display: block; font-size: 0.72rem;">TRAVEL DATE</span>
-                    <strong style="color: #242346;">${b.travel_date || b.date || 'Today / Upcoming'}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.68rem;">DATE</span>
+                    <strong style="color: #242346;">${escV(b.travel_date || b.date || 'Upcoming')}${b.return_date ? ' → ' + escV(b.return_date) : ''}</strong>
                 </div>
                 <div>
-                    <span style="color: #56557b; display: block; font-size: 0.72rem;">AMOUNT PAID</span>
+                    <span style="color: #56557b; display: block; font-size: 0.68rem;">${isPaid ? 'AMOUNT PAID' : 'EST. TOTAL'}</span>
                     <strong style="color: #34335a; font-size: 0.95rem;">₹${priceFormatted}</strong>
                 </div>
                 <div>
-                    <span style="color: #56557b; display: block; font-size: 0.72rem;">PAYMENT METHOD</span>
-                    <strong style="color: #5b7ec2;">${b.payment_method || 'UPI / Instant Pay'}</strong>
+                    <span style="color: #56557b; display: block; font-size: 0.68rem;">STATUS</span>
+                    <strong style="color: ${isPaid ? '#059669' : '#b45309'};">${escV(b.status || 'Pending')}</strong>
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px dashed rgba(48, 46, 92, 0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.55rem; border-top: 1px dashed rgba(48, 46, 92, 0.2);">
                 <div>
-                    <span style="font-size: 0.7rem; color: #a88e66; display: block;">TRANSACTION REF</span>
-                    <span style="font-family: monospace; font-size: 0.75rem; color: #5b7ec2;">${txn}</span>
+                    <span style="font-size: 0.68rem; color: #56557b; display: block;">PAYMENT REF</span>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: #34335a;">${escV(txn)}</span>
                 </div>
-                <!-- Simulated QR barcode representation -->
-                <div style="text-align: right; background: #242346; padding: 4px; border-radius: 6px; display: inline-block;">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=55x55&data=TRIPONEXT_${encodeURIComponent(pnr)}" alt="QR" style="width: 48px; height: 48px; display: block;">
-                </div>
+                <div style="font-size:0.72rem; color:#56557b;">triponext-backend.onrender.com</div>
             </div>
         </div>
 
-        <div style="display: flex; gap: 8px;">
-            <button onclick="window.print()" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; border: 1px solid rgba(48, 46, 92, 0.2); padding: 0.6rem 1rem; border-radius: 10px; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                <i class="fa-solid fa-print"></i> Print / Save PDF
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <button type="button" onclick="exportBookingVoucherPDF()" class="btn-small" style="background: rgba(48, 46, 92, 0.1); color: #242346; border: 1px solid rgba(48, 46, 92, 0.22); padding: 0.65rem; border-radius: 10px; cursor: pointer; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
             </button>
-            <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'; if(typeof closeBookingsHub === 'function') closeBookingsHub(); if(document.getElementById('active-bookings-section')) document.getElementById('active-bookings-section').scrollIntoView({behavior:'smooth'});" class="btn-small btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 10px; cursor: pointer; flex: 1.2;">
-                Done
+            <button type="button" onclick="shareBookingDetails(window._lastShownVoucher)" class="btn-small" style="background: #16a34a; color: #ffffff; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <i class="fa-solid fa-share-nodes"></i> Share Details
             </button>
         </div>
+        <button onclick="document.getElementById('ticket-voucher-modal').style.display='none'; if(typeof closeBookingsHub === 'function') closeBookingsHub(); if(document.getElementById('active-bookings-section')) document.getElementById('active-bookings-section').scrollIntoView({behavior:'smooth'});" class="btn-small btn-primary" style="width:100%; padding: 0.65rem; border-radius: 10px; cursor: pointer;">
+            Done
+        </button>
     </div>
     `;
 
@@ -5558,9 +5585,9 @@ window.renderActiveBookings = async function (targetContainerId) {
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #a88e66;">
-                    <span><i class="fa-solid fa-circle-check" style="color: #5b7ec2;"></i> Paid via ${b.payment_method || 'UPI'}</span>
-                    <span>${b.seat_or_room || 'Confirmed'}</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #56557b;">
+                    <span><i class="fa-solid ${b.payment_id ? 'fa-circle-check' : 'fa-clock'}" style="color: ${b.payment_id ? '#059669' : '#d97706'};"></i> ${b.payment_id ? 'Paid via Razorpay' : 'Payment Pending'}</span>
+                    <span>${b.status || 'Saved'}</span>
                 </div>
 
                 <div style="display: flex; gap: 8px; margin-top: 0.4rem;">
@@ -5982,11 +6009,97 @@ window.openVoiceAssistantModal = function (autoStart = true) {
     if (autoStart) setTimeout(() => window.startVoiceListeningInModal(), 220);
 };
 
+let _tnDirectVoiceRec = null;
+let _tnDirectVoiceActive = false;
+
+function removeDirectVoicePill() {
+    const pill = document.getElementById('tn-direct-voice-pill');
+    if (pill) pill.remove();
+}
+
+function showDirectVoicePill(text) {
+    let pill = document.getElementById('tn-direct-voice-pill');
+    if (!pill) {
+        pill = document.createElement('div');
+        pill.id = 'tn-direct-voice-pill';
+        pill.className = 'tn-direct-voice-pill';
+        pill.innerHTML = `<span class="tn-direct-voice-dot"></span><span class="tn-direct-voice-text" id="tn-direct-voice-text"></span><button type="button" class="tn-direct-voice-stop" id="tn-direct-voice-stop-btn" aria-label="Stop listening"><i class="fa-solid fa-xmark"></i></button>`;
+        document.body.appendChild(pill);
+        const stopBtn = document.getElementById('tn-direct-voice-stop-btn');
+        if (stopBtn) stopBtn.onclick = () => window.stopDirectVoiceTrip();
+    }
+    const textEl = document.getElementById('tn-direct-voice-text');
+    if (textEl) textEl.textContent = text;
+}
+
+window.stopDirectVoiceTrip = function () {
+    _tnDirectVoiceActive = false;
+    const voiceBtn = document.getElementById('voice-search-btn');
+    if (voiceBtn) voiceBtn.classList.remove('listening');
+    if (_tnDirectVoiceRec) {
+        try { _tnDirectVoiceRec.stop(); } catch (e) {}
+        _tnDirectVoiceRec = null;
+    }
+    removeDirectVoicePill();
+};
+
+window.startDirectVoiceTrip = function () {
+    if (_tnDirectVoiceActive) {
+        window.stopDirectVoiceTrip();
+        return;
+    }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+        if (window.showAppToast) showAppToast('Voice input is not supported on this device browser.', 'error');
+        return;
+    }
+    const voiceBtn = document.getElementById('voice-search-btn');
+    try {
+        const rec = new SpeechRec();
+        _tnDirectVoiceRec = rec;
+        _tnDirectVoiceActive = true;
+        rec.lang = _tnVoiceLang || 'en-IN';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        let finalTranscript = '';
+
+        if (voiceBtn) voiceBtn.classList.add('listening');
+        showDirectVoicePill('Listening... speak your trip');
+
+        rec.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const seg = event.results[i][0].transcript || '';
+                if (event.results[i].isFinal) finalTranscript += ' ' + seg;
+                else interim += seg;
+            }
+            const display = (finalTranscript + ' ' + interim).trim();
+            if (display) showDirectVoicePill(display);
+        };
+        rec.onerror = (ev) => {
+            const msg = ev && ev.error === 'not-allowed' ? 'Microphone permission denied. Allow mic in App Settings.' : 'Could not hear clearly. Tap mic to try again.';
+            if (window.showAppToast) showAppToast(msg, 'error');
+            window.stopDirectVoiceTrip();
+        };
+        rec.onend = () => {
+            const captured = finalTranscript.trim();
+            window.stopDirectVoiceTrip();
+            if (captured) {
+                window.applyVoiceQuery(captured, true);
+            }
+        };
+        rec.start();
+    } catch (e) {
+        window.stopDirectVoiceTrip();
+        if (window.showAppToast) showAppToast('Could not start microphone.', 'error');
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const voiceBtn = document.getElementById('voice-search-btn');
     if (voiceBtn) {
         voiceBtn.addEventListener('click', () => {
-            window.openVoiceAssistantModal(true);
+            window.startDirectVoiceTrip();
         });
     }
 });
@@ -6629,7 +6742,7 @@ window.exportItineraryPDF = async function (explicitSource) {
                 scale: 2,
                 useCORS: true,
                 allowTaint: false,
-                backgroundColor: '#242346',
+                backgroundColor: '#ffffff',
                 windowWidth: 700,
                 scrollX: 0,
                 scrollY: 0
@@ -6639,27 +6752,12 @@ window.exportItineraryPDF = async function (explicitSource) {
         };
 
         const targetEl = container.firstElementChild || container;
-        const pdfBlob = await html2pdf().set(opt).from(targetEl).outputPdf('blob');
-
-        // Trigger reliable file download on Desktop, Mobile browsers & Capacitor WebView
-        if (navigator.share && window.isTripoNextAPK && window.isTripoNextAPK()) {
-            try {
-                const file = new File([pdfBlob], cleanFilename, { type: 'application/pdf' });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({ files: [file], title: cleanFilename });
-                } else {
-                    throw new Error('File share unsupported');
-                }
-            } catch (shareErr) {
-                const url = URL.createObjectURL(pdfBlob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = cleanFilename;
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
-            }
+        if (window.TripoNextNative && typeof window.TripoNextNative.savePdfBase64 === 'function') {
+            const dataUri = await html2pdf().set(opt).from(targetEl).outputPdf('datauristring');
+            const ok = window.TripoNextNative.savePdfBase64(dataUri, cleanFilename);
+            if (!ok) throw new Error('Android could not save PDF to Downloads.');
         } else {
+            const pdfBlob = await html2pdf().set(opt).from(targetEl).outputPdf('blob');
             const url = URL.createObjectURL(pdfBlob);
             const a = document.createElement('a');
             a.href = url;
@@ -6669,11 +6767,10 @@ window.exportItineraryPDF = async function (explicitSource) {
             setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
         }
 
-        // High-end success toast
         const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:84px;right:16px;left:16px;max-width:420px;margin-left:auto;background:#242346;border:1px solid #302e5c;color:#242346;padding:1rem 1.4rem;border-radius:14px;font-size:0.9rem;z-index:999999;box-shadow:0 8px 30px rgba(233, 232, 248, 0.6);font-weight:bold;display:flex;align-items:center;gap:10px;';
-        const docLabel = isLinear ? 'Linear Route & Expedition Blueprint downloaded' : 'Executive Travel Dossier downloaded';
-        t.innerHTML = `<i class="fa-solid fa-file-pdf" style="color: #5b7ec2; font-size: 1.3rem;"></i> <div><div>${cleanFilename}</div><div style="font-size: 0.75rem; color: #56557b; font-weight: normal;">${docLabel}</div></div>`;
+        t.style.cssText = 'position:fixed;bottom:84px;right:16px;left:16px;max-width:420px;margin-left:auto;background:#141519;border:1px solid rgba(141,185,240,0.45);color:#F4F4F6;padding:0.9rem 1.2rem;border-radius:14px;font-size:0.88rem;z-index:999999;box-shadow:0 8px 30px rgba(0,0,0,0.35);font-weight:700;display:flex;align-items:center;gap:10px;';
+        const docLabel = isLinear ? 'Route Blueprint saved to Downloads' : 'Day-by-Day Dossier saved to Downloads';
+        t.innerHTML = `<i class="fa-solid fa-file-pdf" style="color:#8db9f0; font-size:1.25rem;"></i> <div><div>${cleanFilename}</div><div style="font-size:0.74rem; color:#B4B8C2; font-weight:normal;">${docLabel}</div></div>`;
         document.body.appendChild(t);
         setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 4500);
 
@@ -6719,21 +6816,7 @@ document.addEventListener('click', (e) => {
     }
 });
 
-const REAL_DEFAULT_NOTIFICATIONS = [
-    {
-        id: 'notif-privacy-welcome',
-        icon: 'fa-shield-halved',
-        iconColor: '#302e5c',
-        tag: 'Account Private',
-        badgeColor: '#302e5c',
-        title: 'Welcome to TripoNext Live',
-        message: 'Your trips, photos, and chats stay isolated to your account. Buddy requests & messages appear here in real time.',
-        time: 'Active',
-        actionText: 'Open Buddies',
-        actionType: 'buddy',
-        is_read: true
-    }
-];
+const REAL_DEFAULT_NOTIFICATIONS = [];
 
 function getStoredNotifications() {
     try {
@@ -6840,15 +6923,19 @@ window.loadNotifications = async function () {
 
     let localNotifs = getStoredNotifications();
     // Filter out any old dummy default IDs cached on upgraded phones
-    const legacyDummyIds = new Set(['notif-1', 'notif-2', 'notif-3', 'notif-4', 'notif-5', 'notif-6']);
+    const legacyDummyIds = new Set(['notif-1', 'notif-2', 'notif-3', 'notif-4', 'notif-5', 'notif-6', 'notif-privacy-welcome']);
     localNotifs = localNotifs.filter(n => !legacyDummyIds.has(n.id));
-    const notifs = [...serverNotifs, ...localNotifs];
-    const displayNotifs = notifs.length ? notifs : REAL_DEFAULT_NOTIFICATIONS;
+    const displayNotifs = [...serverNotifs, ...localNotifs];
 
     const unreadCount = displayNotifs.filter(n => !n.is_read).length;
     if (countBadge) {
         countBadge.textContent = unreadCount;
         countBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
+    }
+
+    if (displayNotifs.length === 0) {
+        listEl.innerHTML = `<div style="padding:1.4rem 1rem; text-align:center; color:var(--text-muted); font-size:0.84rem;">No notifications — you're all caught up.</div>`;
+        return;
     }
 
     listEl.innerHTML = displayNotifs.map(n => `
@@ -6874,9 +6961,7 @@ window.loadNotifications = async function () {
 };
 
 window.markAllNotificationsRead = async function () {
-    const notifs = getStoredNotifications();
-    notifs.forEach(n => n.is_read = true);
-    saveStoredNotifications(notifs);
+    saveStoredNotifications([]);
     try {
         const token = localStorage.getItem('token');
         await fetch('/api/notifications/read-all', {
@@ -6885,7 +6970,7 @@ window.markAllNotificationsRead = async function () {
         });
     } catch (e) { }
     loadNotifications();
-    if (window.showAppToast) showAppToast('All notifications marked as read!', 'info');
+    if (window.showAppToast) showAppToast('All notifications cleared.', 'info');
 };
 
 // ========================================================
@@ -8153,6 +8238,7 @@ let _tnAdminOverviewCache = null;
 let _tnAdminActiveTab = 'reports';
 
 window.openAdminModerationModal = async function (tab = 'reports') {
+    if (window.hideDestinationAutocomplete) window.hideDestinationAutocomplete();
     _tnAdminActiveTab = tab;
     let overlay = document.getElementById('tn-admin-modal');
     if (!overlay) {
@@ -8213,19 +8299,31 @@ function renderAdminModerationBody() {
         const reps = data.reports || [];
         tabContent = reps.length === 0
             ? `<div class="tn-admin-empty">No open reports. Community is clean.</div>`
-            : reps.map(r => `
-                <div class="tn-admin-item">
+            : reps.map(r => {
+                const pv = r.preview || null;
+                const pvHtml = pv ? `
+                    <div class="tn-report-preview">
+                        ${pv.thumb ? `<img class="tn-report-thumb" src="${escA(pv.thumb)}" alt="Reported preview" onerror="this.style.display='none'">` : ''}
+                        <div class="tn-report-preview-body">
+                            <div class="tn-report-preview-title">${escA(pv.title || 'Reported item')}</div>
+                            ${pv.subtitle ? `<div class="tn-report-preview-sub">${escA(pv.subtitle)}</div>` : ''}
+                            <div class="tn-report-preview-sub">Posted by ${escA(pv.author_name || 'Traveler')}</div>
+                        </div>
+                    </div>` : '';
+                return `
+                <div class="tn-admin-item" style="flex-direction:column; align-items:stretch;">
                     <div class="tn-admin-item-meta">
                         <span class="tn-admin-type-pill">${escA(r.target_type)}</span>
                         <strong>${escA(r.reason)}</strong>
                         <small>Reported by ${escA(r.reporter_name)} · ${r.created_at ? escA(new Date(r.created_at).toLocaleString()) : ''}</small>
+                        ${pvHtml}
                     </div>
-                    <div class="tn-admin-item-btns">
+                    <div class="tn-admin-item-btns" style="margin-top:8px; justify-content:flex-end;">
                         <button type="button" class="tn-admin-btn-del" onclick="adminDeleteTarget('${escA(r.target_type)}', '${escA(r.target_id)}', '${escA(r.id)}')">Delete</button>
                         <button type="button" class="tn-admin-btn-muted" onclick="adminDismissReport('${escA(r.id)}')">Dismiss</button>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
     } else if (_tnAdminActiveTab === 'content') {
         const rows = [
             ...(data.buddy_trips || []).map(x => ({ ...x, type: 'buddy_trip', label: 'Trip' })),
@@ -8309,7 +8407,7 @@ window.adminDeleteTarget = async function (targetType, targetId, reportId) {
             await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}/dismiss`, {
                 method: 'POST',
                 headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-            }).catch(() => {});
+            }).catch(() => { });
         }
         if (window.showAppToast) window.showAppToast('Item deleted & logged.', 'success');
         openAdminModerationModal(_tnAdminActiveTab);
@@ -8351,4 +8449,178 @@ window.adminToggleSuspend = async function (userId, suspended) {
     } catch (e) {
         alert(e.message || 'Action failed.');
     }
+};
+
+// ========================================================
+// v3.4.0 — BOOKING VOUCHER PDF EXPORT, BOOKING SHARE & SHARE TRIPONEXT
+// ========================================================
+window.exportBookingVoucherPDF = async function () {
+    const voucherEl = document.getElementById('printable-e-ticket');
+    const b = window._lastShownVoucher;
+    if (!voucherEl || !b) {
+        if (window.showAppToast) showAppToast('No booking voucher open to export.', 'error');
+        return;
+    }
+    const cleanFilename = `TripoNext_${String(b.booking_ref || 'Booking').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+
+    async function ensurePdfLib() {
+        if (typeof html2pdf !== 'undefined') return true;
+        return new Promise((resolve) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            const timer = setTimeout(() => resolve(typeof html2pdf !== 'undefined'), 6000);
+            sc.onload = () => { clearTimeout(timer); resolve(typeof html2pdf !== 'undefined'); };
+            sc.onerror = () => { clearTimeout(timer); resolve(false); };
+            document.head.appendChild(sc);
+        });
+    }
+
+    try {
+        const okLib = await ensurePdfLib();
+        if (!okLib || typeof html2pdf === 'undefined') {
+            window.print();
+            return;
+        }
+        const cloneWrap = document.createElement('div');
+        cloneWrap.style.cssText = 'position:fixed;top:0;left:-10000px;width:520px;padding:24px;background:#ffffff;color:#242346;z-index:999999;';
+        cloneWrap.innerHTML = voucherEl.outerHTML;
+        document.body.appendChild(cloneWrap);
+        await new Promise(r => setTimeout(r, 80));
+
+        const opt = {
+            margin: [10, 10, 10, 10],
+            filename: cleanFilename,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        if (window.TripoNextNative && typeof window.TripoNextNative.savePdfBase64 === 'function') {
+            const dataUri = await html2pdf().set(opt).from(cloneWrap).outputPdf('datauristring');
+            const saved = window.TripoNextNative.savePdfBase64(dataUri, cleanFilename);
+            cloneWrap.remove();
+            if (!saved) throw new Error('Could not save PDF to Downloads.');
+        } else {
+            const blob = await html2pdf().set(opt).from(cloneWrap).outputPdf('blob');
+            cloneWrap.remove();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = cleanFilename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
+        }
+        if (window.showAppToast) showAppToast(`Saved ${cleanFilename}`, 'success');
+    } catch (e) {
+        if (window.showAppToast) showAppToast('PDF export failed: ' + (e.message || e), 'error');
+    }
+};
+
+window.shareBookingDetails = async function (b) {
+    if (!b) return;
+    const text = [
+        `TripoNext ${String(b.type || 'Booking').toUpperCase()} Summary`,
+        `Item: ${b.title || b.item_name || ''}`,
+        b.subtitle ? `Details: ${b.subtitle}` : '',
+        b.origin || b.destination ? `Route: ${b.origin || '-'} -> ${b.destination || '-'}` : '',
+        `Date: ${b.travel_date || b.date || 'Upcoming'}${b.return_date ? ' to ' + b.return_date : ''}`,
+        `Guest: ${b.guest_name || 'Traveler'}`,
+        `Amount: ₹${Number(b.price || 0).toLocaleString('en-IN')}`,
+        `Status: ${b.status || 'Pending'}`,
+        `Ref: ${b.booking_ref || ''}`
+    ].filter(Boolean).join('\n');
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: `TripoNext ${b.type || 'Booking'}`, text });
+            return;
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+        }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+};
+
+function getTripoNextSharePayload() {
+    const apkUrl = 'https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk';
+    const webUrl = 'https://triponext-backend.onrender.com';
+    const message = `Try TripoNext — plan trips with smart itineraries, connect with travel buddies, track shared expenses, and organize stays & transport in one place.\n\nAndroid App: ${apkUrl}\nWeb App: ${webUrl}`;
+    return { apkUrl, webUrl, message };
+}
+
+window.copyShareTripoNextText = async function () {
+    const { message } = getTripoNextSharePayload();
+    try {
+        await navigator.clipboard.writeText(message);
+        if (window.showAppToast) showAppToast('Share message & link copied!', 'success');
+    } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = message;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        if (window.showAppToast) showAppToast('Share message & link copied!', 'success');
+    }
+};
+
+window.nativeShareTripoNext = async function () {
+    const { message, webUrl } = getTripoNextSharePayload();
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: 'TripoNext — Plan Smarter, Travel Together', text: message, url: webUrl });
+            return;
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+        }
+    }
+    window.copyShareTripoNextText();
+};
+
+window.shareTripoNextApp = function () {
+    if (window.hideDestinationAutocomplete) window.hideDestinationAutocomplete();
+    const { message } = getTripoNextSharePayload();
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    let modal = document.getElementById('tn-share-app-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'tn-share-app-modal';
+        modal.className = 'modal-overlay';
+        modal.style.zIndex = '10095';
+        modal.onclick = (ev) => { if (ev.target === modal) modal.style.display = 'none'; };
+        document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+        <div class="tn-share-app-dialog">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-share-nodes" style="color:#16a34a;"></i> Share TripoNext
+                </h3>
+                <button type="button" onclick="document.getElementById('tn-share-app-modal').style.display='none'" style="background:none; border:none; color:var(--text-muted); font-size:1.25rem; cursor:pointer;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p style="margin:0.45rem 0 0; font-size:0.84rem; color:var(--text-muted);">
+                Invite friends to plan trips, split expenses, and travel together on TripoNext.
+            </p>
+            <div class="tn-share-preview-card">
+                <div style="font-weight:700; margin-bottom:4px;">TripoNext — Plan Smarter, Travel Together</div>
+                <div>Smart itineraries, live travel buddies, shared expenses &amp; booking organizer in one clean app.</div>
+                <div style="margin-top:6px; font-size:0.76rem; opacity:0.8;">Includes Android APK download &amp; Web App links.</div>
+            </div>
+            <div class="tn-share-actions">
+                <a class="tn-share-btn whatsapp" href="${waUrl}" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp" style="font-size:1.05rem;"></i> Share on WhatsApp
+                </a>
+                <button type="button" class="tn-share-btn native" onclick="nativeShareTripoNext()">
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i> More Apps
+                </button>
+                <button type="button" class="tn-share-btn copy" onclick="copyShareTripoNextText()">
+                    <i class="fa-regular fa-copy"></i> Copy Link
+                </button>
+            </div>
+        </div>
+    `;
+    modal.style.display = 'flex';
 };

@@ -358,15 +358,13 @@ function startOtpTimers(expirySeconds = 300, cooldownSeconds = 30) {
 
 async function requestLoginOtp(isResend) {
     const emailInput = document.getElementById('otp-email');
-    const nameInput = document.getElementById('otp-name');
     const sendBtn = document.getElementById('otp-send-btn');
     const resendBtn = document.getElementById('otp-resend-btn');
 
     const email = isResend ? _otpEmail : (emailInput ? emailInput.value.trim() : '');
-    const name = isResend ? _otpName : (nameInput ? nameInput.value.trim() : '');
 
     if (!email) {
-        showOtpStatus('Please enter your email address first.', 'error');
+        showOtpStatus('Please enter your registered email address first.', 'error');
         return;
     }
 
@@ -381,7 +379,7 @@ async function requestLoginOtp(isResend) {
         const res = await fetch('/api/auth/otp/send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, name })
+            body: JSON.stringify({ email })
         });
         const data = await res.json().catch(() => ({}));
         if (activeBtn) {
@@ -391,7 +389,7 @@ async function requestLoginOtp(isResend) {
 
         if (res.ok) {
             _otpEmail = email;
-            _otpName = name;
+            _otpName = '';
             const reqForm = document.getElementById('otp-request-form');
             const verForm = document.getElementById('otp-verify-form');
             if (reqForm) reqForm.style.display = 'none';
@@ -403,6 +401,22 @@ async function requestLoginOtp(isResend) {
             }
             showOtpStatus(data.message || `6-digit OTP sent to ${data.email_masked || email}`, 'success', data.demo_otp || null);
             startOtpTimers(data.expires_in || 300, data.cooldown || 30);
+        } else if (data.code === 'account_not_found') {
+            showOtpStatus(data.error || 'No account found with this email. Please Sign Up first.', 'error');
+            const banner = document.getElementById('otp-status-banner');
+            if (banner) {
+                const cta = document.createElement('button');
+                cta.type = 'button';
+                cta.className = 'auth-btn';
+                cta.style.cssText = 'margin-top:0.65rem; padding:0.55rem 0.9rem; font-size:0.84rem; width:100%;';
+                cta.innerHTML = '<i class="fa-solid fa-user-plus" style="margin-right:6px;"></i> Create Account (Sign Up)';
+                cta.onclick = () => {
+                    if (typeof toggleAuth === 'function') toggleAuth();
+                    const regEmail = document.getElementById('register-email') || document.getElementById('reg-email');
+                    if (regEmail) regEmail.value = email;
+                };
+                banner.appendChild(cta);
+            }
         } else {
             showOtpStatus(data.error || 'Could not send OTP. Please try again.', 'error');
             if (data.retry_after && resendBtn) {

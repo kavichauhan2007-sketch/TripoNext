@@ -2178,3 +2178,220 @@ html.dark-mode #mfa-regen-btn {
     background: #C8102E !important;
     color: #FFFFFF !important;
 }
+
+/* v3.4.0 — Chat, Direct Voice, Report Preview, Bookings & Share App Dark Mode */
+html.dark-mode #chat-modal .chat-modal-content {
+    background: #141519 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #chat-modal .chat-header {
+    background: #1A1B21 !important;
+    border-bottom-color: rgba(178, 182, 192, 0.16) !important;
+}
+
+html.dark-mode #chat-modal .chat-input-bar {
+    background: #1A1B21 !important;
+    border-top-color: rgba(178, 182, 192, 0.16) !important;
+}
+
+html.dark-mode #chat-modal #chat-input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.26) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode #chat-modal .chat-input-bar button {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-direct-voice-pill {
+    background: #141519 !important;
+    border-color: rgba(200, 16, 46, 0.55) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-report-preview {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(178, 182, 192, 0.2) !important;
+}
+
+html.dark-mode .tn-report-preview-title {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-report-preview-sub,
+html.dark-mode .tn-bfield label {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .tn-pay-notice {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+    color: #fde68a !important;
+}
+
+html.dark-mode .tn-pay-live-badge {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(52, 211, 153, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.dark-mode .tn-share-app-dialog {
+    background: #141519 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-share-preview-card {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(178, 182, 192, 0.2) !important;
+    color: #E6E8EE !important;
+}
+
+html.dark-mode .tn-share-btn.native {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-share-btn.copy {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.26) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #bookings-hub-modal input[type="date"],
+html.dark-mode #bookings-hub-modal input[type="datetime-local"],
+html.dark-mode #bookings-hub-modal input[type="number"] {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.26) !important;
+    color: #F4F4F6 !important;
+    color-scheme: dark;
+}
+
+/* Complete Dark Mode Polish for Bookings Hub, Checkout & Voucher Modals */
+html.dark-mode #bookings-hub-modal .booking-modal-content,
+html.dark-mode #payment-gateway-modal .payment-gateway-dialog,
+html.dark-mode #ticket-voucher-modal .payment-gateway-dialog {
+    background: #141519 !important;
+    border: 1px solid rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark-mode #bookings-hub-modal h3,
+html.dark-mode #bookings-hub-modal h4,
+html.dark-mode #payment-gateway-modal h3,
+html.dark-mode #payment-gateway-modal h4,
+html.dark-mode #ticket-voucher-modal h3,
+html.dark-mode #bookings-hub-modal .booking-item-card strong,
+html.dark-mode #bookings-hub-modal .booking-price {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-nav-tabs {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(178, 182, 192, 0.14) !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-tab-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #B8BCC6 !important;
+    border: 1px solid rgba(178, 182, 192, 0.16) !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-tab-btn.active {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    border-color: #C8102E !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-filter-input,
+html.dark-mode #payment-gateway-modal input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(178, 182, 192, 0.26) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-item-card {
+    background: #1B1C22 !important;
+    border: 1px solid rgba(178, 182, 192, 0.18) !important;
+    color: #E6E8EE !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-item-card > div:first-child div:first-child,
+html.dark-mode #bookings-hub-modal .booking-item-card .booking-item-top div {
+    color: #E6E8EE !important;
+}
+
+html.dark-mode #bookings-hub-modal .booking-item-card a {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.25) !important;
+    color: #E6E8EE !important;
+}
+
+html.dark-mode #bookings-hub-modal .book-now-btn {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode #bookings-hub-modal > .booking-modal-content > div > button,
+html.dark-mode #payment-gateway-modal button[onclick="closePaymentGatewayModal()"],
+html.dark-mode #ticket-voucher-modal button[onclick*="style.display='none'"] {
+    color: #D2D6DE !important;
+}
+
+html.dark-mode #payment-gateway-modal .payment-grid-layout > div:first-child {
+    background: #1B1C22 !important;
+    border-color: rgba(178, 182, 192, 0.18) !important;
+}
+
+html.dark-mode #payment-gateway-modal .payment-grid-layout p,
+html.dark-mode #payment-gateway-modal .payment-grid-layout span,
+html.dark-mode #payment-gateway-modal .payment-grid-layout strong {
+    color: #E6E8EE !important;
+}
+
+html.dark-mode #ticket-voucher-modal #printable-e-ticket {
+    background: #1B1C22 !important;
+    border-color: rgba(178, 182, 192, 0.22) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #ticket-voucher-modal #printable-e-ticket strong,
+html.dark-mode #ticket-voucher-modal #printable-e-ticket div {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #ticket-voucher-modal #printable-e-ticket > div:nth-child(3) {
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.dark-mode #ticket-voucher-modal .pnr-copy-chip,
+html.dark-mode .pnr-copy-chip {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(178, 182, 192, 0.3) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode #ticket-voucher-modal button[onclick="exportBookingVoucherPDF()"] {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(178, 182, 192, 0.26) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode body.login-bg #otp-request-form a {
+    color: #FF8A9D !important;
+}
+
+html.dark-mode #tn-dest-autocomplete {
+    z-index: 9990 !important;
+}
+
+#tn-dest-autocomplete {
+    z-index: 9990 !important;
+}

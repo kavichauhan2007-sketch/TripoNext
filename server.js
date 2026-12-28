@@ -439,15 +439,26 @@ async function sendLoginOtpEmail(toEmail, otp, customTitle = 'TripoNext Login Co
     return { sent: false, provider: 'none' };
 }
 
-// POST /api/auth/otp/send - Request a 6-digit email login OTP
+// POST /api/auth/otp/send - Request a 6-digit email login OTP (EXISTING ACCOUNTS ONLY — must Sign Up first!)
 app.post('/api/auth/otp/send', authRateLimit, async (req, res) => {
     const emailRaw = (req.body && req.body.email) ? String(req.body.email).trim().toLowerCase() : '';
-    const nameRaw = (req.body && req.body.name) ? String(req.body.name).trim().slice(0, 80) : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
         return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
     try {
+        // v3.4.0: Require new users to Sign Up first before logging in via Email OTP
+        const existingUser = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
+        if (!existingUser) {
+            return res.status(404).json({
+                code: 'account_not_found',
+                error: 'No account found with this email. Please Sign Up first to create your account.'
+            });
+        }
+        if (existingUser.is_suspended) {
+            return res.status(403).json({ error: 'This account has been suspended. Contact support for review.' });
+        }
+
         const now = Date.now();
         const existingOtps = await db.find('login_otps', [{ field: 'email', op: '==', value: emailRaw }]);
         const recent = existingOtps.find(o => o.consumed !== 1 && o.created_ms && (now - Number(o.created_ms) < 30000));
@@ -481,7 +492,6 @@ app.post('/api/auth/otp/send', authRateLimit, async (req, res) => {
 
         const record = await db.insert('login_otps', {
             email: emailRaw,
-            name: nameRaw,
             otp_hash: otpHash,
             salt,
             attempts_left: 5,
@@ -503,11 +513,10 @@ app.post('/api/auth/otp/send', authRateLimit, async (req, res) => {
             console.log(`[Login OTP Dev Mode] OTP for ${emailRaw}: ${otp}`);
         }
 
-        const existingUser = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
         const payload = {
             success: true,
             email_masked: mfaService.maskEmail(emailRaw),
-            is_new_user: !existingUser,
+            is_new_user: false,
             expires_in: 300,
             cooldown: 30,
             email_sent: delivery.sent,
@@ -573,33 +582,13 @@ app.post('/api/auth/otp/verify', authRateLimit, async (req, res) => {
 
         await db.update('login_otps', otpRecord.id, { consumed: 1 });
 
-        let user = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
-        let isNewAccount = false;
+        const user = await db.findOne('users', [{ field: 'email', op: '==', value: emailRaw }]);
+        const isNewAccount = false;
         if (!user) {
-            const fallbackName = emailRaw.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 50) || 'Traveler';
-            const displayName = nameRaw || otpRecord.name || fallbackName;
-            const randomPw = crypto.randomBytes(32).toString('hex');
-            const hashedPassword = await bcrypt.hash(randomPw, 10);
-            user = await db.insert('users', {
-                name: displayName,
-                email: emailRaw,
-                password: hashedPassword,
-                phone: '',
-                bio: 'Living for spontaneous trips and secret viewpoints.',
-                avatar: 'avatar-1',
-                photo_url: '',
-                cover_image: 'assets/mountain.jpg',
-                home_city: '',
-                travel_style: 'Balanced',
-                referral_code: 'TRIP-' + Math.floor(1000 + Math.random() * 9000),
-                referral_credits: 500,
-                privacy_hide_phone: true,
-                privacy_hide_email: true,
-                privacy_private_trips: true,
-                auth_provider: 'otp',
-                created_at: new Date().toISOString()
+            return res.status(404).json({
+                code: 'account_not_found',
+                error: 'No account found with this email. Please Sign Up first to create your account.'
             });
-            isNewAccount = true;
         }
 
         if (user.is_suspended) {
@@ -2367,6 +2356,10 @@ app.get('/api/admin/overview', requireAdmin, async (req, res) => {
         ]);
 
         const openReports = reports.filter(r => r.status === 'open');
+        const photoMap = new Map(photos.map(p => [String(p.id), p]));
+        const tripMap = new Map(buddyTrips.map(t => [String(t.id), t]));
+        const gemMap = new Map(gems.map(g => [String(g.id), g]));
+        const postMap = new Map(posts.map(p => [String(p.id), p]));
 
         res.json({
             mfa_enabled: req.adminUser.mfaEnabled,
@@ -2378,14 +2371,32 @@ app.get('/api/admin/overview', requireAdmin, async (req, res) => {
                 posts: posts.length,
                 open_reports: openReports.length
             },
-            reports: openReports.map(r => ({
-                id: r.id,
-                target_type: r.target_type,
-                target_id: r.target_id,
-                reason: r.reason,
-                reporter_name: r.reporter_name || 'Traveler',
-                created_at: r.created_at
-            })),
+            reports: openReports.map(r => {
+                const tid = String(r.target_id);
+                let preview = null;
+                if (r.target_type === 'photo' && photoMap.has(tid)) {
+                    const p = photoMap.get(tid);
+                    preview = { title: p.destination || 'Moment', subtitle: String(p.caption || '').slice(0, 120), author_name: p.author_name || 'Traveler', thumb: p.photo_url || '' };
+                } else if (r.target_type === 'buddy_trip' && tripMap.has(tid)) {
+                    const t = tripMap.get(tid);
+                    preview = { title: t.origin ? `${t.origin} → ${t.destination}` : (t.destination || 'Trip'), subtitle: `${t.dates || ''} · ${t.budget || ''}`.trim(), author_name: t.organizer_name || 'Traveler', thumb: '' };
+                } else if (r.target_type === 'gem' && gemMap.has(tid)) {
+                    const g = gemMap.get(tid);
+                    preview = { title: g.name || 'Place', subtitle: `${g.city || ''}, ${g.country || ''}`.trim(), author_name: g.submitted_by || 'Traveler', thumb: g.photo_url || '' };
+                } else if (r.target_type === 'post' && postMap.has(tid)) {
+                    const p = postMap.get(tid);
+                    preview = { title: String(p.content || '').slice(0, 120), subtitle: '', author_name: p.author_name || 'Traveler', thumb: '' };
+                }
+                return {
+                    id: r.id,
+                    target_type: r.target_type,
+                    target_id: r.target_id,
+                    reason: r.reason,
+                    reporter_name: r.reporter_name || 'Traveler',
+                    created_at: r.created_at,
+                    preview
+                };
+            }),
             buddy_trips: buddyTrips.map(t => ({
                 id: t.id,
                 author_name: t.organizer_name || 'Traveler',
@@ -2506,21 +2517,87 @@ app.get('/api/notifications', authenticateToken, async (req, res) => {
     }
 });
 
-// API: Mark Notifications Read (strictly per-user)
+// API: Clear All Notifications for current user (Mark All Read clears them completely!)
 app.post('/api/notifications/read-all', authenticateToken, async (req, res) => {
     const userId = String(req.user.id);
     try {
         const notifs = await db.find('notifications', [
-            { field: 'user_id', op: '==', value: userId },
-            { field: 'is_read', op: '==', value: 0 }
+            { field: 'user_id', op: '==', value: userId }
         ]);
         for (const n of notifs) {
-            await db.update('notifications', n.id, { is_read: 1 });
+            await db.delete('notifications', n.id);
         }
-        res.json({ success: true });
+        res.json({ success: true, cleared: notifs.length });
     } catch (e) {
-        res.status(500).json({ error: 'Database error updating notifications' });
+        res.status(500).json({ error: 'Database error clearing notifications' });
     }
+});
+
+// ========================================================
+// RAZORPAY LIVE PAYMENT GATEWAY HOOK (REAL UPI / CARD PAYMENTS)
+// Set RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in Render Environment after KYC
+// ========================================================
+app.get('/api/payments/config', (req, res) => {
+    const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
+    const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+    res.json({
+        razorpay_enabled: Boolean(keyId && keySecret),
+        key_id: keyId && keySecret ? keyId : ''
+    });
+});
+
+app.post('/api/payments/razorpay/order', authenticateToken, async (req, res) => {
+    const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
+    const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+    if (!keyId || !keySecret) {
+        return res.status(503).json({
+            error: 'Live payment gateway is not configured yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on Render to enable real UPI/Card payments.'
+        });
+    }
+    const amountInr = Number((req.body && req.body.amount) || 0);
+    if (!Number.isFinite(amountInr) || amountInr < 1 || amountInr > 500000) {
+        return res.status(400).json({ error: 'Invalid payment amount.' });
+    }
+    try {
+        const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+        const r = await fetch('https://api.razorpay.com/v1/orders', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Basic ${auth}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                amount: Math.round(amountInr * 100), // paise
+                currency: 'INR',
+                receipt: `tn_${Date.now().toString().slice(-10)}`
+            })
+        });
+        const order = await r.json().catch(() => ({}));
+        if (!r.ok || !order.id) {
+            return res.status(502).json({ error: (order.error && order.error.description) || 'Razorpay order creation failed.' });
+        }
+        return res.json({ order_id: order.id, amount: order.amount, currency: order.currency, key_id: keyId });
+    } catch (e) {
+        return res.status(502).json({ error: 'Could not reach Razorpay payment gateway.' });
+    }
+});
+
+app.post('/api/payments/razorpay/verify', authenticateToken, async (req, res) => {
+    const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+    if (!keySecret) return res.status(503).json({ error: 'Razorpay not configured.' });
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {};
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ error: 'Missing payment verification details.' });
+    }
+    const expected = crypto.createHmac('sha256', keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest('hex');
+    const a = Buffer.from(expected, 'hex');
+    const b = Buffer.from(String(razorpay_signature), 'hex');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return res.status(400).json({ error: 'Payment signature verification failed.' });
+    }
+    return res.json({ verified: true, payment_id: razorpay_payment_id, order_id: razorpay_order_id });
 });
 
 // API: User Profile & Privacy Settings (STRICT auth — zero Rahul Sharma fallback!)

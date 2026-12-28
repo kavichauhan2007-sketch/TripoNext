@@ -232,6 +232,64 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public boolean savePdfBase64(final String base64Data, final String rawFilename) {
+            try {
+                if (base64Data == null || base64Data.trim().isEmpty()) return false;
+                String cleanBase64 = base64Data;
+                int comma = cleanBase64.indexOf(',');
+                if (comma >= 0) cleanBase64 = cleanBase64.substring(comma + 1);
+                byte[] pdfBytes = android.util.Base64.decode(cleanBase64, android.util.Base64.DEFAULT);
+                String safeName = (rawFilename != null && !rawFilename.trim().isEmpty())
+                    ? rawFilename.replaceAll("[^a-zA-Z0-9._-]", "_")
+                    : "TripoNext_Itinerary.pdf";
+                if (!safeName.toLowerCase().endsWith(".pdf")) safeName += ".pdf";
+
+                Uri fileUri = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    android.content.ContentValues values = new android.content.ContentValues();
+                    values.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                    values.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                    Uri inserted = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (inserted != null) {
+                        java.io.OutputStream os = getContentResolver().openOutputStream(inserted);
+                        if (os != null) {
+                            os.write(pdfBytes);
+                            os.flush();
+                            os.close();
+                            fileUri = inserted;
+                        }
+                    }
+                }
+
+                // Always keep a shareable cache copy for immediate open via FileProvider
+                File pdfDir = new File(getCacheDir(), "pdfs");
+                if (!pdfDir.exists()) pdfDir.mkdirs();
+                File pdfFile = new File(pdfDir, safeName);
+                FileOutputStream fos = new FileOutputStream(pdfFile);
+                fos.write(pdfBytes);
+                fos.flush();
+                fos.close();
+
+                final Uri openUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", pdfFile);
+                final String finalName = safeName;
+                runOnUiThread(() -> {
+                    android.widget.Toast.makeText(MainActivity.this, "PDF saved to Downloads: " + finalName, android.widget.Toast.LENGTH_LONG).show();
+                    try {
+                        Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+                        viewIntent.setDataAndType(openUri, "application/pdf");
+                        viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(Intent.createChooser(viewIntent, "Open " + finalName));
+                    } catch (Exception ignored) {}
+                });
+                return fileUri != null || pdfFile.exists();
+            } catch (Exception e) {
+                runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this, "PDF save error: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show());
+                return false;
+            }
+        }
+
+        @JavascriptInterface
         public void downloadAndInstallApk(final String apkUrl) {
             if (downloadInProgress) return;
             downloadInProgress = true;

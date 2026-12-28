@@ -1610,11 +1610,15 @@ h1, h2, h3, h4, h5, h6 {
         max-height: 90vh !important;
     }
     .chat-modal-content {
-        width: 95vw !important;
-        max-width: calc(100vw - 20px) !important;
-        height: 85vh !important;
-        max-height: 85vh !important;
-        border-radius: 18px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 82dvh !important;
+        max-height: calc(100dvh - 14px) !important;
+        padding: 0 !important;
+        border-radius: 20px 20px 0 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
     }
 
     /* Hero Search Bar on Mobile */
@@ -2949,7 +2953,6 @@ body.phone-mode-active .mobile-bottom-nav {
     }
 
     .modal-content, 
-    .chat-modal-content, 
     .booking-modal-content,
     .settings-modal-content,
     .settings-hub-dialog {
@@ -6370,5 +6373,284 @@ body {
     opacity: 0.65;
     cursor: not-allowed;
 }
+
+/* ========================================================
+   v3.4.0 — Buddies Chat Viewport, Direct Voice Pill,
+   Admin Report Preview, Bookings Dates & Share TripoNext
+   ======================================================== */
+#chat-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10099 !important;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+body.tn-chat-open .mobile-bottom-nav,
+body.tn-chat-open .tn-fab-post-trip {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.chat-modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+}
+
+.chat-header,
+.tn-chat-quick-bar,
+.chat-input-bar {
+    flex-shrink: 0 !important;
+}
+
+.chat-messages-container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+.chat-input-bar {
+    background: #eef3fc !important;
+    border-top: 1px solid rgba(48, 46, 92, 0.14) !important;
+    padding: 0.65rem 0.85rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    align-items: center;
+}
+
+@media (max-width: 868px) {
+    #chat-modal {
+        padding: 0 !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+    }
+    #chat-modal .chat-modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 82dvh !important;
+        max-height: calc(100dvh - 10px) !important;
+        border-radius: 20px 20px 0 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        animation: slideUpSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+}
+
+/* Direct Inline Voice Status Pill (No Modal) */
+.tn-direct-voice-pill {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 10090;
+    background: #242346;
+    color: #F4F4F6;
+    border: 1px solid rgba(141, 185, 240, 0.45);
+    border-radius: 999px;
+    padding: 0.65rem 0.95rem 0.65rem 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(92vw, 430px);
+    box-shadow: 0 12px 32px rgba(20, 21, 35, 0.38);
+    font-size: 0.85rem;
+}
+
+.tn-direct-voice-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ef4444;
+    flex-shrink: 0;
+    animation: tnVoicePulse 1s infinite ease-in-out;
+}
+
+@keyframes tnVoicePulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.38); opacity: 0.65; }
+}
+
+.tn-direct-voice-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+    font-weight: 600;
+}
+
+.tn-direct-voice-stop {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #ffffff;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#voice-search-btn.listening {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+    animation: tnVoicePulse 1s infinite ease-in-out;
+}
+
+/* Admin Moderation Report Preview */
+.tn-report-preview {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(48, 46, 92, 0.05);
+    border: 1px solid rgba(48, 46, 92, 0.12);
+    border-radius: 10px;
+    padding: 8px;
+    margin-top: 6px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.tn-report-thumb {
+    width: 58px;
+    height: 58px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: rgba(48, 46, 92, 0.1);
+}
+
+.tn-report-preview-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.tn-report-preview-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #242346;
+    word-break: break-word;
+}
+
+.tn-report-preview-sub {
+    font-size: 0.76rem;
+    color: #56557b;
+    margin-top: 2px;
+    word-break: break-word;
+}
+
+/* Bookings Date Fields & Notice */
+.booking-filter-bar.tn-booking-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)) !important;
+    gap: 8px !important;
+    align-items: end !important;
+}
+
+.tn-bfield {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tn-bfield label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #56557b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.tn-pay-notice {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: #7c4a03;
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-bottom: 0.9rem;
+}
+
+.tn-pay-notice strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.tn-pay-live-badge {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #065f46;
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.9rem;
+}
+
+/* Share TripoNext Modal */
+.tn-share-app-dialog {
+    max-width: 440px;
+    width: calc(100vw - 28px);
+    border-radius: 20px;
+    padding: 1.4rem;
+    background: #ffffff;
+    color: #242346;
+    border: 1px solid rgba(48, 46, 92, 0.14);
+    box-shadow: 0 20px 55px rgba(24, 24, 52, 0.25);
+}
+
+.tn-share-preview-card {
+    background: rgba(141, 185, 240, 0.16);
+    border: 1px solid rgba(91, 126, 194, 0.3);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    margin: 0.85rem 0 1.1rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #242346;
+}
+
+.tn-share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.tn-share-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+}
+
+.tn-share-btn.whatsapp {
+    background: #16a34a;
+    color: #ffffff;
+    grid-column: span 2;
+}
+
+.tn-share-btn.native {
+    background: #302e5c;
+    color: #ffffff;
+}
+
+.tn-share-btn.copy {
+    background: rgba(48, 46, 92, 0.08);
+    color: #242346;
+    border: 1px solid rgba(48, 46, 92, 0.2);
+}
+
+
 
 

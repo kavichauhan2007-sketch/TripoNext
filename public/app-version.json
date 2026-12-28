@@ -1,13 +1,19 @@
 {
-  "version": "3.3.0",
-  "build": 330,
+  "version": "3.4.0",
+  "build": 340,
   "released_at": "2026-12-28",
   "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
   "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
   "force_update": false,
   "notes": [
-    "2FA Setup, Disable & Recovery Codes now work with Email OTP (no password needed!)",
-    "Added Forgot / Reset Password flow via Email OTP on Login screen",
-    "Works seamlessly for OTP-only accounts wanting to set a password or enable 2FA"
+    "Sign Up required before Email OTP login — unregistered emails prompt Create Account",
+    "Admin Reports now show full photo thumbnail, route/title, caption & author preview",
+    "Fixed Buddies chat panel staying fully visible above mobile nav & soft keyboard",
+    "Mark All Read now clears all notifications cleanly and removes legacy defaults",
+    "Fixed PDF downloads on Android APK (Route Blueprint, Day-by-Day Dossier & Booking Vouchers)",
+    "Direct inline Voice Mic input — tap and speak immediately with no popup modal",
+    "Fixed destination autocomplete dropdown re-opening after picking a city",
+    "Upgraded Bookings forms with dates, passengers, Share & PDF voucher + Razorpay checkout hook",
+    "Added professional Share TripoNext option (WhatsApp, Native Share & Copy Link)"
   ]
 }

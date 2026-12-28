@@ -168,6 +168,10 @@
     let activeIndex = -1;
     let debounceTimer = null;
     let liveAbort = null;
+    let querySeq = 0;
+    let suppressInputEl = null;
+    let suppressFocusEl = null;
+    let lastSelectedMap = new WeakMap();
     const liveCache = new Map();
 
     function esc(s) {
@@ -226,6 +230,7 @@
         activeIndex = -1;
         activeItems = [];
     }
+    window.hideDestinationAutocomplete = hideDropdown;
 
     function highlightMatch(text, query) {
         if (!query) return esc(text);
@@ -300,10 +305,25 @@
     function selectItem(idx) {
         if (!activeInput || !activeItems[idx]) return;
         const chosen = activeItems[idx];
-        activeInput.value = chosen.name;
-        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
-        activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+        const target = activeInput;
+        querySeq += 1;
+        clearTimeout(debounceTimer);
+        if (liveAbort) {
+            try { liveAbort.abort(); } catch (e) {}
+            liveAbort = null;
+        }
+        suppressInputEl = target;
+        suppressFocusEl = target;
+        lastSelectedMap.set(target, chosen.name.trim().toLowerCase());
+        target.value = chosen.name;
         hideDropdown();
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+        // Clear focus guard shortly after click finishes
+        setTimeout(() => {
+            if (suppressInputEl === target) suppressInputEl = null;
+            if (suppressFocusEl === target) suppressFocusEl = null;
+        }, 350);
     }
 
     function updateActiveHighlight() {
@@ -314,14 +334,15 @@
         });
     }
 
-    async function fetchLivePlaces(query, baseItems) {
+    async function fetchLivePlaces(query, baseItems, reqSeq) {
         const q = query.trim();
         if (q.length < 2 || !navigator.onLine) return;
 
         const cacheKey = q.toLowerCase();
         if (liveCache.has(cacheKey)) {
+            if (reqSeq !== querySeq) return;
             const merged = mergeUnique(baseItems, liveCache.get(cacheKey)).slice(0, 8);
-            if (activeInput && activeInput.value.trim().toLowerCase() === cacheKey) {
+            if (activeInput && activeInput.value.trim().toLowerCase() === cacheKey && lastSelectedMap.get(activeInput) !== cacheKey) {
                 renderItems(merged, q, false);
             }
             return;
@@ -333,8 +354,9 @@
         try {
             const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=en`;
             const res = await fetch(url, liveAbort ? { signal: liveAbort.signal } : undefined);
-            if (!res.ok) return;
+            if (!res.ok || reqSeq !== querySeq) return;
             const data = await res.json();
+            if (reqSeq !== querySeq) return;
             const liveItems = (data.features || []).map(f => {
                 const p = f.properties || {};
                 const name = p.city || p.name || '';
@@ -347,11 +369,11 @@
                 } : null;
             }).filter(Boolean);
             liveCache.set(cacheKey, liveItems);
-            if (activeInput && activeInput.value.trim().toLowerCase() === cacheKey) {
+            if (activeInput && activeInput.value.trim().toLowerCase() === cacheKey && lastSelectedMap.get(activeInput) !== cacheKey) {
                 renderItems(mergeUnique(baseItems, liveItems).slice(0, 8), q, false);
             }
         } catch (e) {
-            if (activeInput && activeInput.value.trim().toLowerCase() === cacheKey) {
+            if (reqSeq === querySeq && activeInput && activeInput.value.trim().toLowerCase() === cacheKey && lastSelectedMap.get(activeInput) !== cacheKey) {
                 renderItems(baseItems, q, false);
             }
         }
@@ -370,16 +392,34 @@
         return out;
     }
 
-    function handleQuery(input) {
-        activeInput = input;
+    function handleQuery(input, source = 'input') {
+        if (source === 'input' && suppressInputEl === input) {
+            suppressInputEl = null;
+            return;
+        }
+        if (source === 'focus' && suppressFocusEl === input) {
+            suppressFocusEl = null;
+            return;
+        }
         const q = input.value || '';
+        const ql = q.trim().toLowerCase();
+        // If input matches the exact value user just selected, keep dropdown closed!
+        if (ql && lastSelectedMap.get(input) === ql) {
+            hideDropdown();
+            return;
+        }
+        if (lastSelectedMap.has(input) && lastSelectedMap.get(input) !== ql) {
+            lastSelectedMap.delete(input);
+        }
+        activeInput = input;
+        const mySeq = ++querySeq;
         const localMatches = getCuratedMatches(q);
         const shouldFetchLive = q.trim().length >= 2 && navigator.onLine && localMatches.length < 7;
         renderItems(localMatches, q, shouldFetchLive);
 
         clearTimeout(debounceTimer);
         if (shouldFetchLive) {
-            debounceTimer = setTimeout(() => fetchLivePlaces(q, localMatches), 260);
+            debounceTimer = setTimeout(() => fetchLivePlaces(q, localMatches, mySeq), 260);
         }
     }
 
@@ -389,8 +429,8 @@
         input.setAttribute('autocomplete', 'off');
         input.setAttribute('aria-autocomplete', 'list');
 
-        input.addEventListener('focus', () => handleQuery(input));
-        input.addEventListener('input', () => handleQuery(input));
+        input.addEventListener('focus', () => handleQuery(input, 'focus'));
+        input.addEventListener('input', () => handleQuery(input, 'input'));
         input.addEventListener('keydown', (e) => {
             if (!dropdownEl || dropdownEl.style.display === 'none' || !activeItems.length) return;
             if (e.key === 'ArrowDown') {
