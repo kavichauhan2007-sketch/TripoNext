@@ -2395,3 +2395,143 @@ html.dark-mode #tn-dest-autocomplete {
 #tn-dest-autocomplete {
     z-index: 9990 !important;
 }
+
+/* ========================================================
+   v3.5.0 — NEW 4-CARD PROFILE LAYOUT (OBSIDIAN DARK MODE)
+   ======================================================== */
+html.dark-mode #settings-hub-modal .settings-hub-dialog.tn-prof-shell {
+    background: #0B0B0C !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #F4F4F6 !important;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.75) !important;
+}
+
+html.dark-mode .tn-prof-topbar-brand {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-prof-brand-dot {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-prof-top-icon-btn {
+    background: #1C1D22 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-prof-card {
+    background: #16171B !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode .tn-prof-cover-tray {
+    background: #1E1F25 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-prof-avatar {
+    border-color: #16171B !important;
+    background: #22232A !important;
+}
+
+html.dark-mode .tn-prof-avatar-edit-btn {
+    background: #C8102E !important;
+    border-color: #16171B !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-prof-name,
+html.dark-mode .tn-prof-stat-num,
+html.dark-mode #profile-completed-trips-count,
+html.dark-mode .tn-prof-card-title,
+html.dark-mode .tn-prof-row-title,
+html.dark-mode .tn-prof-privacy-label {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-prof-email,
+html.dark-mode .tn-prof-stat-label,
+html.dark-mode .tn-prof-row-sub,
+html.dark-mode .tn-prof-chevron,
+html.dark-mode .tn-prof-right-meta,
+html.dark-mode .tn-prof-field-label {
+    color: #9CA3AF !important;
+}
+
+html.dark-mode .tn-prof-stat-tile {
+    background: #1E1F25 !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.dark-mode .tn-prof-pill-btn,
+html.dark-mode .settings-hub-dialog.tn-prof-shell button[onclick="logout()"] {
+    background: #23242B !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-prof-pill-primary {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-prof-pill-danger {
+    background: #C8102E !important;
+    border-color: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-prof-theme-block,
+html.dark-mode .tn-prof-list-row {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark-mode .tn-prof-theme-pills {
+    background: #23242B !important;
+}
+
+html.dark-mode .tn-prof-theme-btn {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .tn-prof-theme-btn.active {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-prof-ref-chip {
+    background: rgba(200, 16, 46, 0.22) !important;
+    color: #F8C6B3 !important;
+}
+
+html.dark-mode .tn-prof-right-meta.has-update {
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .tn-prof-check-circle {
+    background: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-prof-check-circle:checked {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+}
+
+html.dark-mode .tn-prof-input,
+html.dark-mode .tn-prof-cover-tray input[type="url"] {
+    background: #22232A !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-prof-cover-tray button[onclick="applyCustomCoverUrl()"] {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}

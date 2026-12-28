@@ -1,19 +1,14 @@
 {
-  "version": "3.4.0",
-  "build": 340,
+  "version": "3.5.0",
+  "build": 350,
   "released_at": "2026-12-28",
   "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
   "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
   "force_update": false,
   "notes": [
-    "Sign Up required before Email OTP login — unregistered emails prompt Create Account",
-    "Admin Reports now show full photo thumbnail, route/title, caption & author preview",
-    "Fixed Buddies chat panel staying fully visible above mobile nav & soft keyboard",
-    "Mark All Read now clears all notifications cleanly and removes legacy defaults",
-    "Fixed PDF downloads on Android APK (Route Blueprint, Day-by-Day Dossier & Booking Vouchers)",
-    "Direct inline Voice Mic input — tap and speak immediately with no popup modal",
-    "Fixed destination autocomplete dropdown re-opening after picking a city",
-    "Upgraded Bookings forms with dates, passengers, Share & PDF voucher + Razorpay checkout hook",
-    "Added professional Share TripoNext option (WhatsApp, Native Share & Copy Link)"
+    "Redesigned Profile & Settings into a clean 4-card layout (Light & Stealth Obsidian Dark Mode)",
+    "Hero card with overlapping avatar, edit pencil badge, name/email, and Trips/Completed/Rewards stats",
+    "Grouped Data & Session pills, Light/Obsidian theme toggle, clean divider rows & circular Privacy toggles",
+    "Fixed stray brace and CSS compatibility warnings in style.css and mytrips.html"
   ]
 }

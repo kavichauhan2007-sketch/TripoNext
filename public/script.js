@@ -2020,434 +2020,271 @@ window.openGlobalSettings = async function () {
     const currentCover = /^(assets\/|https:\/\/)/i.test(currentCoverRaw) ? currentCoverRaw : 'assets/mountain.jpg';
 
     const isOnline = navigator.onLine;
+    const isDarkActive = document.documentElement.classList.contains('dark-mode');
     const localTripsList = window.tnGetUserStorage ? window.tnGetUserStorage('localTrips', []) : [];
     const savedTripsCount = localTripsList.length;
     const completedTripsCount = localTripsList.filter(t => t.status === 'completed' || t.completed === true).length;
+    const refCode = profile.referral_code || 'TRIP-NEXT';
+    const rewardPts = Number(profile.referral_credits || 500).toLocaleString('en-IN');
+    const appVer = window.TRIPONEXT_APP_VERSION || '3.5.0';
+    const updateRightText = window._latestTripoNextUpdate
+        ? `v${esc(window._latestTripoNextUpdate.version)} · New`
+        : `v${esc(appVer)} · Up to date`;
 
     modal.innerHTML = `
-    <div class="settings-hub-dialog">
-        <!-- 1. TRAVEL COVER BANNER WITH CHANGEABLE SCENIC IMAGE -->
-        <div class="profile-cover-banner" id="profile-cover-banner" style="background-image: linear-gradient(180deg, rgba(233, 232, 248, 0.25) 0%, rgba(233, 232, 248, 0.88) 100%), url('${esc(currentCover)}');">
-            <div class="profile-cover-top">
-                <span class="profile-badge-gold"><i class="fa-solid fa-crown" style="color:#5b7ec2;"></i> TripoNext Explorer</span>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <button onclick="toggleCoverPickerTray()" class="profile-change-cover-btn" title="Change Cover Photo">
-                        <i class="fa-solid fa-image"></i> Cover
-                    </button>
-                    <button onclick="closeGlobalSettings()" class="profile-cover-close-btn" title="Close Profile">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
+    <div class="settings-hub-dialog tn-prof-shell">
+        <!-- Top subtle bar matching app header -->
+        <div class="tn-prof-topbar">
+            <div class="tn-prof-topbar-brand">
+                <span class="tn-prof-brand-dot"><i class="fa-solid fa-plane-departure"></i></span>
+                <span>Profile &amp; Settings</span>
             </div>
-            <div class="profile-cover-tagline">
-                <span><i class="fa-solid fa-shield-halved"></i> Private Account · Isolated Data</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="tn-prof-top-icon-btn" onclick="toggleCoverPickerTray()" title="Change Cover Photo" aria-label="Change cover photo">
+                    <i class="fa-regular fa-image"></i>
+                </button>
+                <button type="button" class="tn-prof-top-icon-btn" onclick="closeGlobalSettings()" title="Close Profile" aria-label="Close profile">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
         </div>
 
-        <!-- COVER IMAGE PICKER TRAY (EXPANDABLE) -->
-        <div id="profile-cover-picker-tray" class="profile-cover-picker-tray" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span style="font-size:0.82rem; font-weight:700; color:#242346;"><i class="fa-solid fa-image" style="color:var(--primary); margin-right:5px;"></i> Choose Cover Background</span>
-                <button onclick="toggleCoverPickerTray()" style="background:none; border:none; color:#56557b; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="cover-presets-grid">
-                <div class="cover-preset-thumb ${currentCover === 'assets/mountain.jpg' ? 'active' : ''}" style="background-image:url('assets/mountain.jpg');" onclick="selectProfileCover('assets/mountain.jpg')">
-                    <span>🏔️ Peaks</span>
-                </div>
-                <div class="cover-preset-thumb ${currentCover === 'assets/beach.jpg' ? 'active' : ''}" style="background-image:url('assets/beach.jpg');" onclick="selectProfileCover('assets/beach.jpg')">
-                    <span>🏖️ Beach</span>
-                </div>
-                <div class="cover-preset-thumb ${currentCover === 'assets/hero.jpg' ? 'active' : ''}" style="background-image:url('assets/hero.jpg');" onclick="selectProfileCover('assets/hero.jpg')">
-                    <span>🚗 Roadtrip</span>
-                </div>
-                <div class="cover-preset-thumb ${currentCover.includes('photo-1509316975850') ? 'active' : ''}" style="background-image:url('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=400&q=70');" onclick="selectProfileCover('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1200&q=80')">
-                    <span>🏜️ Desert</span>
-                </div>
-                <div class="cover-preset-thumb ${currentCover.includes('photo-1519681393784') ? 'active' : ''}" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=70');" onclick="selectProfileCover('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80')">
-                    <span>🌌 Starry</span>
-                </div>
-            </div>
-            <div style="display:flex; gap:6px; margin-top:8px;">
-                <input type="url" id="custom-cover-url-input" placeholder="Or paste image URL (https://...)" style="flex:1; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); color:#242346; border-radius:8px; padding:5px 8px; font-size:0.75rem;">
-                <button onclick="applyCustomCoverUrl()" style="background:var(--primary); border:none; color:#242346; border-radius:8px; padding:5px 12px; font-size:0.75rem; font-weight:600; cursor:pointer;">Apply</button>
-            </div>
-        </div>
+        <!-- CARD 1: HERO PROFILE CARD -->
+        <div class="tn-prof-card tn-prof-hero-card">
+            <div class="profile-cover-banner tn-prof-cover" id="profile-cover-banner" style="background-image: url('${esc(currentCover)}');"></div>
 
-        <!-- 2. USER PROFILE INFO (Overlapping avatar with gallery upload + stats) -->
-        <div class="profile-main-card">
-            <div class="profile-avatar-row">
-                <div class="profile-avatar-wrap">
-                    <div class="profile-avatar-large" id="profile-avatar-display">
+            <!-- Cover picker tray (expandable) -->
+            <div id="profile-cover-picker-tray" class="profile-cover-picker-tray tn-prof-cover-tray" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:0.8rem; font-weight:700;"><i class="fa-solid fa-image" style="color:var(--primary); margin-right:5px;"></i> Choose Cover</span>
+                    <button type="button" onclick="toggleCoverPickerTray()" style="background:none; border:none; color:inherit; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="cover-presets-grid">
+                    <div class="cover-preset-thumb ${currentCover === 'assets/mountain.jpg' ? 'active' : ''}" style="background-image:url('assets/mountain.jpg');" onclick="selectProfileCover('assets/mountain.jpg')"><span>Peaks</span></div>
+                    <div class="cover-preset-thumb ${currentCover === 'assets/beach.jpg' ? 'active' : ''}" style="background-image:url('assets/beach.jpg');" onclick="selectProfileCover('assets/beach.jpg')"><span>Beach</span></div>
+                    <div class="cover-preset-thumb ${currentCover === 'assets/hero.jpg' ? 'active' : ''}" style="background-image:url('assets/hero.jpg');" onclick="selectProfileCover('assets/hero.jpg')"><span>Roadtrip</span></div>
+                    <div class="cover-preset-thumb ${currentCover.includes('photo-1509316975850') ? 'active' : ''}" style="background-image:url('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=400&q=70');" onclick="selectProfileCover('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1200&q=80')"><span>Desert</span></div>
+                    <div class="cover-preset-thumb ${currentCover.includes('photo-1519681393784') ? 'active' : ''}" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=70');" onclick="selectProfileCover('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80')"><span>Starry</span></div>
+                </div>
+                <div style="display:flex; gap:6px; margin-top:8px;">
+                    <input type="url" id="custom-cover-url-input" placeholder="Or paste image URL (https://...)" style="flex:1; border-radius:8px; padding:6px 9px; font-size:0.75rem;">
+                    <button type="button" onclick="applyCustomCoverUrl()" style="border:none; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; cursor:pointer;">Apply</button>
+                </div>
+            </div>
+
+            <div class="tn-prof-identity-row">
+                <div class="tn-prof-avatar-wrap">
+                    <div class="profile-avatar-large tn-prof-avatar" id="profile-avatar-display">
                         ${getProfileAvatarMarkup({ ...profile, photo_url: safePhoto })}
                     </div>
-                    <button type="button" class="profile-photo-cam-btn" onclick="triggerProfilePhotoPicker()" title="Upload photo from Gallery" aria-label="Upload profile photo from gallery">
-                        <i class="fa-solid fa-camera"></i>
+                    <button type="button" class="tn-prof-avatar-edit-btn" onclick="triggerProfilePhotoPicker()" title="Upload profile photo" aria-label="Upload profile photo">
+                        <i class="fa-solid fa-pen"></i>
                     </button>
                     <input type="file" id="profile-photo-file-input" accept="image/*" style="display:none;" onchange="handleProfilePhotoSelected(event)">
                 </div>
-                <div class="profile-actions-top">
-                    <button type="button" class="profile-edit-btn profile-photo-btn" onclick="triggerProfilePhotoPicker()">
-                        <i class="fa-regular fa-image"></i> Photo
-                    </button>
-                    <button class="profile-edit-btn" onclick="toggleEditProfileView()">
-                        <i class="fa-solid fa-pen-to-square"></i> Edit Profile
-                    </button>
+                <div class="tn-prof-identity-text" onclick="openEditProfileAndFocusName()" title="Tap to edit name &amp; profile details">
+                    <h3 id="profile-name-display" class="tn-prof-name">${esc(realName)}</h3>
+                    <div class="tn-prof-email">${esc(realEmail || (realPhone ? realPhone : 'Tap to edit profile'))}</div>
                 </div>
             </div>
 
-            <div class="profile-details-block">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <h3 id="profile-name-display" style="margin:0; font-size:1.3rem; color:#242346;">${esc(realName)}</h3>
-                    <i class="fa-solid fa-circle-check" style="color:#5b7ec2;" title="Verified Traveler"></i>
-                    <button type="button" class="profile-name-edit-inline" onclick="openEditProfileAndFocusName()" title="Change Your Name">
-                        <i class="fa-solid fa-pen"></i> Change Name
-                    </button>
-                </div>
-                <p class="profile-bio-text">${esc(profile.bio || 'Living for spontaneous roadtrips and secret viewpoints.')}</p>
-                <div class="profile-meta-row">
-                    <span><i class="fa-regular fa-envelope"></i> ${esc(realEmail || 'No email')}</span>
-                    <span><i class="fa-solid fa-phone"></i> ${realPhone ? esc(realPhone) : '<a href="javascript:void(0)" onclick="toggleEditProfileView()" style="color:#5b7ec2; text-decoration:underline;">+ Add Phone</a>'}</span>
-                    <span><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> ${esc(profile.home_city || 'Add your city')}</span>
-                    <span><i class="fa-solid fa-compass" style="color:#5b7ec2"></i> ${esc(profile.travel_style || 'Balanced')}</span>
-                </div>
-            </div>
-
-            <!-- TRAVEL STATS STRIP (Connected directly to My Trips) -->
-            <div class="profile-travel-stats">
-                <div class="travel-stat-item" onclick="window.location.href='mytrips.html'" title="Click to view all saved trips">
-                    <span class="stat-number" id="profile-saved-trips-count">${savedTripsCount}</span>
-                    <span class="stat-label"><i class="fa-solid fa-suitcase-rolling" style="font-size:0.65rem; margin-right:3px;"></i> Saved Trips</span>
-                </div>
-                <div class="travel-stat-divider"></div>
-                <div class="travel-stat-item" onclick="window.location.href='mytrips.html?filter=completed'" title="Click to view completed trips">
-                    <span class="stat-number" id="profile-completed-trips-count" style="color:#5b7ec2;">${completedTripsCount}</span>
-                    <span class="stat-label"><i class="fa-solid fa-circle-check" style="font-size:0.65rem; margin-right:3px;"></i> Completed</span>
-                </div>
-                <div class="travel-stat-divider"></div>
-                <div class="travel-stat-item" onclick="openReferEarnModal()" title="View Travel Rewards">
-                    <span class="stat-number" style="color:#34335a;">₹${profile.referral_credits || 500}</span>
-                    <span class="stat-label"><i class="fa-solid fa-coins" style="font-size:0.65rem; margin-right:3px;"></i> Travel Coins</span>
-                </div>
+            <div class="tn-prof-stats-grid">
+                <button type="button" class="tn-prof-stat-tile" onclick="window.location.href='mytrips.html'">
+                    <span class="tn-prof-stat-num" id="profile-saved-trips-count">${savedTripsCount}</span>
+                    <span class="tn-prof-stat-label">Trips</span>
+                </button>
+                <button type="button" class="tn-prof-stat-tile" onclick="window.location.href='mytrips.html?filter=completed'">
+                    <span class="tn-prof-stat-num" id="profile-completed-trips-count">${completedTripsCount}</span>
+                    <span class="tn-prof-stat-label">Completed</span>
+                </button>
+                <button type="button" class="tn-prof-stat-tile" onclick="openReferEarnModal()">
+                    <span class="tn-prof-stat-num">${rewardPts}</span>
+                    <span class="tn-prof-stat-label">Rewards</span>
+                </button>
             </div>
         </div>
 
-        <div style="padding: 0 1.5rem;">
-
-        <!-- Inline Edit Profile Form (Hidden by default) -->
-        <div id="edit-profile-form" style="display:none; background:rgba(48, 46, 92, 0.04); border:1px solid rgba(48, 46, 92, 0.1); border-radius:16px; padding:1.2rem; margin-bottom:1.2rem;">
-            <h4 style="margin:0 0 1rem 0; color:var(--primary); font-size:1rem;">
+        <!-- Inline Edit Profile Form (Hidden until tapped) -->
+        <div id="edit-profile-form" class="tn-prof-card tn-prof-edit-card" style="display:none;">
+            <h4 class="tn-prof-card-title" style="margin-bottom:0.85rem;">
                 <i class="fa-solid fa-user-pen"></i> Edit Personal Profile
             </h4>
-            
-            <div style="margin-bottom:0.9rem;">
-                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:6px;">Profile Photo (Gallery Upload)</label>
+            <div style="margin-bottom:0.85rem;">
+                <label class="tn-prof-field-label">Profile Photo (Gallery Upload)</label>
                 <div class="profile-photo-actions">
                     <button type="button" class="profile-photo-upload-btn" onclick="triggerProfilePhotoPicker()">
                         <i class="fa-solid fa-images"></i> Choose from Gallery
                     </button>
                     ${safePhoto ? `<button type="button" class="profile-photo-remove-btn" onclick="removeProfilePhoto()"><i class="fa-solid fa-trash-can"></i> Remove Photo</button>` : ''}
                 </div>
-                <div style="font-size:0.71rem; color:#56557b; margin-top:5px;">Auto-cropped square &amp; compressed privately before saving to your account.</div>
             </div>
-
             <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Or Select Avatar Icon</label>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏔️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏖️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-3', '🎒')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🎒</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-4', '🏛️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">🏛️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-5', '✈️')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">✈️</button>
-                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-6', '📸')" style="background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.2); font-size:1.3rem; border-radius:10px; width:40px; height:40px; cursor:pointer;">📸</button>
+                <label class="tn-prof-field-label">Or Select Avatar Icon</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-1', '🏔️')" style="font-size:1.25rem; border-radius:10px; width:38px; height:38px; cursor:pointer;">🏔️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-2', '🏖️')" style="font-size:1.25rem; border-radius:10px; width:38px; height:38px; cursor:pointer;">🏖️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-3', '🎒')" style="font-size:1.25rem; border-radius:10px; width:38px; height:38px; cursor:pointer;">🎒</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-4', '🏛️')" style="font-size:1.25rem; border-radius:10px; width:38px; height:38px; cursor:pointer;">🏛️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-5', '✈️')" style="font-size:1.25rem; border-radius:10px; width:38px; height:38px; cursor:pointer;">✈️</button>
+                    <button type="button" class="avatar-select-btn" onclick="selectAvatar('avatar-6', '📸')" style="font-size:1.25rem; border-radius:10px; width:38px; height:38px; cursor:pointer;">📸</button>
                 </div>
-                <input type="hidden" id="edit-avatar-val" value="${profile.avatar || 'avatar-1'}">
+                <input type="hidden" id="edit-avatar-val" value="${esc(profile.avatar || 'avatar-1')}">
             </div>
-
-            <div class="edit-profile-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
+            <div class="edit-profile-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:0.7rem; margin-bottom:0.7rem;">
                 <div>
-                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Full Name</label>
-                    <input type="text" id="edit-name" value="${esc(realName)}" placeholder="Enter your full name" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <label class="tn-prof-field-label">Full Name</label>
+                    <input type="text" id="edit-name" value="${esc(realName)}" placeholder="Enter your full name" class="tn-prof-input">
                 </div>
                 <div>
-                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Phone Number</label>
-                    <input type="text" id="edit-phone" value="${esc(realPhone)}" placeholder="+91 98765 43210" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <label class="tn-prof-field-label">Phone Number</label>
+                    <input type="text" id="edit-phone" value="${esc(realPhone)}" placeholder="+91 98765 43210" class="tn-prof-input">
                 </div>
             </div>
-
-            <div class="edit-profile-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.8rem;">
+            <div class="edit-profile-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:0.7rem; margin-bottom:0.7rem;">
                 <div>
-                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Home City</label>
-                    <input type="text" id="edit-city" value="${esc(profile.home_city || '')}" placeholder="e.g. Delhi, India" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+                    <label class="tn-prof-field-label">Home City</label>
+                    <input type="text" id="edit-city" value="${esc(profile.home_city || '')}" placeholder="e.g. Delhi, India" class="tn-prof-input">
                 </div>
                 <div>
-                    <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Travel Style</label>
-                    <select id="edit-style" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
-                        <option value="Adventure & Trekking" ${profile.travel_style?.includes('Adventure') ? 'selected' : ''}>Adventure & Trekking</option>
+                    <label class="tn-prof-field-label">Travel Style</label>
+                    <select id="edit-style" class="tn-prof-input">
+                        <option value="Adventure & Trekking" ${profile.travel_style?.includes('Adventure') ? 'selected' : ''}>Adventure &amp; Trekking</option>
                         <option value="Budget Backpacker" ${profile.travel_style?.includes('Budget') ? 'selected' : ''}>Budget Backpacker</option>
-                        <option value="Luxury & Relaxation" ${profile.travel_style?.includes('Luxury') ? 'selected' : ''}>Luxury & Relaxation</option>
-                        <option value="Heritage & Culture" ${profile.travel_style?.includes('Culture') ? 'selected' : ''}>Heritage & Culture</option>
+                        <option value="Luxury & Relaxation" ${profile.travel_style?.includes('Luxury') ? 'selected' : ''}>Luxury &amp; Relaxation</option>
+                        <option value="Heritage & Culture" ${profile.travel_style?.includes('Culture') ? 'selected' : ''}>Heritage &amp; Culture</option>
                         <option value="Solo Explorer" ${profile.travel_style?.includes('Solo') ? 'selected' : ''}>Solo Explorer</option>
                     </select>
                 </div>
             </div>
-
-            <div style="margin-bottom:0.8rem;">
-                <label style="font-size:0.75rem; color:#5b7ec2; display:block; margin-bottom:4px;">Bio / Travel Motto</label>
-                <input type="text" id="edit-bio" value="${esc(profile.bio || 'Living for spontaneous trips and secret sunset spots.')}" style="width:100%; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(48, 46, 92, 0.08); border:1px solid rgba(48, 46, 92, 0.15); color:#242346; outline:none;">
+            <div style="margin-bottom:0.85rem;">
+                <label class="tn-prof-field-label">Bio / Travel Motto</label>
+                <input type="text" id="edit-bio" value="${esc(profile.bio || 'Living for spontaneous trips and secret sunset spots.')}" class="tn-prof-input">
             </div>
-
             <div style="display:flex; justify-content:flex-end; gap:8px;">
-                <button onclick="toggleEditProfileView()" style="background:transparent; border:1px solid rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:0.5rem 1rem; border-radius:8px; cursor:pointer;">Cancel</button>
-                <button onclick="saveProfileChanges()" style="background:#34335a; border:none; color:#ffffff; padding:0.55rem 1.25rem; border-radius:10px; font-weight:700; cursor:pointer;">Save Changes</button>
+                <button type="button" class="tn-prof-pill-btn" onclick="toggleEditProfileView()">Cancel</button>
+                <button type="button" class="tn-prof-pill-btn tn-prof-pill-primary" onclick="saveProfileChanges()">Save Changes</button>
             </div>
         </div>
 
-        <!-- 2. QUICK SETTINGS MENU LIST -->
-        <div class="settings-menu-list">
-            <!-- My Trips -->
-            <div class="settings-item-row" onclick="window.location.href='mytrips.html'">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(48, 46, 92, 0.15); color:#5b7ec2;">
-                        <i class="fa-solid fa-suitcase-rolling"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">My Trips & Itineraries</div>
-                        <div class="settings-item-subtitle">Manage saved plans, bookings & expenses</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="background:rgba(48, 46, 92, 0.2); color:#5b7ec2; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">View</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
+        <!-- CARD 2: DATA & SESSION -->
+        <div class="tn-prof-card">
+            <h4 class="tn-prof-card-title">Data &amp; Session</h4>
+            <div class="tn-prof-pill-row">
+                <button type="button" class="tn-prof-pill-btn" onclick="exportMyAccountData()">Download My Data</button>
+                ${profile && profile.is_admin
+                    ? `<button type="button" class="tn-prof-pill-btn" onclick="openAdminModerationModal()">Moderation Console</button>`
+                    : `<button type="button" class="tn-prof-pill-btn" onclick="openEditProfileAndFocusName()">Edit Profile</button>`}
             </div>
-
-            <!-- Refer and Earn -->
-            <div class="settings-item-row" onclick="openReferEarnModal()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#34335a;">
-                        <i class="fa-solid fa-gift"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Refer & Earn Rewards</div>
-                        <div class="settings-item-subtitle">Earn ₹250 travel credits for every friend invited</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="background:rgba(229, 207, 164, 0.2); color:#34335a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">₹500 Bonus</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- Offers and Discount -->
-            <div class="settings-item-row" onclick="openOffersModal()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#34335a;">
-                        <i class="fa-solid fa-percent"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Offers & Discounts</div>
-                        <div class="settings-item-subtitle">Verified promo codes for Flights, Stays & Cabs</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="background:rgba(229, 207, 164, 0.2); color:#34335a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">5 Active</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- Feedback and Rating -->
-            <div class="settings-item-row" onclick="openFeedbackModal()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(229, 207, 164, 0.15); color:#34335a;">
-                        <i class="fa-solid fa-star"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Feedback & Rating</div>
-                        <div class="settings-item-subtitle">Rate your experience & suggest features</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="color:#34335a; font-size:0.85rem;">★★★★★</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- Help and Support -->
-            <div class="settings-item-row" onclick="openHelpSupportModal()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(48, 46, 92, 0.15); color:#34335a;">
-                        <i class="fa-solid fa-headset"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Help & Support</div>
-                        <div class="settings-item-subtitle">24x7 Travel support, WhatsApp & FAQs</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="background:rgba(48, 46, 92, 0.2); color:#34335a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">24/7 Live</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- Two-Factor Authentication (MFA) -->
-            <div class="settings-item-row" onclick="openMfaSettingsModal()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(48, 46, 92, 0.15); color:#34335a;">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Two-Factor Authentication (MFA)</div>
-                        <div class="settings-item-subtitle" id="mfa-settings-status-sub">Protect account with TOTP authenticator</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span id="mfa-settings-status-badge" style="background:rgba(48, 46, 92, 0.08); color:#5b7ec2; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Security</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- Offline Data Manager -->
-            <div class="settings-item-row" onclick="openOfflineManager()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(141, 185, 240, 0.15); color:var(--primary);">
-                        <i class="fa-solid fa-wifi"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Offline Mode & Cache Manager</div>
-                        <div class="settings-item-subtitle">Network status, clear cached offline data</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="background:${isOnline ? 'rgba(48, 46, 92, 0.2)' : 'rgba(141, 185, 240, 0.2)'}; color:${isOnline ? '#34335a' : '#df8a6c'}; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">
-                        ${isOnline ? 'Online' : 'Offline'}
-                    </span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- Admin Moderation Panel (ONLY visible when server verifies ADMIN_EMAILS) -->
-            ${profile && profile.is_admin ? `
-            <div class="settings-item-row tn-admin-entry-row" onclick="openAdminModerationModal()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(200, 16, 46, 0.16); color:#C8102E;">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Admin Moderation</div>
-                        <div class="settings-item-subtitle">Reports, delete spam content, users &amp; audit log</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span class="tn-admin-badge">Admin</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>` : ''}
-
-            <!-- Share TripoNext -->
-            <div class="settings-item-row" onclick="shareTripoNextApp()">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(22, 163, 74, 0.14); color:#16a34a;">
-                        <i class="fa-solid fa-share-nodes"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">Share TripoNext</div>
-                        <div class="settings-item-subtitle">Invite friends on WhatsApp or copy app link</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span style="background:rgba(22, 163, 74, 0.14); color:#16a34a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700;">Share</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-            </div>
-
-            <!-- App Updates (Hybrid OTA Check) -->
-            <div class="settings-item-row" onclick="if(window.checkForTripoNextUpdate) window.checkForTripoNextUpdate(true)">
-                <div class="settings-item-left">
-                    <div class="settings-item-icon" style="background:rgba(91, 126, 194, 0.16); color:#5b7ec2;">
-                        <i class="fa-solid fa-cloud-arrow-down"></i>
-                    </div>
-                    <div>
-                        <div class="settings-item-title">App Updates</div>
-                        <div class="settings-item-subtitle" id="app-update-status-sub">${window._latestTripoNextUpdate ? 'Tap to install v' + esc(window._latestTripoNextUpdate.version) + ' APK update' : 'Up to date · Check anytime'}</div>
-                    </div>
-                </div>
-                <div class="settings-item-right">
-                    <span id="app-update-status-badge" class="app-update-pill ${window._latestTripoNextUpdate ? 'has-update' : ''}">${window._latestTripoNextUpdate ? 'v' + esc(window._latestTripoNextUpdate.version) + ' New' : 'v' + esc(window.TRIPONEXT_APP_VERSION || '3.4.0')}</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
+            <div class="tn-prof-pill-row" style="margin-top:8px;">
+                <button type="button" class="tn-prof-pill-btn" onclick="logout()">Log Out</button>
+                <button type="button" class="tn-prof-pill-btn tn-prof-pill-danger" onclick="openDeleteAccountModal()">Delete Account</button>
             </div>
         </div>
 
-        <!-- 3. APP THEME & PREFERENCES -->
-        <div style="margin-top:1.2rem; background:rgba(48, 46, 92, 0.03); border:1px solid rgba(48, 46, 92, 0.08); border-radius:16px; padding:1rem;">
-            <div style="font-size:0.85rem; color:#5b7ec2; font-weight:600; margin-bottom:0.75rem;">
-                <i class="fa-solid fa-sliders"></i> App Preferences
+        <!-- CARD 3: APPEARANCE THEME & SETTINGS LIST -->
+        <div class="tn-prof-card tn-prof-list-card">
+            <div class="tn-prof-theme-block">
+                <div class="tn-prof-row-title">Appearance Theme</div>
+                <div class="tn-prof-row-sub">Switch between Powder-Blue Light Mode and Stealth Obsidian Dark Mode</div>
+                <div class="tn-prof-theme-pills" role="group" aria-label="Appearance Theme">
+                    <button type="button" class="tn-prof-theme-btn ${!isDarkActive ? 'active' : ''}" data-theme-mode="light" onclick="selectProfileThemePill('light')">Light</button>
+                    <button type="button" class="tn-prof-theme-btn ${isDarkActive ? 'active' : ''}" data-theme-mode="dark" onclick="selectProfileThemePill('dark')">Obsidian</button>
+                </div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                <span style="font-size:0.85rem; color:#56557b;">Theme Color Scheme</span>
-                <select id="settings-theme" onchange="toggleAppTheme(this.value)" style="background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
-                    <option value="light" ${localStorage.getItem('theme') !== 'dark' ? 'selected' : ''}>☀️ Light Mode</option>
-                    <option value="dark" ${localStorage.getItem('theme') === 'dark' ? 'selected' : ''}>🌙 Dark Mode</option>
-                </select>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.85rem; color:#56557b;">Pop-up Alert Toasts</span>
-                <select id="settings-toasts" onchange="localStorage.setItem('toasts', this.value)" style="background:#dce4f6; border:1px solid rgba(48, 46, 92, 0.2); color:#242346; padding:4px 10px; border-radius:8px; font-size:0.82rem;">
-                    <option value="on" ${localStorage.getItem('toasts') !== 'off' ? 'selected' : ''}>Enabled</option>
-                    <option value="off" ${localStorage.getItem('toasts') === 'off' ? 'selected' : ''}>Disabled</option>
-                </select>
-            </div>
-        </div>
 
-        <!-- 3B. PRIVACY & DATA CONTROLS -->
-        <div class="privacy-controls-card">
-            <div class="privacy-controls-header">
-                <i class="fa-solid fa-user-shield"></i> Privacy &amp; Data Controls
-            </div>
-            <label class="privacy-toggle-row">
-                <div>
-                    <div class="privacy-toggle-title">Hide Phone Number</div>
-                    <div class="privacy-toggle-sub">Never show your phone publicly on posts or community</div>
+            <button type="button" class="tn-prof-list-row" onclick="openMfaSettingsModal()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Two-Factor Authentication (MFA)</div>
+                    <div class="tn-prof-row-sub" id="mfa-settings-status-sub">Manage Email OTP, authenticator QR, and recovery codes</div>
                 </div>
-                <input type="checkbox" class="privacy-switch-input" ${hidePhone ? 'checked' : ''} onchange="updatePrivacySetting('privacy_hide_phone', this.checked)">
-            </label>
-            <label class="privacy-toggle-row">
-                <div>
-                    <div class="privacy-toggle-title">Hide Email Address</div>
-                    <div class="privacy-toggle-sub">Keep your login email strictly private to your account</div>
-                </div>
-                <input type="checkbox" class="privacy-switch-input" ${hideEmail ? 'checked' : ''} onchange="updatePrivacySetting('privacy_hide_email', this.checked)">
-            </label>
-            <label class="privacy-toggle-row">
-                <div>
-                    <div class="privacy-toggle-title">Keep Trips Private</div>
-                    <div class="privacy-toggle-sub">Only you can view, edit, or delete your trips &amp; bookings</div>
-                </div>
-                <input type="checkbox" class="privacy-switch-input" ${privateTrips ? 'checked' : ''} onchange="updatePrivacySetting('privacy_private_trips', this.checked)">
-            </label>
-            <div class="privacy-action-btns">
-                <button type="button" class="privacy-export-btn" onclick="exportMyAccountData()">
-                    <i class="fa-solid fa-download"></i> Download My Data
-                </button>
-                <button type="button" class="danger-delete-btn" onclick="openDeleteAccountModal()">
-                    <i class="fa-solid fa-trash-can"></i> Delete Account
-                </button>
-            </div>
-        </div>
+                <span class="tn-prof-list-right">
+                    <span id="mfa-settings-status-badge" class="tn-prof-mini-badge" style="display:none;">Security</span>
+                    <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+                </span>
+            </button>
 
-        <!-- 4. LOGOUT & FOOTER -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid rgba(48, 46, 92, 0.08);">
-            <span style="font-size:0.75rem; color:#a88e66;">TripoNext v${esc(window.TRIPONEXT_APP_VERSION || '2.6.0')} • Premium Travel Companion</span>
-            <button onclick="logout()" style="background:rgba(141, 185, 240, 0.15); border:1px solid rgba(141, 185, 240, 0.3); color:#e89a7e; border-radius:8px; padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer;">
-                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+            <button type="button" class="tn-prof-list-row" onclick="openReferEarnModal()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Refer &amp; Earn</div>
+                </div>
+                <span class="tn-prof-ref-chip">${esc(refCode)}</span>
+            </button>
+
+            <button type="button" class="tn-prof-list-row" onclick="openOffersModal()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Offers &amp; Partner Perks</div>
+                </div>
+                <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+            </button>
+
+            <button type="button" class="tn-prof-list-row" onclick="shareTripoNextApp()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Share TripoNext</div>
+                </div>
+                <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+            </button>
+
+            <button type="button" class="tn-prof-list-row" onclick="openFeedbackModal()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Feedback &amp; Rating</div>
+                </div>
+                <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+            </button>
+
+            <button type="button" class="tn-prof-list-row" onclick="openOfflineManager()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Offline Mode &amp; Cache</div>
+                </div>
+                <span class="tn-prof-list-right">
+                    <span class="tn-prof-right-meta">${isOnline ? 'Online' : 'Offline'}</span>
+                    <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+                </span>
+            </button>
+
+            <button type="button" class="tn-prof-list-row" onclick="openHelpSupportModal()">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Help &amp; Support</div>
+                </div>
+                <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+            </button>
+
+            <button type="button" class="tn-prof-list-row tn-prof-list-last" onclick="if(window.checkForTripoNextUpdate) window.checkForTripoNextUpdate(true)">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">App Updates</div>
+                    <span id="app-update-status-sub" style="display:none;"></span>
+                </div>
+                <span id="app-update-status-badge" class="tn-prof-right-meta ${window._latestTripoNextUpdate ? 'has-update' : ''}">${updateRightText}</span>
             </button>
         </div>
+
+        <!-- CARD 4: PRIVACY CONTROLS -->
+        <div class="tn-prof-card">
+            <h4 class="tn-prof-card-title" style="margin-bottom:0.4rem;">Privacy Controls</h4>
+            <label class="tn-prof-privacy-row">
+                <span class="tn-prof-privacy-label">Hide Phone Number</span>
+                <input type="checkbox" class="tn-prof-check-circle" ${hidePhone ? 'checked' : ''} onchange="updatePrivacySetting('privacy_hide_phone', this.checked)">
+            </label>
+            <label class="tn-prof-privacy-row">
+                <span class="tn-prof-privacy-label">Hide Email Address</span>
+                <input type="checkbox" class="tn-prof-check-circle" ${hideEmail ? 'checked' : ''} onchange="updatePrivacySetting('privacy_hide_email', this.checked)">
+            </label>
+            <label class="tn-prof-privacy-row">
+                <span class="tn-prof-privacy-label">Keep Trips Private</span>
+                <input type="checkbox" class="tn-prof-check-circle" ${privateTrips ? 'checked' : ''} onchange="updatePrivacySetting('privacy_private_trips', this.checked)">
+            </label>
         </div>
     </div>
     `;
 
     modal.style.display = 'flex';
     if (typeof refreshMfaBadge === 'function') refreshMfaBadge();
+};
+
+window.selectProfileThemePill = function (mode) {
+    if (typeof window.toggleAppTheme === 'function') window.toggleAppTheme(mode);
+    document.querySelectorAll('.tn-prof-theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeMode === mode);
+    });
 };
 
 window.closeGlobalSettings = function () {
