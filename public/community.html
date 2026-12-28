@@ -9,18 +9,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Community - TripoNext</title>
-    <script src="api-config.js?v=6"></script>
-    <script src="app-updater.js?v=350" defer></script>
+    <script src="api-config.js?v=7"></script>
+    <script src="app-updater.js?v=360" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=54">
+    <link rel="stylesheet" href="style.css?v=55">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=7">
-    <link rel="stylesheet" href="dark-mode.css?v=18">
+    <link rel="stylesheet" href="dark-mode.css?v=19">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
     <style>
@@ -176,28 +176,35 @@
             </div>
 
             <div class="sidebar">
-                <!-- Trending -->
+                <!-- Trending (Live Country Selector + Seasonal + Live Weather) -->
                 <div class="card glassmorphism mb-3">
-                    <h3>Trending Destinations</h3>
-                    <ul class="trending-list mt-2">
-                        <li onclick="window.location.href='index.html?dest=Tokyo'"
-                            style="cursor: pointer; padding: 0.6rem 0.8rem; border-radius: 8px; transition: background 0.2s;"
-                            onmouseenter="this.style.background='rgba(141, 185, 240, 0.08)'"
-                            onmouseleave="this.style.background=''" title="Plan trip to Tokyo">
-                            <span>#1</span> Tokyo, Japan <i class="fa-solid fa-arrow-trend-up text-success"></i>
-                        </li>
-                        <li onclick="window.location.href='index.html?dest=Paris'"
-                            style="cursor: pointer; padding: 0.6rem 0.8rem; border-radius: 8px; transition: background 0.2s;"
-                            onmouseenter="this.style.background='rgba(141, 185, 240, 0.08)'"
-                            onmouseleave="this.style.background=''" title="Plan trip to Paris">
-                            <span>#2</span> Paris, France <i class="fa-solid fa-arrow-trend-up text-success"></i>
-                        </li>
-                        <li onclick="window.location.href='index.html?dest=Maldives'"
-                            style="cursor: pointer; padding: 0.6rem 0.8rem; border-radius: 8px; transition: background 0.2s;"
-                            onmouseenter="this.style.background='rgba(141, 185, 240, 0.08)'"
-                            onmouseleave="this.style.background=''" title="Plan trip to Maldives">
-                            <span>#3</span> Maldives <i class="fa-solid fa-arrow-trend-down text-danger"></i>
-                        </li>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:0.6rem;">
+                        <h3 style="margin:0; font-size:1.05rem;">Trending Destinations</h3>
+                        <button type="button" id="tn-trend-refresh-btn" onclick="loadLiveTrending(true)" class="tn-trend-refresh-btn" title="Refresh live data" aria-label="Refresh trending destinations">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                    <div class="tn-trend-country-bar">
+                        <select id="tn-trend-country" class="glass-select" onchange="loadLiveTrending(false)" aria-label="Select country">
+                            <option value="india">India</option>
+                            <option value="global" selected>Global</option>
+                            <option value="japan">Japan</option>
+                            <option value="france">France</option>
+                            <option value="italy">Italy</option>
+                            <option value="thailand">Thailand</option>
+                            <option value="indonesia">Indonesia</option>
+                            <option value="uae">UAE</option>
+                            <option value="switzerland">Switzerland</option>
+                            <option value="uk">United Kingdom</option>
+                            <option value="usa">USA</option>
+                            <option value="vietnam">Vietnam</option>
+                            <option value="spain">Spain</option>
+                            <option value="australia">Australia</option>
+                        </select>
+                        <span id="tn-trend-meta" class="tn-trend-meta">Live</span>
+                    </div>
+                    <ul class="trending-list mt-2" id="tn-trending-list">
+                        <li style="padding:0.75rem; color:var(--text-muted); font-size:0.84rem;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching live weather &amp; trends...</li>
                     </ul>
                 </div>
 
@@ -298,6 +305,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadFeed();
             loadPhotos();
+            loadLiveTrending(false);
         });
 
         // ----------------------------------------------------
@@ -344,16 +352,24 @@
 
             container.innerHTML = photos.map(p => {
                 const pid = escPhoto(p.id);
+                const isLiked = Boolean(p.liked_by_me);
+                const comments = Array.isArray(p.comments) ? p.comments : [];
+                const commentCount = Number(p.comment_count != null ? p.comment_count : comments.length) || 0;
                 const delBtn = (p.is_mine || p.can_delete)
                     ? `<button type="button" class="tn-admin-inline-del" onclick="deletePhoto('${pid}')" title="${p.is_mine ? 'Delete your moment' : 'Admin delete'}"><i class="fa-solid fa-trash-can"></i></button>`
                     : '';
                 const repBtn = !p.is_mine
                     ? `<button type="button" class="tn-report-inline-btn" onclick="if(window.reportCommunityContent) reportCommunityContent('photo', '${pid}', '${escPhoto(p.destination)}')" title="Report moment"><i class="fa-regular fa-flag"></i></button>`
                     : '';
+                const commentsHtml = comments.length
+                    ? comments.map(c => renderSingleCommentHtml(pid, c)).join('')
+                    : `<div class="tn-comment-empty" id="no-comments-${pid}">No comments yet. Be the first!</div>`;
+
                 return `
                 <div class="photo-moment-card" id="photo-card-${pid}">
-                    <div class="photo-moment-img-wrap">
+                    <div class="photo-moment-img-wrap" ondblclick="handlePhotoDoubleTap('${pid}')" ontouchend="detectPhotoDoubleTap(event, '${pid}')">
                         <img src="${escPhoto(p.photo_url)}" alt="${escPhoto(p.destination)}" class="photo-moment-img" loading="lazy">
+                        <div class="tn-heart-burst" id="heart-burst-${pid}"><i class="fa-solid fa-heart"></i></div>
                         <div class="photo-dest-badge">
                             <i class="fa-solid fa-location-dot"></i> ${escPhoto(p.destination)}
                         </div>
@@ -370,16 +386,114 @@
                             <div style="display:flex; align-items:center; gap:6px;">
                                 ${repBtn}
                                 ${delBtn}
-                                <button class="photo-like-btn" id="like-btn-${pid}" onclick="likePhoto('${pid}')">
-                                    <i class="fa-solid fa-heart"></i>
+                                <button type="button" class="photo-comment-toggle-btn" onclick="toggleCommentsDrawer('${pid}')" title="Comments">
+                                    <i class="fa-regular fa-comment"></i>
+                                    <span id="comment-count-${pid}">${commentCount}</span>
+                                </button>
+                                <button type="button" class="photo-like-btn ${isLiked ? 'liked' : ''}" id="like-btn-${pid}" onclick="likePhoto('${pid}', false)" aria-pressed="${isLiked ? 'true' : 'false'}">
+                                    <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                                     <span id="like-count-${pid}">${Number(p.likes) || 0}</span>
                                 </button>
+                            </div>
+                        </div>
+                        <div class="tn-comment-drawer" id="comment-drawer-${pid}" style="display:none;">
+                            <div class="tn-comment-list" id="comment-list-${pid}">${commentsHtml}</div>
+                            <div class="tn-comment-input-row">
+                                <input type="text" id="comment-input-${pid}" placeholder="Write a comment..." maxlength="400" onkeypress="if(event.key==='Enter') submitPhotoComment('${pid}')">
+                                <button type="button" onclick="submitPhotoComment('${pid}')" aria-label="Post comment"><i class="fa-solid fa-paper-plane"></i></button>
                             </div>
                         </div>
                     </div>
                 </div>
             `;
             }).join('');
+        }
+
+        function renderSingleCommentHtml(pid, c) {
+            const cid = escPhoto(c.id);
+            const delC = (c.is_mine || c.can_delete)
+                ? `<button type="button" class="tn-comment-del-btn" onclick="deletePhotoComment('${pid}', '${cid}')" title="Delete comment"><i class="fa-solid fa-xmark"></i></button>`
+                : '';
+            return `<div class="tn-comment-item" id="comment-item-${cid}"><div><strong>${escPhoto(c.author_name || 'Traveler')}</strong> <span>${escPhoto(c.text || '')}</span></div>${delC}</div>`;
+        }
+
+        let _lastPhotoTap = { id: '', time: 0 };
+        function detectPhotoDoubleTap(ev, id) {
+            const now = Date.now();
+            if (_lastPhotoTap.id === id && now - _lastPhotoTap.time < 320) {
+                ev.preventDefault();
+                _lastPhotoTap = { id: '', time: 0 };
+                handlePhotoDoubleTap(id);
+            } else {
+                _lastPhotoTap = { id, time: now };
+            }
+        }
+
+        function handlePhotoDoubleTap(id) {
+            const burst = document.getElementById(`heart-burst-${id}`);
+            if (burst) {
+                burst.classList.remove('pop');
+                void burst.offsetWidth;
+                burst.classList.add('pop');
+            }
+            likePhoto(id, true);
+        }
+
+        function toggleCommentsDrawer(id) {
+            const dr = document.getElementById(`comment-drawer-${id}`);
+            if (!dr) return;
+            const opening = dr.style.display === 'none';
+            dr.style.display = opening ? 'block' : 'none';
+            if (opening) {
+                const inp = document.getElementById(`comment-input-${id}`);
+                if (inp) setTimeout(() => inp.focus(), 80);
+            }
+        }
+
+        async function submitPhotoComment(photoId) {
+            const inp = document.getElementById(`comment-input-${photoId}`);
+            if (!inp) return;
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.disabled = true;
+            try {
+                const res = await fetch(`/api/photos/${encodeURIComponent(photoId)}/comments`, {
+                    method: 'POST',
+                    headers: photoAuthHeaders(true),
+                    body: JSON.stringify({ text })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    if (window.showAppToast) showAppToast(data.error || 'Could not post comment.', 'error');
+                    return;
+                }
+                inp.value = '';
+                const empty = document.getElementById(`no-comments-${photoId}`);
+                if (empty) empty.remove();
+                const list = document.getElementById(`comment-list-${photoId}`);
+                if (list && data.comment) list.insertAdjacentHTML('beforeend', renderSingleCommentHtml(photoId, data.comment));
+                const cnt = document.getElementById(`comment-count-${photoId}`);
+                if (cnt) cnt.textContent = String((parseInt(cnt.textContent, 10) || 0) + 1);
+            } catch (e) {
+                if (window.showAppToast) showAppToast('Network error posting comment.', 'error');
+            } finally {
+                inp.disabled = false;
+                inp.focus();
+            }
+        }
+
+        async function deletePhotoComment(photoId, commentId) {
+            try {
+                const res = await fetch(`/api/photos/${encodeURIComponent(photoId)}/comments/${encodeURIComponent(commentId)}`, {
+                    method: 'DELETE',
+                    headers: photoAuthHeaders(false)
+                });
+                if (!res.ok) return;
+                const el = document.getElementById(`comment-item-${commentId}`);
+                if (el) el.remove();
+                const cnt = document.getElementById(`comment-count-${photoId}`);
+                if (cnt) cnt.textContent = String(Math.max(0, (parseInt(cnt.textContent, 10) || 1) - 1));
+            } catch (e) {}
         }
 
         async function deletePhoto(id) {
@@ -398,23 +512,72 @@
             }
         }
 
-        async function likePhoto(id) {
+        async function likePhoto(id, forceLike = false) {
             const btn = document.getElementById(`like-btn-${id}`);
             const countElem = document.getElementById(`like-count-${id}`);
             if (!btn || !countElem) return;
             try {
                 const res = await fetch(`/api/photos/${encodeURIComponent(id)}/like`, {
                     method: 'POST',
-                    headers: photoAuthHeaders(false)
+                    headers: photoAuthHeaders(true),
+                    body: JSON.stringify({ force_like: Boolean(forceLike) })
                 });
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     if (res.status === 401 && window.showAppToast) window.showAppToast('Please login to like moments.', 'error');
                     return;
                 }
-                countElem.innerText = (parseInt(countElem.innerText, 10) || 0) + 1;
-                btn.classList.add('liked');
+                countElem.innerText = String(Number(data.likes) || 0);
+                const liked = Boolean(data.liked);
+                btn.classList.toggle('liked', liked);
+                btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+                const ic = btn.querySelector('i');
+                if (ic) ic.className = `${liked ? 'fa-solid' : 'fa-regular'} fa-heart`;
             } catch (e) {
-                console.warn('Failed to like on backend:', e);
+                console.warn('Failed to toggle like on backend:', e);
+            }
+        }
+
+        let _trendReqSeq = 0;
+
+        async function loadLiveTrending(forceSpin) {
+            const sel = document.getElementById('tn-trend-country');
+            const list = document.getElementById('tn-trending-list');
+            const meta = document.getElementById('tn-trend-meta');
+            const rBtn = document.getElementById('tn-trend-refresh-btn');
+            if (!list) return;
+            const mySeq = ++_trendReqSeq;
+            const country = sel ? sel.value : 'global';
+            if (rBtn && forceSpin) rBtn.classList.add('spinning');
+            list.innerHTML = '<li style="padding:0.75rem; color:var(--text-muted); font-size:0.84rem;"><i class="fa-solid fa-spinner fa-spin"></i> Loading live weather &amp; trends...</li>';
+            try {
+                const res = await fetch(`/api/trending-destinations?country=${encodeURIComponent(country)}`);
+                if (!res.ok) throw new Error('Failed');
+                const data = await res.json();
+                if (mySeq !== _trendReqSeq) return; // ignore stale response after rapid country switch
+                if (meta) meta.textContent = data.month_label || 'Live';
+                list.innerHTML = (data.destinations || []).map(d => {
+                    const tempStr = d.temp_c != null ? `${d.temp_c}°C · ${escPhoto(d.weather || '')}` : escPhoto(d.weather || '');
+                    const trendIcon = d.trend === 'up'
+                        ? '<i class="fa-solid fa-arrow-trend-up text-success"></i>'
+                        : '<i class="fa-solid fa-minus" style="opacity:0.5;"></i>';
+                    return `
+                        <li class="tn-trend-row" onclick="window.location.href='index.html?dest=${encodeURIComponent(d.name)}'" title="Plan trip to ${escPhoto(d.name)}">
+                            <div class="tn-trend-left">
+                                <span class="tn-trend-rank">#${d.rank}</span>
+                                <div class="tn-trend-info">
+                                    <div class="tn-trend-name">${escPhoto(d.name)} <small>${escPhoto(d.country)}</small></div>
+                                    <div class="tn-trend-sub">${tempStr}${d.community_count > 0 ? ` · ${d.community_count} posts` : ''}</div>
+                                </div>
+                            </div>
+                            ${trendIcon}
+                        </li>`;
+                }).join('') || '<li style="padding:0.75rem; color:var(--text-muted);">No data yet.</li>';
+            } catch (e) {
+                if (mySeq !== _trendReqSeq) return;
+                list.innerHTML = '<li style="padding:0.75rem; color:var(--text-muted); font-size:0.82rem;">Could not reach live trends right now.</li>';
+            } finally {
+                if (rBtn && mySeq === _trendReqSeq) rBtn.classList.remove('spinning');
             }
         }
 
@@ -790,7 +953,7 @@
                 href="javascript:void(0)" onclick="openHelpSupportModal()"
                 style="color:var(--primary); text-decoration:none;">Contact Support</a></p>
     </footer>
-    <script src="script.js?v=50"></script>
+    <script src="script.js?v=51"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

@@ -1760,23 +1760,88 @@ Keep replies short and easy to scan.`;
     return res.json({ reply: fallbackReply, source: 'fallback', reason: aiResult.error || 'unavailable' });
 });
 
-// API: AI Itinerary Generator (Gemini + Smart Authentic Travel Planner Engine)
+// Helper: Live Geocode + Weather + Wikipedia Landmarks for ANY place worldwide
+async function fetchLiveLocationGrounding(placeName) {
+    const resObj = { lat: null, lon: null, displayName: placeName, country: '', weatherSummary: '', landmarks: [] };
+    try {
+        const ctl = new AbortController();
+        const tid = setTimeout(() => ctl.abort(), 3500);
+        const geo = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(placeName)}&limit=1&lang=en`, { signal: ctl.signal });
+        clearTimeout(tid);
+        if (geo.ok) {
+            const gd = await geo.json();
+            const f = gd.features && gd.features[0];
+            if (f && f.geometry && Array.isArray(f.geometry.coordinates)) {
+                resObj.lon = Number(f.geometry.coordinates[0]);
+                resObj.lat = Number(f.geometry.coordinates[1]);
+                const p = f.properties || {};
+                resObj.displayName = p.city || p.name || placeName;
+                resObj.country = p.country || '';
+            }
+        }
+    } catch (e) {}
+
+    if (resObj.lat == null || resObj.lon == null) return resObj;
+
+    await Promise.all([
+        (async () => {
+            try {
+                const ctl = new AbortController();
+                const tid = setTimeout(() => ctl.abort(), 3000);
+                const wr = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${resObj.lat}&longitude=${resObj.lon}&current_weather=true`, { signal: ctl.signal });
+                clearTimeout(tid);
+                if (wr.ok) {
+                    const wd = await wr.json();
+                    if (wd.current_weather) {
+                        resObj.weatherSummary = `${Math.round(wd.current_weather.temperature)}°C, ${wmoShortLabel(Number(wd.current_weather.weathercode))}`;
+                    }
+                }
+            } catch (e) {}
+        })(),
+        (async () => {
+            try {
+                const ctl = new AbortController();
+                const tid = setTimeout(() => ctl.abort(), 3500);
+                const wu = `https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${resObj.lat}|${resObj.lon}&gsradius=10000&gslimit=12&format=json&origin=*`;
+                const wRes = await fetch(wu, { signal: ctl.signal, headers: { 'User-Agent': 'TripoNext/3.6' } });
+                clearTimeout(tid);
+                if (wRes.ok) {
+                    const wd = await wRes.json();
+                    const list = (wd.query && wd.query.geosearch) || [];
+                    resObj.landmarks = list
+                        .map(x => String(x.title || '').trim())
+                        .filter(t => t && !/district|tehsil|taluka|municipality|constituency|airport|railway station/i.test(t))
+                        .slice(0, 9);
+                }
+            } catch (e) {}
+        })()
+    ]);
+
+    return resObj;
+}
+
+// API: AI Itinerary Generator (Real Live Grounded Geocoding + Weather + Wikipedia + Gemini!)
 app.post('/api/ai-itinerary', async (req, res) => {
     const { origin = '', destination, days = 3, budget = 15000, currency = "INR", travelers = 1, style = "Balanced" } = req.body || {};
     if (!destination) return res.status(400).json({ error: 'Destination is required' });
     const numDays = Math.min(Math.max(parseInt(days) || 3, 1), 7);
-    const routeLine = origin ? `Starting From: ${origin} -> Destination: ${destination}` : `Destination: ${destination}`;
+    const ground = await fetchLiveLocationGrounding(destination);
+    const routeLine = origin ? `Starting From: ${origin} -> Destination: ${ground.displayName}${ground.country ? ', ' + ground.country : ''}` : `Destination: ${ground.displayName}${ground.country ? ', ' + ground.country : ''}`;
+    const weatherCtx = ground.weatherSummary ? `Live weather right now: ${ground.weatherSummary}.` : '';
+    const landmarkCtx = ground.landmarks.length ? `Verified real nearby places/landmarks (use these accurately!): ${ground.landmarks.join(', ')}.` : '';
 
-    const prompt = `Generate a realistic and exciting ${numDays}-day travel itinerary.
+    const prompt = `Generate a realistic, location-accurate ${numDays}-day travel itinerary.
 ${routeLine}.
+${weatherCtx}
+${landmarkCtx}
 Travel style: ${style}, Travelers: ${travelers}, Total Budget: ${currency} ${budget}.
-Include how to reach from ${origin || 'your city'}, actual famous landmarks, authentic local food specialties, and realistic morning/afternoon/evening schedule.
+Include how to reach from ${origin || 'your city'}, real famous landmarks, authentic local food spots/dishes, and realistic timing.
 Return strictly valid JSON only without markdown or backticks in this exact schema:
 {
   "origin": "${origin}",
   "destination": "${destination}",
   "days": ${numDays},
-  "summary": "Brief 2-line exciting summary of the trip",
+  "summary": "Brief 2-line practical summary mentioning real weather/vibe",
   "vibe": "Adventure / Cultural / Relaxed / Romantic",
   "budgetBreakdown": { "stay": "estimated amount", "food": "estimated amount", "activities": "estimated amount", "transport": "estimated amount" },
   "packingList": ["item 1", "item 2", "item 3", "item 4"],
@@ -1792,7 +1857,7 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
   ]
 }`;
 
-    const aiRes = await callGeminiFast(prompt, 12000);
+    const aiRes = await callGeminiFast(prompt, 14000);
     if (aiRes.text) {
         try {
             let cleanText = aiRes.text;
@@ -1802,15 +1867,35 @@ Return strictly valid JSON only without markdown or backticks in this exact sche
             const parsed = JSON.parse(cleanText);
             if (parsed && Array.isArray(parsed.dailyPlan) && parsed.dailyPlan.length > 0) {
                 parsed.origin = parsed.origin || origin;
+                parsed.source = 'gemini-live';
+                parsed.liveWeather = ground.weatherSummary || '';
+                parsed.coords = ground.lat != null ? { lat: ground.lat, lon: ground.lon } : null;
                 return res.json(parsed);
             }
         } catch (e) {
-            console.warn('Gemini itinerary JSON parse fallback to engine:', e.message);
+            console.warn('Gemini itinerary JSON parse fallback to live landmarks:', e.message);
         }
     }
 
+    // Grounded real-landmark fallback (never generic fake spots if Wikipedia found real places!)
     const dynamicPlan = generateDynamicPlan(destination, numDays, budget, currency, travelers, style);
+    if (ground.landmarks.length >= 2 && Array.isArray(dynamicPlan.dailyPlan)) {
+        let li = 0;
+        dynamicPlan.dailyPlan.forEach((d, idx) => {
+            const mPlace = ground.landmarks[li++ % ground.landmarks.length];
+            const aPlace = ground.landmarks[li++ % ground.landmarks.length];
+            const ePlace = ground.landmarks[li++ % ground.landmarks.length];
+            d.theme = `Exploring ${mPlace} & ${ground.displayName}`;
+            d.morning = { time: '09:00 AM', activity: `Visit ${mPlace}`, location: mPlace, tip: ground.weatherSummary ? `Current weather: ${ground.weatherSummary}. Start early for quieter views.` : 'Start early to beat peak crowds.' };
+            d.afternoon = { time: '01:30 PM', activity: `Local lunch & ${aPlace}`, location: aPlace, tip: `Try regional specialties near ${aPlace}.` };
+            d.evening = { time: '06:00 PM', activity: `Evening walk & dinner around ${ePlace}`, location: ePlace, tip: 'Golden hour photo stop.' };
+        });
+        dynamicPlan.source = 'live-landmarks';
+        dynamicPlan.summary = `${numDays}-day real-landmark plan for ${ground.displayName}${ground.country ? ', ' + ground.country : ''}${ground.weatherSummary ? ' (' + ground.weatherSummary + ' now)' : ''}.`;
+    }
     if (origin) dynamicPlan.origin = origin;
+    dynamicPlan.liveWeather = ground.weatherSummary || '';
+    dynamicPlan.coords = ground.lat != null ? { lat: ground.lat, lon: ground.lon } : null;
     res.json(dynamicPlan);
 });
 
@@ -2217,21 +2302,46 @@ app.delete('/api/trips/:id/expenses/:expId', authenticateToken, async (req, res)
     }
 });
 
-// API: Get Trip Photos (public display fields only — supports is_mine & can_delete without leaking user IDs)
+// API: Get Trip Photos (public display fields only — includes toggle like state & comments!)
 app.get('/api/photos', async (req, res) => {
     const viewerId = getOptionalUserId(req);
     const viewerIsAdmin = viewerId ? await isUserAdminLive(viewerId).catch(() => false) : false;
     try {
-        const photos = await db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 60 });
+        const [photos, allComments] = await Promise.all([
+            db.find('trip_photos', [], { orderBy: 'created_at', orderDir: 'desc', limit: 60 }),
+            db.find('photo_comments', [], { orderBy: 'created_at', orderDir: 'asc', limit: 500 }).catch(() => [])
+        ]);
+        const commentsByPhoto = new Map();
+        for (const c of (allComments || [])) {
+            const pid = String(c.photo_id || '');
+            if (!pid) continue;
+            if (!commentsByPhoto.has(pid)) commentsByPhoto.set(pid, []);
+            const cMine = Boolean(viewerId && c.user_id && String(c.user_id) === viewerId);
+            commentsByPhoto.get(pid).push({
+                id: c.id,
+                author_name: c.author_name || 'Traveler',
+                text: c.text || '',
+                is_mine: cMine,
+                can_delete: cMine || viewerIsAdmin,
+                created_at: c.created_at
+            });
+        }
         res.json(photos.map(p => {
             const isMine = Boolean(viewerId && p.user_id && String(p.user_id) === viewerId);
+            const likedBy = Array.isArray(p.liked_by) ? p.liked_by.map(String) : [];
+            const likedByMe = Boolean(viewerId && likedBy.includes(viewerId));
+            const likesCount = likedBy.length > 0 ? likedBy.length : (Number(p.likes) > 0 && !Array.isArray(p.liked_by) ? Number(p.likes) : 0);
+            const pComments = commentsByPhoto.get(String(p.id)) || [];
             return {
                 id: p.id,
                 author_name: p.author_name || 'Traveler',
                 destination: p.destination,
                 caption: p.caption,
                 photo_url: p.photo_url,
-                likes: p.likes || 0,
+                likes: likesCount,
+                liked_by_me: likedByMe,
+                comment_count: pComments.length,
+                comments: pComments.slice(-30),
                 is_mine: isMine,
                 can_delete: isMine || viewerIsAdmin,
                 created_at: p.created_at
@@ -2263,6 +2373,7 @@ app.post('/api/photos', authenticateToken, async (req, res) => {
             caption: String(caption || '').trim().slice(0, 400),
             photo_url: rawUrl,
             likes: 0,
+            liked_by: [],
             created_at: new Date().toISOString()
         });
         res.json({
@@ -2275,6 +2386,9 @@ app.post('/api/photos', authenticateToken, async (req, res) => {
                 caption: photo.caption,
                 photo_url: photo.photo_url,
                 likes: 0,
+                liked_by_me: false,
+                comment_count: 0,
+                comments: [],
                 is_mine: true,
                 created_at: photo.created_at
             }
@@ -2492,18 +2606,271 @@ app.post('/api/admin/users/:id/suspend', requireAdmin, async (req, res) => {
     }
 });
 
-// API: Like Trip Photo (requires authenticated user)
+// API: Toggle Like / Unlike on Trip Photo (1 like per user — no unlimited spam!)
 app.post('/api/photos/:id/like', authenticateToken, async (req, res) => {
-    const photoId = req.params.id;
+    const photoId = String(req.params.id);
+    const userId = String(req.user.id);
+    const forceLike = Boolean(req.body && req.body.force_like);
     try {
         const existing = await db.get('trip_photos', photoId);
-        if (existing) {
-            await db.update('trip_photos', photoId, { likes: (existing.likes || 0) + 1 });
+        if (!existing) return res.status(404).json({ error: 'Moment not found.' });
+        const currentLikedBy = Array.isArray(existing.liked_by) ? existing.liked_by.map(String) : [];
+        const hasLiked = currentLikedBy.includes(userId);
+        let nextLikedBy = currentLikedBy;
+        let liked = hasLiked;
+        if (hasLiked && !forceLike) {
+            nextLikedBy = currentLikedBy.filter(id => id !== userId);
+            liked = false;
+        } else if (!hasLiked) {
+            nextLikedBy = [...currentLikedBy, userId];
+            liked = true;
         }
-        res.json({ success: true });
+        const nextLikes = nextLikedBy.length;
+        await db.update('trip_photos', photoId, { liked_by: nextLikedBy, likes: nextLikes });
+        res.json({ success: true, liked, likes: nextLikes });
     } catch (e) {
         res.status(500).json({ error: 'Database error updating likes' });
     }
+});
+
+// API: Add Comment to Trip Photo (public author_name only — never leaks email/phone)
+app.post('/api/photos/:id/comments', authenticateToken, async (req, res) => {
+    const photoId = String(req.params.id);
+    const text = String((req.body && req.body.text) || '').trim().slice(0, 400);
+    if (!text) return res.status(400).json({ error: 'Comment text cannot be empty.' });
+    try {
+        const existing = await db.get('trip_photos', photoId);
+        if (!existing) return res.status(404).json({ error: 'Moment not found.' });
+        const comment = await db.insert('photo_comments', {
+            photo_id: photoId,
+            user_id: String(req.user.id),
+            author_name: req.user.name || 'Traveler',
+            text,
+            created_at: new Date().toISOString()
+        });
+        res.json({
+            success: true,
+            comment: {
+                id: comment.id,
+                author_name: comment.author_name,
+                text: comment.text,
+                is_mine: true,
+                can_delete: true,
+                created_at: comment.created_at
+            }
+        });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error saving comment' });
+    }
+});
+
+// API: Delete own Comment (or live admin)
+app.delete('/api/photos/:id/comments/:cid', authenticateToken, async (req, res) => {
+    const cid = String(req.params.cid);
+    try {
+        const existing = await db.get('photo_comments', cid);
+        if (!existing) return res.status(404).json({ error: 'Comment not found.' });
+        const isOwner = String(existing.user_id || '') === String(req.user.id);
+        const isAdmin = !isOwner && await isUserAdminLive(req.user.id);
+        if (!isOwner && !isAdmin) return res.status(403).json({ error: 'Unauthorized.' });
+        await db.delete('photo_comments', cid);
+        if (isAdmin) {
+            const adminLive = await getLiveUserAuthState(req.user.id, true);
+            await logAdminAction(adminLive || req.user, 'delete_comment', 'comment', cid, `Deleted comment by ${existing.author_name || 'Traveler'}`);
+        }
+        res.json({ success: true, deletedId: cid });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error deleting comment' });
+    }
+});
+
+// ========================================================
+// LIVE COUNTRY TRENDING DESTINATIONS (SEASONAL + LIVE WEATHER + COMMUNITY COUNTS)
+// ========================================================
+const _trendingCache = new Map();
+const TRENDING_CATALOG = {
+    global: { label: 'Global', items: [
+        { name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503, peak: [3,4,5,10,11] },
+        { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, peak: [4,5,6,9,10] },
+        { name: 'Bali', country: 'Indonesia', lat: -8.4095, lon: 115.1889, peak: [4,5,6,7,8,9] },
+        { name: 'Dubai', country: 'UAE', lat: 25.2048, lon: 55.2708, peak: [11,12,1,2,3] },
+        { name: 'Goa', country: 'India', lat: 15.2993, lon: 74.124, peak: [11,12,1,2] },
+        { name: 'Interlaken', country: 'Switzerland', lat: 46.6863, lon: 7.8632, peak: [6,7,8,12,1,2] }
+    ]},
+    india: { label: 'India', items: [
+        { name: 'Goa', country: 'India', lat: 15.2993, lon: 74.124, peak: [11,12,1,2] },
+        { name: 'Manali', country: 'India', lat: 32.2432, lon: 77.1892, peak: [12,1,2,4,5,6] },
+        { name: 'Jaipur', country: 'India', lat: 26.9124, lon: 75.7873, peak: [10,11,12,1,2,3] },
+        { name: 'Udaipur', country: 'India', lat: 24.5854, lon: 73.7125, peak: [10,11,12,1,2] },
+        { name: 'Rishikesh', country: 'India', lat: 30.0869, lon: 78.2676, peak: [2,3,4,9,10,11] },
+        { name: 'Leh Ladakh', country: 'India', lat: 34.1526, lon: 77.5771, peak: [5,6,7,8,9] },
+        { name: 'Munnar', country: 'India', lat: 10.0889, lon: 77.0595, peak: [9,10,11,12,1,2,3] },
+        { name: 'Varanasi', country: 'India', lat: 25.3176, lon: 82.9739, peak: [10,11,12,1,2,3] }
+    ]},
+    japan: { label: 'Japan', items: [
+        { name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503, peak: [3,4,5,10,11] },
+        { name: 'Kyoto', country: 'Japan', lat: 35.0116, lon: 135.7681, peak: [3,4,10,11] },
+        { name: 'Osaka', country: 'Japan', lat: 34.6937, lon: 135.5023, peak: [3,4,5,10,11] },
+        { name: 'Sapporo', country: 'Japan', lat: 43.0618, lon: 141.3545, peak: [12,1,2,7,8] },
+        { name: 'Hakone', country: 'Japan', lat: 35.2324, lon: 139.1069, peak: [10,11,12,1,4] }
+    ]},
+    france: { label: 'France', items: [
+        { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, peak: [4,5,6,9,10] },
+        { name: 'Nice', country: 'France', lat: 43.7102, lon: 7.262, peak: [5,6,7,8,9] },
+        { name: 'Chamonix', country: 'France', lat: 45.9237, lon: 6.8694, peak: [12,1,2,6,7,8] },
+        { name: 'Lyon', country: 'France', lat: 45.764, lon: 4.8357, peak: [5,6,9,10,12] }
+    ]},
+    italy: { label: 'Italy', items: [
+        { name: 'Rome', country: 'Italy', lat: 41.9028, lon: 12.4964, peak: [4,5,9,10,11] },
+        { name: 'Venice', country: 'Italy', lat: 45.4408, lon: 12.3155, peak: [2,4,5,9,10] },
+        { name: 'Amalfi', country: 'Italy', lat: 40.634, lon: 14.6027, peak: [5,6,7,8,9] },
+        { name: 'Florence', country: 'Italy', lat: 43.7696, lon: 11.2558, peak: [4,5,6,9,10] }
+    ]},
+    thailand: { label: 'Thailand', items: [
+        { name: 'Bangkok', country: 'Thailand', lat: 13.7563, lon: 100.5018, peak: [11,12,1,2] },
+        { name: 'Phuket', country: 'Thailand', lat: 7.8804, lon: 98.3923, peak: [11,12,1,2,3] },
+        { name: 'Krabi', country: 'Thailand', lat: 8.0863, lon: 98.9063, peak: [11,12,1,2,3] },
+        { name: 'Chiang Mai', country: 'Thailand', lat: 18.7883, lon: 98.9853, peak: [11,12,1,2] }
+    ]},
+    indonesia: { label: 'Indonesia', items: [
+        { name: 'Ubud', country: 'Indonesia', lat: -8.5069, lon: 115.2625, peak: [4,5,6,7,8,9] },
+        { name: 'Uluwatu', country: 'Indonesia', lat: -8.8291, lon: 115.0849, peak: [5,6,7,8,9] },
+        { name: 'Nusa Penida', country: 'Indonesia', lat: -8.7278, lon: 115.5444, peak: [5,6,7,8,9] },
+        { name: 'Yogyakarta', country: 'Indonesia', lat: -7.7956, lon: 110.3695, peak: [5,6,7,8,9] }
+    ]},
+    uae: { label: 'UAE', items: [
+        { name: 'Dubai', country: 'UAE', lat: 25.2048, lon: 55.2708, peak: [11,12,1,2,3] },
+        { name: 'Abu Dhabi', country: 'UAE', lat: 24.4539, lon: 54.3773, peak: [11,12,1,2,3] },
+        { name: 'Ras Al Khaimah', country: 'UAE', lat: 25.8007, lon: 55.9762, peak: [11,12,1,2,3] }
+    ]},
+    switzerland: { label: 'Switzerland', items: [
+        { name: 'Zermatt', country: 'Switzerland', lat: 46.0207, lon: 7.7491, peak: [12,1,2,7,8] },
+        { name: 'Interlaken', country: 'Switzerland', lat: 46.6863, lon: 7.8632, peak: [5,6,7,8,12,1] },
+        { name: 'Lucerne', country: 'Switzerland', lat: 47.0502, lon: 8.3093, peak: [5,6,7,8,9,12] }
+    ]},
+    uk: { label: 'United Kingdom', items: [
+        { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276, peak: [5,6,7,8,9,12] },
+        { name: 'Edinburgh', country: 'UK', lat: 55.9533, lon: -3.1883, peak: [5,6,7,8,12] },
+        { name: 'Bath', country: 'UK', lat: 51.3758, lon: -2.3599, peak: [5,6,7,8,9] }
+    ]},
+    usa: { label: 'USA', items: [
+        { name: 'New York', country: 'USA', lat: 40.7128, lon: -74.006, peak: [4,5,9,10,12] },
+        { name: 'San Francisco', country: 'USA', lat: 37.7749, lon: -122.4194, peak: [5,6,9,10] },
+        { name: 'Miami', country: 'USA', lat: 25.7617, lon: -80.1918, peak: [12,1,2,3,4] },
+        { name: 'Honolulu', country: 'USA', lat: 21.3069, lon: -157.8583, peak: [1,2,3,4,10,11,12] }
+    ]},
+    vietnam: { label: 'Vietnam', items: [
+        { name: 'Ha Long Bay', country: 'Vietnam', lat: 20.9101, lon: 107.1839, peak: [10,11,12,3,4] },
+        { name: 'Da Nang', country: 'Vietnam', lat: 16.0544, lon: 108.2022, peak: [2,3,4,5,6] },
+        { name: 'Hoi An', country: 'Vietnam', lat: 15.8801, lon: 108.338, peak: [2,3,4,5] },
+        { name: 'Hanoi', country: 'Vietnam', lat: 21.0285, lon: 105.8542, peak: [10,11,12,3,4] }
+    ]},
+    spain: { label: 'Spain', items: [
+        { name: 'Barcelona', country: 'Spain', lat: 41.3874, lon: 2.1686, peak: [4,5,6,9,10] },
+        { name: 'Madrid', country: 'Spain', lat: 40.4168, lon: -3.7038, peak: [4,5,9,10] },
+        { name: 'Seville', country: 'Spain', lat: 37.3891, lon: -5.9845, peak: [3,4,5,10,11] }
+    ]},
+    australia: { label: 'Australia', items: [
+        { name: 'Sydney', country: 'Australia', lat: -33.8688, lon: 151.2093, peak: [11,12,1,2,3] },
+        { name: 'Melbourne', country: 'Australia', lat: -37.8136, lon: 144.9631, peak: [12,1,2,3,4] },
+        { name: 'Gold Coast', country: 'Australia', lat: -28.0167, lon: 153.4, peak: [10,11,12,1,2] }
+    ]}
+};
+
+function wmoShortLabel(code) {
+    if (code === 0) return 'Clear';
+    if ([1,2,3].includes(code)) return 'Partly Cloudy';
+    if ([45,48].includes(code)) return 'Misty';
+    if ([51,53,55,61,63,65,80,81,82].includes(code)) return 'Rain';
+    if ([71,73,75,77,85,86].includes(code)) return 'Snow';
+    if ([95,96,99].includes(code)) return 'Storm';
+    return 'Fair';
+}
+
+app.get('/api/trending-destinations', async (req, res) => {
+    const key = String(req.query.country || 'global').toLowerCase().trim();
+    const bucket = TRENDING_CATALOG[key] || TRENDING_CATALOG.global;
+    const now = new Date();
+    const monthNum = now.getMonth() + 1;
+    const monthLabel = now.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+    const cacheKey = `${key}_${now.getFullYear()}_${monthNum}`;
+    const cached = _trendingCache.get(cacheKey);
+    if (cached && (Date.now() - cached.ts < 10 * 60 * 1000)) {
+        return res.json(cached.data);
+    }
+
+    // Anonymous aggregate counts from TripoNext community (NO user emails/IDs exposed)
+    const commCounts = new Map();
+    try {
+        const [photos, bTrips] = await Promise.all([
+            db.find('trip_photos', [], { limit: 150 }).catch(() => []),
+            db.find('buddy_trips', [], { limit: 150 }).catch(() => [])
+        ]);
+        for (const row of [...(photos || []), ...(bTrips || [])]) {
+            const d = String(row.destination || '').toLowerCase().trim();
+            if (d) commCounts.set(d, (commCounts.get(d) || 0) + 1);
+        }
+    } catch (e) {}
+
+    const enriched = await Promise.all(bucket.items.map(async (item, idx) => {
+        let temp_c = null;
+        let weather = 'Live';
+        try {
+            const ctl = new AbortController();
+            const tid = setTimeout(() => ctl.abort(), 3000);
+            const wr = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${item.lat}&longitude=${item.lon}&current_weather=true`, { signal: ctl.signal });
+            clearTimeout(tid);
+            if (wr.ok) {
+                const wd = await wr.json();
+                if (wd.current_weather) {
+                    temp_c = Math.round(wd.current_weather.temperature);
+                    weather = wmoShortLabel(Number(wd.current_weather.weathercode));
+                }
+            }
+        } catch (e) {}
+
+        const nameL = item.name.toLowerCase();
+        let community_count = 0;
+        for (const [k, v] of commCounts.entries()) {
+            if (k.includes(nameL) || nameL.includes(k)) community_count += v;
+        }
+        const inPeak = item.peak.includes(monthNum);
+        const dayShift = ((now.getUTCDate() + idx) % 3); // slight real daily rotation within season
+        const score = (inPeak ? 50 : 18) + (community_count * 12) + (weather === 'Clear' || weather === 'Snow' ? 12 : 4) + dayShift;
+        return {
+            name: item.name,
+            country: item.country,
+            temp_c,
+            weather,
+            community_count,
+            trend: inPeak || community_count > 0 ? 'up' : 'steady',
+            reason: inPeak ? `Peak season · ${monthLabel}` : `Off-peak value · ${monthLabel}`,
+            _score: score
+        };
+    }));
+
+    enriched.sort((a, b) => b._score - a._score);
+    const destinations = enriched.slice(0, 6).map((x, i) => ({
+        rank: i + 1,
+        name: x.name,
+        country: x.country,
+        temp_c: x.temp_c,
+        weather: x.weather,
+        community_count: x.community_count,
+        trend: x.trend,
+        reason: x.reason
+    }));
+
+    const payload = {
+        country: key in TRENDING_CATALOG ? key : 'global',
+        country_label: bucket.label,
+        month_label: monthLabel,
+        updated_at: now.toISOString(),
+        countries: Object.entries(TRENDING_CATALOG).map(([k, v]) => ({ key: k, label: v.label })),
+        destinations
+    };
+    _trendingCache.set(cacheKey, { ts: Date.now(), data: payload });
+    res.json(payload);
 });
 
 // API: Get Notifications (strictly per-user)

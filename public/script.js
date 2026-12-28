@@ -481,16 +481,11 @@ async function planTrip(skipOriginPrompt = false) {
         window.tnSetUserStorage('triponext_user_origin', origin);
     }
 
-    // Auto-calculate budget if 0 or empty, based on the selected currency!
+    // Sensible deterministic baseline if user left budget empty (never random!)
     if (!budgetRaw || parseFloat(budgetRaw) === 0) {
-        let baseRandom = Math.floor(Math.random() * 20) + 10; // 10 to 30
-        if (selectedCurrency === 'INR') {
-            budgetRaw = baseRandom * 1000; // 10k to 30k INR
-        } else if (selectedCurrency === 'USD' || selectedCurrency === 'EUR' || selectedCurrency === 'GBP') {
-            budgetRaw = baseRandom * 100; // 1000 to 3000 USD/EUR/GBP
-        } else {
-            budgetRaw = baseRandom * 1000;
-        }
+        if (selectedCurrency === 'INR') budgetRaw = 12000;
+        else if (selectedCurrency === 'USD' || selectedCurrency === 'EUR' || selectedCurrency === 'GBP') budgetRaw = 450;
+        else budgetRaw = 12000;
         if (document.getElementById('budget-input')) {
             document.getElementById('budget-input').value = budgetRaw;
         }
@@ -1033,65 +1028,155 @@ async function fetchUserLocation() {
     }
 }
 
+function getDestCostTier(destStr, distKm) {
+    const d = String(destStr || '').toLowerCase();
+    if (/switzerland|zurich|interlaken|zermatt|london|uk|paris|france|tokyo|kyoto|osaka|japan|new york|san francisco|usa|sydney|melbourne|australia|singapore|amalfi|rome|venice|barcelona|dubai|abu dhabi|uae|maldives/.test(d) || distKm > 2800) {
+        return { label: 'International', hotelMult: 2.35, foodMult: 2.2, actPerDay: 2200, localPerDay: 1100 };
+    }
+    if (/bali|indonesia|thailand|bangkok|phuket|krabi|vietnam|hanoi|da nang|nepal|bhutan|sri lanka|kuala lumpur|malaysia/.test(d)) {
+        return { label: 'Int’l Budget', hotelMult: 1.25, foodMult: 1.15, actPerDay: 1100, localPerDay: 550 };
+    }
+    if (/mumbai|delhi|bengaluru|bangalore|goa|udaipur|hyderabad|chennai|leh|ladakh|shimla|manali|mussoorie|nainital|darjeeling|munnar|coorg|andaman/.test(d)) {
+        return { label: 'India Metro / Tourist Hub', hotelMult: 1.08, foodMult: 1.05, actPerDay: 650, localPerDay: 450 };
+    }
+    return { label: 'India Standard', hotelMult: 0.9, foodMult: 0.9, actPerDay: 450, localPerDay: 300 };
+}
+
+window.applyCalculatedBudget = function (perPerson, dest, origin, travelers, days) {
+    const bEl = document.getElementById('budget-input');
+    const dEl = document.getElementById('destination-input');
+    const oEl = document.getElementById('origin-input');
+    const pEl = document.getElementById('people-input');
+    if (bEl) bEl.value = perPerson;
+    if (dEl && dest) dEl.value = dest;
+    if (oEl && origin) {
+        oEl.value = origin;
+        if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_user_origin', origin);
+    }
+    if (pEl && travelers) pEl.value = travelers;
+    window._selectedNumDays = days;
+    if (window.showAppToast) showAppToast(`Budget set: ₹${Number(perPerson).toLocaleString('en-IN')} / person`, 'success');
+    closeBudgetCalculator();
+};
+
 async function calculateAndSetBudget() {
-    const origin = document.getElementById('calc-origin').value;
-    const dest = document.getElementById('calc-dest').value;
-    const days = parseInt(document.getElementById('calc-days').value) || 1;
-    const transportMode = document.getElementById('calc-transport').value;
-    const hotel = parseFloat(document.getElementById('calc-hotel').value) || 0;
-    const food = parseFloat(document.getElementById('calc-food').value) || 0;
+    const origin = (document.getElementById('calc-origin')?.value || '').trim();
+    const dest = (document.getElementById('calc-dest')?.value || '').trim();
+    const days = Math.max(1, Math.min(30, parseInt(document.getElementById('calc-days')?.value || '3', 10)));
+    const travelers = Math.max(1, Math.min(20, parseInt(document.getElementById('calc-travelers')?.value || '2', 10)));
+    const transportMode = document.getElementById('calc-transport')?.value || 'train';
+    const tripType = document.getElementById('calc-trip-type')?.value || 'roundtrip';
+    const hotelKey = document.getElementById('calc-hotel')?.value || 'budget';
+    const foodKey = document.getElementById('calc-food')?.value || 'casual';
 
     if (!origin || !dest) {
-        alert("Please enter both Origin and Destination to calculate travel costs!");
+        if (window.showAppToast) showAppToast('Please enter both Origin and Destination.', 'error');
         return;
     }
 
-    const btn = document.querySelector('#budget-modal .btn-primary');
-    const originalBtn = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculating Distance...';
-    btn.disabled = true;
+    const btn = document.getElementById('calc-budget-btn');
+    const originalBtn = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Estimating...';
+        btn.disabled = true;
+    }
 
     try {
-        // 1 & 2. Get Origin & Destination Coordinates via reliable Photon + Open-Meteo geocoder
         const [g1, g2] = await Promise.all([
             window.tnGeocodePlace(origin),
             window.tnGeocodePlace(dest)
         ]);
 
-        let transportCost = 0;
-
+        let distanceKm = 550;
+        let hasExactDist = false;
         if (g1 && g2 && Number.isFinite(g1.lat) && Number.isFinite(g2.lat)) {
-            const lat1 = g1.lat;
-            const lon1 = g1.lon;
-            const lat2 = g2.lat;
-            const lon2 = g2.lon;
-
-            const distanceKm = getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2);
-            document.getElementById('dist-display').innerText = `Actual Distance: ${distanceKm.toFixed(1)} km`;
-
-            // Cost calculation logic based on distance (Values in INR)
-            if (transportMode === 'flight') transportCost = 4000 + (distanceKm * 10); // Base ₹4000 + ₹10/km
-            else if (transportMode === 'train') transportCost = 1000 + (distanceKm * 4); // Base ₹1000 + ₹4/km
-            else if (transportMode === 'bus') transportCost = 500 + (distanceKm * 2); // Base ₹500 + ₹2/km
-        } else {
-            alert("Could not find one of the locations on the map. Using a default travel cost.");
-            transportCost = 5000; // fallback in INR
+            distanceKm = Math.max(15, getDistanceFromLatLonInKm(g1.lat, g1.lon, g2.lat, g2.lon));
+            hasExactDist = true;
+        }
+        const distEl = document.getElementById('dist-display');
+        if (distEl) {
+            distEl.innerText = hasExactDist
+                ? `Route distance: ~${Math.round(distanceKm).toLocaleString('en-IN')} km (${tripType === 'roundtrip' ? 'round-trip' : 'one-way'})`
+                : 'Approx. route distance used (location not found)';
         }
 
-        // Base cost is in INR natively
-        const estimatedTotalPerPerson = Math.round(transportCost + ((hotel + food) * days));
+        const tier = getDestCostTier(dest, distanceKm);
+        const mult = tripType === 'roundtrip' ? 2 : 1;
+        const rooms = hotelKey === 'hostel' ? travelers : Math.ceil(travelers / 2);
+        const nights = Math.max(1, days - 1);
 
-        // Set the value back to the main search bar
-        document.getElementById('budget-input').value = estimatedTotalPerPerson;
-        document.getElementById('destination-input').value = dest; // auto fill dest too
+        // Realistic per-person one-way transport slabs in INR
+        let oneWayTransport = 0;
+        if (transportMode === 'flight') {
+            if (distanceKm <= 400) oneWayTransport = 2800;
+            else if (distanceKm <= 1000) oneWayTransport = 4200;
+            else if (distanceKm <= 2200) oneWayTransport = 6200;
+            else oneWayTransport = 14000 + Math.round((distanceKm - 2200) * 3.2);
+        } else if (transportMode === 'train') {
+            if (distanceKm <= 300) oneWayTransport = 450;
+            else if (distanceKm <= 900) oneWayTransport = 1050;
+            else if (distanceKm <= 1800) oneWayTransport = 1850;
+            else oneWayTransport = 2700;
+        } else if (transportMode === 'bus') {
+            oneWayTransport = Math.max(350, Math.round(distanceKm * 1.9));
+        } else {
+            // Private car/cab split across travelers (fuel + toll ~ ₹11/km)
+            const totalCar = Math.max(1200, Math.round(distanceKm * 11));
+            oneWayTransport = Math.round(totalCar / Math.min(travelers, 4));
+        }
+        const transportGroupTotal = Math.round(oneWayTransport * mult * travelers);
 
-        closeBudgetCalculator();
+        // Realistic base INR nightly & daily rates
+        const hotelBaseMap = { hostel: 850, budget: 2600, mid: 5200, luxury: 11500 };
+        const foodBaseMap = { street: 450, casual: 1100, fine: 2600 };
 
+        const stayGroupTotal = Math.round((hotelBaseMap[hotelKey] || 2600) * tier.hotelMult * rooms * nights);
+        const foodGroupTotal = Math.round((foodBaseMap[foodKey] || 1100) * tier.foodMult * travelers * days);
+        const localGroupTotal = Math.round((tier.actPerDay + tier.localPerDay) * travelers * days);
+        const subTotal = transportGroupTotal + stayGroupTotal + foodGroupTotal + localGroupTotal;
+        const bufferGroupTotal = Math.round(subTotal * 0.10);
+        const grandTotal = subTotal + bufferGroupTotal;
+        const perPersonTotal = Math.round(grandTotal / travelers);
+
+        const box = document.getElementById('budget-breakdown-preview');
+        const escB = window.tnEscapeHtml || String;
+        if (box) {
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div class="tn-bb-head">
+                    <span>Realistic Cost Estimate</span>
+                    <span class="tn-bb-tier">${escB(tier.label)}</span>
+                </div>
+                <div class="tn-bb-rows">
+                    <div><span>Transport (${escB(transportMode)}, ${tripType === 'roundtrip' ? '2-way' : '1-way'})</span><strong>₹${transportGroupTotal.toLocaleString('en-IN')}</strong></div>
+                    <div><span>Stay (${rooms} ${hotelKey === 'hostel' ? 'bed' : 'room'}${rooms > 1 ? 's' : ''} × ${nights}N)</span><strong>₹${stayGroupTotal.toLocaleString('en-IN')}</strong></div>
+                    <div><span>Food &amp; Dining (${travelers} pax × ${days}D)</span><strong>₹${foodGroupTotal.toLocaleString('en-IN')}</strong></div>
+                    <div><span>Local Transit &amp; Sightseeing</span><strong>₹${localGroupTotal.toLocaleString('en-IN')}</strong></div>
+                    <div><span>Buffer / Misc (10%)</span><strong>₹${bufferGroupTotal.toLocaleString('en-IN')}</strong></div>
+                </div>
+                <div class="tn-bb-total">
+                    <div>
+                        <small>Total (${travelers} pax · ${days}D)</small>
+                        <strong>₹${grandTotal.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div style="text-align:right;">
+                        <small>Per Person</small>
+                        <strong class="tn-bb-pp">₹${perPersonTotal.toLocaleString('en-IN')}</strong>
+                    </div>
+                </div>
+                <button type="button" class="btn-small btn-primary" style="width:100%; margin-top:10px; border-radius:10px; padding:0.62rem;" onclick='applyCalculatedBudget(${perPersonTotal}, ${JSON.stringify(dest)}, ${JSON.stringify(origin)}, ${travelers}, ${days})'>
+                    <i class="fa-solid fa-check"></i> Use ₹${perPersonTotal.toLocaleString('en-IN')} / person
+                </button>
+            `;
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     } catch (e) {
-        alert("Error calculating distance. Please try again.");
+        if (window.showAppToast) showAppToast('Could not calculate cost right now.', 'error');
     } finally {
-        btn.innerHTML = originalBtn;
-        btn.disabled = false;
+        if (btn) {
+            btn.innerHTML = originalBtn;
+            btn.disabled = false;
+        }
     }
 }
 
@@ -2166,18 +2251,14 @@ window.openGlobalSettings = async function () {
             </div>
         </div>
 
-        <!-- CARD 2: DATA & SESSION -->
+        <!-- CARD 2: QUICK ACTIONS -->
         <div class="tn-prof-card">
-            <h4 class="tn-prof-card-title">Data &amp; Session</h4>
+            <h4 class="tn-prof-card-title">Quick Actions</h4>
             <div class="tn-prof-pill-row">
-                <button type="button" class="tn-prof-pill-btn" onclick="exportMyAccountData()">Download My Data</button>
+                <button type="button" class="tn-prof-pill-btn" onclick="openEditProfileAndFocusName()">Edit Profile</button>
                 ${profile && profile.is_admin
                     ? `<button type="button" class="tn-prof-pill-btn" onclick="openAdminModerationModal()">Moderation Console</button>`
-                    : `<button type="button" class="tn-prof-pill-btn" onclick="openEditProfileAndFocusName()">Edit Profile</button>`}
-            </div>
-            <div class="tn-prof-pill-row" style="margin-top:8px;">
-                <button type="button" class="tn-prof-pill-btn" onclick="logout()">Log Out</button>
-                <button type="button" class="tn-prof-pill-btn tn-prof-pill-danger" onclick="openDeleteAccountModal()">Delete Account</button>
+                    : `<button type="button" class="tn-prof-pill-btn" onclick="shareTripoNextApp()">Share TripoNext</button>`}
             </div>
         </div>
 
@@ -2257,7 +2338,7 @@ window.openGlobalSettings = async function () {
             </button>
         </div>
 
-        <!-- CARD 4: PRIVACY CONTROLS -->
+        <!-- CARD 4: PRIVACY CONTROLS (with Download My Data & Delete Account back at bottom!) -->
         <div class="tn-prof-card">
             <h4 class="tn-prof-card-title" style="margin-bottom:0.4rem;">Privacy Controls</h4>
             <label class="tn-prof-privacy-row">
@@ -2272,6 +2353,18 @@ window.openGlobalSettings = async function () {
                 <span class="tn-prof-privacy-label">Keep Trips Private</span>
                 <input type="checkbox" class="tn-prof-check-circle" ${privateTrips ? 'checked' : ''} onchange="updatePrivacySetting('privacy_private_trips', this.checked)">
             </label>
+            <div class="tn-prof-pill-row" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(36, 35, 70, 0.08);">
+                <button type="button" class="tn-prof-pill-btn" onclick="exportMyAccountData()"><i class="fa-solid fa-download" style="margin-right:5px;"></i>Download My Data</button>
+                <button type="button" class="tn-prof-pill-btn tn-prof-pill-danger" onclick="openDeleteAccountModal()"><i class="fa-solid fa-trash-can" style="margin-right:5px;"></i>Delete Account</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM FOOTER: VERSION & LOG OUT (restored to original spot!) -->
+        <div class="tn-prof-footer-bar">
+            <span class="tn-prof-footer-ver">TripoNext v${esc(appVer)} · Private Account</span>
+            <button type="button" class="tn-prof-pill-btn tn-prof-logout-footer-btn" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket" style="margin-right:5px;"></i>Log Out
+            </button>
         </div>
     </div>
     `;
@@ -4978,7 +5071,7 @@ function renderPaymentGatewayModalContent() {
                     </span>
                     <h4 style="margin:6px 0 3px 0; font-size:1.1rem; color:#242346;">${typeEmoji} ${escCheckout(item.title)}</h4>
                     <p style="margin:0; font-size:0.82rem; color:#56557b;">${escCheckout(item.subtitle || item.details || '')}</p>
-                    ${item.origin ? `<p style="margin:4px 0 0; font-size:0.78rem; color:#34335a;"><strong>Route:</strong> ${escCheckout(item.origin)} → ${escCheckout(item.destination || '')}</p>` : (item.destination ? `<p style="margin:4px 0 0; font-size:0.78rem; color:#34335a;"><strong>City:</strong> ${escCheckout(item.destination)}</p>` : '')}
+                    ${item.origin || item.destination ? `<p style="margin:4px 0 0; font-size:0.78rem; color:#34335a;"><strong>Route:</strong> ${escCheckout(item.origin || 'City')} → ${escCheckout(item.destination || '')}</p>` : ''}
                     ${item.passengers ? `<p style="margin:2px 0 0; font-size:0.78rem; color:#34335a;"><strong>Travelers:</strong> ${escCheckout(item.passengers)}</p>` : ''}
                 </div>
                 <div class="ticket-tear-line"></div>
@@ -5874,13 +5967,41 @@ window.stopDirectVoiceTrip = function () {
     const voiceBtn = document.getElementById('voice-search-btn');
     if (voiceBtn) voiceBtn.classList.remove('listening');
     if (_tnDirectVoiceRec) {
-        try { _tnDirectVoiceRec.stop(); } catch (e) {}
+        try { _tnDirectVoiceRec.stop(); } catch (e) { }
         _tnDirectVoiceRec = null;
     }
     removeDirectVoicePill();
 };
 
+window.__onTripoNextVoiceResult = function (transcript) {
+    window.stopDirectVoiceTrip();
+    const text = String(transcript || '').trim();
+    if (!text) return;
+    if (typeof window.applyVoiceQuery === 'function') {
+        window.applyVoiceQuery(text, true);
+    }
+};
+
+window.__onTripoNextVoiceError = function (msg) {
+    window.stopDirectVoiceTrip();
+    if (msg && window.showAppToast) showAppToast(msg, 'error');
+};
+
 window.startDirectVoiceTrip = function () {
+    // 1. Inside Capacitor Android APK: use 100% NATIVE Android Speech Recognizer (never fails in WebView!)
+    if (window.TripoNextNative && typeof window.TripoNextNative.startNativeVoiceInput === 'function') {
+        const voiceBtn = document.getElementById('voice-search-btn');
+        if (voiceBtn) voiceBtn.classList.add('listening');
+        showDirectVoicePill('Opening microphone...');
+        try {
+            window.TripoNextNative.startNativeVoiceInput(_tnVoiceLang || 'en-IN');
+        } catch (e) {
+            window.stopDirectVoiceTrip();
+            if (window.showAppToast) showAppToast('Could not start microphone.', 'error');
+        }
+        return;
+    }
+
     if (_tnDirectVoiceActive) {
         window.stopDirectVoiceTrip();
         return;
@@ -7469,11 +7590,12 @@ window.executeMagicPlannerGeneration = async function () {
 
     try {
         const ctl = new AbortController();
-        const tid = setTimeout(() => ctl.abort(), 8000);
+        const tid = setTimeout(() => ctl.abort(), 22000);
+        const savedOrigin = (document.getElementById('origin-input')?.value.trim()) || (window.tnGetUserStorage && window.tnGetUserStorage('triponext_user_origin', '')) || '';
         const res = await fetch('/api/ai-itinerary', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ destination, days: numDays, budget, currency }),
+            body: JSON.stringify({ origin: savedOrigin, destination, days: numDays, budget, currency }),
             signal: ctl.signal
         });
         clearTimeout(tid);
@@ -8461,3 +8583,105 @@ window.shareTripoNextApp = function () {
     `;
     modal.style.display = 'flex';
 };
+
+// ========================================================
+// v3.6.0 — ZEPTO/BLINKIT-STYLE LOCATION PROMPT RIGHT AFTER LOGIN
+// ========================================================
+window.saveLoginLocationCity = function (city) {
+    const clean = String(city || '').trim();
+    if (!clean) return;
+    if (window.tnSetUserStorage) window.tnSetUserStorage('triponext_user_origin', clean);
+    const oEl = document.getElementById('origin-input');
+    if (oEl) oEl.value = clean;
+    const cEl = document.getElementById('calc-origin');
+    if (cEl) cEl.value = clean;
+    sessionStorage.setItem('tn_login_loc_prompted', '1');
+    const modal = document.getElementById('tn-login-loc-modal');
+    if (modal) modal.style.display = 'none';
+    if (window.showAppToast) showAppToast(`Location set to ${clean}`, 'success');
+};
+
+window.skipLoginLocationPrompt = function () {
+    sessionStorage.setItem('tn_login_loc_prompted', '1');
+    const modal = document.getElementById('tn-login-loc-modal');
+    if (modal) modal.style.display = 'none';
+};
+
+window.detectLoginLocationGps = function () {
+    const btn = document.getElementById('tn-loc-detect-btn');
+    const orig = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Detecting location...';
+    }
+    if (!navigator.geolocation) {
+        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        if (window.showAppToast) showAppToast('Location unavailable — search your city below.', 'error');
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+            const r = await fetch(`https://photon.komoot.io/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+            const d = await r.json();
+            const p = d && d.features && d.features[0] && d.features[0].properties;
+            const city = (p && (p.city || p.town || p.county || p.state || p.name)) || 'My Location';
+            window.saveLoginLocationCity(city);
+        } catch (e) {
+            if (window.showAppToast) showAppToast('Could not identify city — type it below.', 'error');
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+    }, () => {
+        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        if (window.showAppToast) showAppToast('Location permission denied. Type your city manually.', 'error');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+};
+
+window.openLoginLocationPrompt = function () {
+    let modal = document.getElementById('tn-login-loc-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'tn-login-loc-modal';
+        modal.className = 'modal-overlay';
+        modal.style.zIndex = '10092';
+        document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+        <div class="tn-loc-sheet-dialog" role="dialog" aria-label="Set your location">
+            <div class="tn-loc-sheet-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <h3 style="margin:0 0 4px; font-size:1.22rem;">Set Your Starting Location</h3>
+            <p style="margin:0 0 1rem; font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
+                Get accurate distances, real trip budgets, and nearby suggestions from your city.
+            </p>
+            <button type="button" id="tn-loc-detect-btn" class="tn-loc-primary-btn" onclick="detectLoginLocationGps()">
+                <i class="fa-solid fa-location-crosshairs"></i> Use Current Location
+            </button>
+            <div class="tn-loc-divider"><span>or enter manually</span></div>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="tn-loc-manual-input" placeholder="e.g. Delhi, Mumbai, Jaipur..." class="tn-prof-input" style="flex:1;" onkeypress="if(event.key==='Enter') saveLoginLocationCity(this.value)">
+                <button type="button" class="tn-prof-pill-btn tn-prof-pill-primary" onclick="saveLoginLocationCity(document.getElementById('tn-loc-manual-input').value)">Set</button>
+            </div>
+            <div class="tn-loc-privacy-note">
+                <i class="fa-solid fa-shield-halved"></i> Only your city name is saved privately to your account. Exact GPS is never shared.
+            </div>
+            <button type="button" class="tn-loc-skip-btn" onclick="skipLoginLocationPrompt()">Skip for now</button>
+        </div>
+    `;
+    modal.style.display = 'flex';
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const isHome = /\/(index\.html)?$/i.test(window.location.pathname || '/');
+    if (!isHome) return;
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    const savedOrigin = window.tnGetUserStorage ? window.tnGetUserStorage('triponext_user_origin', '') : '';
+    const prompted = sessionStorage.getItem('tn_login_loc_prompted');
+    if (!savedOrigin && !prompted) {
+        setTimeout(() => {
+            if (!document.querySelector('.modal-overlay[style*="display: flex"], #settings-hub-modal[style*="display: flex"]')) {
+                window.openLoginLocationPrompt();
+            }
+        }, 550);
+    }
+});

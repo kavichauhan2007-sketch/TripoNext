@@ -1,26 +1,36 @@
 package com.triponext.app;
 
+import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
@@ -28,9 +38,12 @@ public class MainActivity extends BridgeActivity {
     private static final String KEY_IS_DARK = "is_dark_mode";
     private static final String APK_DIR = "updates";
     private static final String APK_NAME = "TripoNext-latest.apk";
+    private static final int REQ_RECORD_AUDIO = 4201;
+    private static final int REQ_SPEECH_RECOGNIZER = 4202;
 
     private volatile boolean pendingInstallAfterPermission = false;
     private volatile boolean downloadInProgress = false;
+    private volatile String pendingVoiceLang = "en-IN";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,7 +58,98 @@ public class MainActivity extends BridgeActivity {
         );
 
         if (this.bridge != null && this.bridge.getWebView() != null) {
-            this.bridge.getWebView().addJavascriptInterface(new ThemeBridge(), "TripoNextNative");
+            WebView webView = this.bridge.getWebView();
+            webView.addJavascriptInterface(new ThemeBridge(), "TripoNextNative");
+            webView.setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> {
+                        try {
+                            String[] resources = request.getResources();
+                            boolean wantsAudio = false;
+                            for (String r : resources) {
+                                if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) {
+                                    wantsAudio = true;
+                                }
+                            }
+                            if (wantsAudio && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                request.grant(resources);
+                                return;
+                            }
+                        } catch (Exception ignored) {}
+                        super.onPermissionRequest(request);
+                    });
+                }
+            });
+        }
+    }
+
+    private void emitVoiceResult(String text) {
+        runOnUiThread(() -> {
+            if (this.bridge == null || this.bridge.getWebView() == null) return;
+            String safe = JSONObject.quote(text != null ? text : "");
+            this.bridge.getWebView().evaluateJavascript(
+                "if(window.__onTripoNextVoiceResult){window.__onTripoNextVoiceResult(" + safe + ");}",
+                null
+            );
+        });
+    }
+
+    private void emitVoiceError(String message) {
+        runOnUiThread(() -> {
+            if (this.bridge == null || this.bridge.getWebView() == null) return;
+            String safe = JSONObject.quote(message != null ? message : "Voice input failed.");
+            this.bridge.getWebView().evaluateJavascript(
+                "if(window.__onTripoNextVoiceError){window.__onTripoNextVoiceError(" + safe + ");}",
+                null
+            );
+        });
+    }
+
+    private void launchNativeSpeechRecognizer(String langCode) {
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, (langCode != null && !langCode.isEmpty()) ? langCode : "en-IN");
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, (langCode != null && !langCode.isEmpty()) ? langCode : "en-IN");
+                intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak: From, To, Days & Budget");
+                startActivityForResult(intent, REQ_SPEECH_RECOGNIZER);
+            } catch (ActivityNotFoundException e) {
+                emitVoiceError("Google Voice Search is not installed on this phone.");
+            } catch (Exception e) {
+                emitVoiceError("Could not start microphone: " + e.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_RECORD_AUDIO) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchNativeSpeechRecognizer(pendingVoiceLang);
+            } else {
+                emitVoiceError("Microphone permission denied. Allow mic in App Settings.");
+            }
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_SPEECH_RECOGNIZER) {
+            if (resultCode == RESULT_OK && data != null) {
+                ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (results != null && !results.isEmpty() && results.get(0) != null && !results.get(0).trim().isEmpty()) {
+                    emitVoiceResult(results.get(0).trim());
+                } else {
+                    emitVoiceError("Could not hear anything. Please speak clearly and try again.");
+                }
+            } else {
+                emitVoiceError("");
+            }
         }
     }
 
@@ -211,6 +315,18 @@ public class MainActivity extends BridgeActivity {
         public boolean hasCachedApk() {
             File apk = getCachedApkFile();
             return apk.exists() && apk.length() > 500000L;
+        }
+
+        @JavascriptInterface
+        public void startNativeVoiceInput(final String langCode) {
+            pendingVoiceLang = (langCode != null && !langCode.trim().isEmpty()) ? langCode.trim() : "en-IN";
+            runOnUiThread(() -> {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_RECORD_AUDIO);
+                    return;
+                }
+                launchNativeSpeechRecognizer(pendingVoiceLang);
+            });
         }
 
         @JavascriptInterface

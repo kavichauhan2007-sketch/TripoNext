@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>TripoNext - Travel Planner</title>
-    <script src="api-config.js?v=6"></script>
-    <script src="app-updater.js?v=350" defer></script>
+    <script src="api-config.js?v=7"></script>
+    <script src="app-updater.js?v=360" defer></script>
     <script src="destination-autocomplete.js?v=5" defer></script>
     <!-- Google Fonts -->
     <link
@@ -31,12 +31,12 @@
     <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-    <link rel="stylesheet" href="style.css?v=54">
+    <link rel="stylesheet" href="style.css?v=55">
     <link rel="stylesheet" href="luxury-theme.css?v=61">
     <link rel="stylesheet" href="luxury-redesign.css?v=9">
     <link rel="stylesheet" href="swap-preview.css?v=2">
     <link rel="stylesheet" href="mobile-polish.css?v=9">
-    <link rel="stylesheet" href="dark-mode.css?v=18">
+    <link rel="stylesheet" href="dark-mode.css?v=19">
     <script src="theme-mode.js?v=4"></script>
     <script src="mobile-shell.js?v=2" defer></script>
 
@@ -640,45 +640,68 @@
             <input type="text" id="calc-origin" placeholder="e.g. New Delhi, Mumbai, New York">
 
             <label>Going To</label>
-            <input type="text" id="calc-dest" placeholder="e.g. Manali, Goa, Paris">
+            <input type="text" id="calc-dest" placeholder="e.g. Manali, Goa, Paris, Tokyo">
 
-            <div id="dist-display" style="color: var(--success); font-size: 0.85rem; margin-bottom: 10px;"></div>
+            <div id="dist-display" style="color: var(--success); font-size: 0.84rem; font-weight:600; margin-bottom: 10px;"></div>
 
-            <label>How many days is your trip?</label>
-            <input type="number" id="calc-days" value="3" min="1">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                    <label>Days</label>
+                    <input type="number" id="calc-days" value="3" min="1" max="30">
+                </div>
+                <div>
+                    <label>Travelers</label>
+                    <input type="number" id="calc-travelers" value="2" min="1" max="20">
+                </div>
+            </div>
 
-            <label>Mode of Transport</label>
-            <select id="calc-transport">
-                <option value="flight">Flight (Air Travel)</option>
-                <option value="train">Train (Rail Travel)</option>
-                <option value="bus">Bus / Car (Road Travel)</option>
-            </select>
+            <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:10px;">
+                <div>
+                    <label>Mode of Transport</label>
+                    <select id="calc-transport">
+                        <option value="flight">Flight</option>
+                        <option value="train" selected>Train (3AC / Express)</option>
+                        <option value="bus">Bus / Volvo</option>
+                        <option value="car">Private Car / Cab</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Trip Type</label>
+                    <select id="calc-trip-type">
+                        <option value="roundtrip" selected>Round Trip</option>
+                        <option value="oneway">One Way</option>
+                    </select>
+                </div>
+            </div>
 
-            <label>Accommodation Style</label>
+            <label>Stay Style (per room / night baseline)</label>
             <select id="calc-hotel">
-                <option value="15000">Luxury Hotel (5-Star / Resort)</option>
-                <option value="5000">Standard Hotel (3-Star / Business)</option>
-                <option value="1500">Hostel / Budget (1-Star / Backpacker)</option>
+                <option value="hostel">Hostel / Backpacker (₹750–1,200/n)</option>
+                <option value="budget" selected>Budget / 3-Star Hotel (₹2,200–3,500/n)</option>
+                <option value="mid">Mid-Range / 4-Star (₹4,500–6,500/n)</option>
+                <option value="luxury">Luxury / 5-Star Resort (₹10,500+/n)</option>
             </select>
 
-            <label>Food & Dining</label>
+            <label>Food &amp; Dining Style (per person / day)</label>
             <select id="calc-food">
-                <option value="5000">Fine Dining (High-end Restaurants)</option>
-                <option value="1500">Local Restaurants (Standard Dining)</option>
-                <option value="500">Street Food (Budget / Quick Bites)</option>
+                <option value="street">Budget / Street &amp; Local (₹400–600/d)</option>
+                <option value="casual" selected>Standard Cafes &amp; Meals (₹950–1,400/d)</option>
+                <option value="fine">Fine Dining &amp; Experiences (₹2,400–3,200/d)</option>
             </select>
 
-            <div class="modal-btns" style="margin-top: 1.2rem;">
+            <div id="budget-breakdown-preview" class="tn-budget-breakdown" style="display:none;"></div>
+
+            <div class="modal-btns" style="margin-top: 1.1rem;">
                 <button class="btn-small"
                     style="background: transparent; border: 1px solid rgba(48, 46, 92, 0.25); color:#5b7ec2;"
-                    onclick="closeBudgetCalculator()">Cancel</button>
-                <button class="btn-small btn-primary" onclick="calculateAndSetBudget()"><i
-                        class="fa-solid fa-calculator"></i> Calculate & Set Budget</button>
+                    onclick="closeBudgetCalculator()">Close</button>
+                <button class="btn-small btn-primary" id="calc-budget-btn" onclick="calculateAndSetBudget()"><i
+                        class="fa-solid fa-calculator"></i> Calculate Real Cost</button>
             </div>
         </div>
     </div>
 
-    <script src="script.js?v=50"></script>
+    <script src="script.js?v=51"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

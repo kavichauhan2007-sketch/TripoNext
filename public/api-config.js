@@ -5,7 +5,7 @@
 // - Isolates every user's localStorage data by user.id so accounts never leak on a shared device
 (function () {
     const DEFAULT_LIVE_BACKEND = 'https://triponext-backend.onrender.com';
-    const PUBLIC_AUTH_PATHS = ['/api/login', '/api/register', '/api/auth/otp/send', '/api/auth/otp/verify', '/api/auth/mfa/verify', '/api/auth/mfa/email-otp/send', '/api/auth/password/reset/request', '/api/auth/password/reset/confirm', '/api/payments/config', '/api/health', '/api/app/version', '/api/ai-status', '/api/ai-chat', '/api/ai-itinerary'];
+    const PUBLIC_AUTH_PATHS = ['/api/login', '/api/register', '/api/auth/otp/send', '/api/auth/otp/verify', '/api/auth/mfa/verify', '/api/auth/mfa/email-otp/send', '/api/auth/password/reset/request', '/api/auth/password/reset/confirm', '/api/payments/config', '/api/trending-destinations', '/api/health', '/api/app/version', '/api/ai-status', '/api/ai-chat', '/api/ai-itinerary'];
     const LEGACY_SHARED_KEYS = [
         'localTrips', 'myBookings', 'savedGems', 'triponext_packing',
         'triponext_real_notifications', 'user_profile_cover', 'user_profile_photo',

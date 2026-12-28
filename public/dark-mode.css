@@ -2535,3 +2535,114 @@ html.dark-mode .tn-prof-cover-tray button[onclick="applyCustomCoverUrl()"] {
     background: #C8102E !important;
     color: #FFFFFF !important;
 }
+
+/* ========================================================
+   v3.6.0 — DARK MODE (LOCATION SHEET, BUDGET, COMMENTS, TRENDING)
+   ======================================================== */
+html.dark-mode .tn-prof-footer-ver {
+    color: #9CA3AF !important;
+}
+
+html.dark-mode .tn-loc-sheet-dialog {
+    background: #16171B !important;
+    color: #F4F4F6 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-mode .tn-loc-sheet-icon {
+    background: rgba(200, 16, 46, 0.2) !important;
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .tn-loc-primary-btn {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-loc-privacy-note,
+html.dark-mode .tn-loc-skip-btn,
+html.dark-mode .tn-loc-divider {
+    color: #9CA3AF !important;
+}
+
+html.dark-mode .tn-loc-divider::before,
+html.dark-mode .tn-loc-divider::after {
+    background: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.dark-mode #budget-modal select {
+    background: #1E1F25 !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-budget-breakdown {
+    background: #1B1C22 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-bb-tier {
+    background: rgba(200, 16, 46, 0.22) !important;
+    color: #FF8A9D !important;
+}
+
+html.dark-mode .tn-bb-rows {
+    border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.dark-mode .tn-bb-pp {
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .photo-comment-toggle-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #E6E8EE !important;
+}
+
+html.dark-mode .tn-comment-drawer {
+    border-top-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark-mode .tn-comment-item {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #E6E8EE !important;
+}
+
+html.dark-mode .tn-comment-input-row input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #F4F4F6 !important;
+    -webkit-text-fill-color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-comment-input-row button {
+    background: #C8102E !important;
+    color: #FFFFFF !important;
+}
+
+html.dark-mode .tn-trend-refresh-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-trend-name {
+    color: #F4F4F6 !important;
+}
+
+html.dark-mode .tn-trend-name small,
+html.dark-mode .tn-trend-sub {
+    color: #B4B8C2 !important;
+}
+
+html.dark-mode .tn-trend-rank,
+html.dark-mode .tn-trend-meta {
+    color: #FF6B81 !important;
+}
+
+html.dark-mode .tn-trend-row:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+}
