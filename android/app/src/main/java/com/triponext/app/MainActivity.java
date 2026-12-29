@@ -1,6 +1,9 @@
 package com.triponext.app;
 
 import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -16,9 +19,10 @@ import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -40,6 +44,8 @@ public class MainActivity extends BridgeActivity {
     private static final String APK_NAME = "TripoNext-latest.apk";
     private static final int REQ_RECORD_AUDIO = 4201;
     private static final int REQ_SPEECH_RECOGNIZER = 4202;
+    private static final int REQ_POST_NOTIFICATIONS = 4203;
+    private static final String NOTIF_CHANNEL_ID = "triponext_alerts";
 
     private volatile boolean pendingInstallAfterPermission = false;
     private volatile boolean downloadInProgress = false;
@@ -51,6 +57,7 @@ public class MainActivity extends BridgeActivity {
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         boolean isDark = prefs.getBoolean(KEY_IS_DARK, false);
+        createNotificationChannel();
         applySystemBars(
             isDark ? "#0B0B0C" : "#8DB9F0",
             isDark ? "#0B0B0C" : "#CFE2FA",
@@ -123,6 +130,32 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                NotificationChannel channel = new NotificationChannel(
+                    NOTIF_CHANNEL_ID,
+                    "TripoNext Updates & Alerts",
+                    NotificationManager.IMPORTANCE_HIGH
+                );
+                channel.setDescription("Buddy messages, trip requests, booking updates & alerts");
+                channel.enableVibration(true);
+                NotificationManager mgr = getSystemService(NotificationManager.class);
+                if (mgr != null) mgr.createNotificationChannel(channel);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void emitNotifPermission(boolean granted) {
+        runOnUiThread(() -> {
+            if (this.bridge == null || this.bridge.getWebView() == null) return;
+            this.bridge.getWebView().evaluateJavascript(
+                "if(window.__onTripoNextNotifPermission){window.__onTripoNextNotifPermission(" + (granted ? "true" : "false") + ");}",
+                null
+            );
+        });
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -132,6 +165,9 @@ public class MainActivity extends BridgeActivity {
             } else {
                 emitVoiceError("Microphone permission denied. Allow mic in App Settings.");
             }
+        } else if (requestCode == REQ_POST_NOTIFICATIONS) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            emitNotifPermission(ok);
         }
     }
 
@@ -315,6 +351,74 @@ public class MainActivity extends BridgeActivity {
         public boolean hasCachedApk() {
             File apk = getCachedApkFile();
             return apk.exists() && apk.length() > 500000L;
+        }
+
+        @JavascriptInterface
+        public boolean areNotificationsEnabled() {
+            try {
+                boolean enabled = NotificationManagerCompat.from(MainActivity.this).areNotificationsEnabled();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    return enabled && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                }
+                return enabled;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                        emitNotifPermission(true);
+                        return;
+                    }
+                    ActivityCompat.requestPermissions(
+                        MainActivity.this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        REQ_POST_NOTIFICATIONS
+                    );
+                } else {
+                    boolean enabled = NotificationManagerCompat.from(MainActivity.this).areNotificationsEnabled();
+                    if (!enabled) {
+                        try {
+                            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                            i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                            startActivity(i);
+                        } catch (Exception ignored) {}
+                    }
+                    emitNotifPermission(enabled);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean showLocalNotification(final String title, final String body, final int notifId) {
+            try {
+                if (!areNotificationsEnabled()) return false;
+                createNotificationChannel();
+                Intent openIntent = new Intent(MainActivity.this, MainActivity.class);
+                openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    ? (PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+                    : PendingIntent.FLAG_UPDATE_CURRENT;
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, notifId, openIntent, piFlags);
+
+                NotificationCompat.Builder builder = new NotificationCompat.Builder(MainActivity.this, NOTIF_CHANNEL_ID)
+                    .setSmallIcon(getApplicationInfo().icon)
+                    .setContentTitle(title != null && !title.isEmpty() ? title : "TripoNext")
+                    .setContentText(body != null ? body : "")
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(body != null ? body : ""))
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+
+                NotificationManagerCompat.from(MainActivity.this).notify(notifId, builder.build());
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

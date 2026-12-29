@@ -1,13 +1,14 @@
 {
-  "version": "3.6.1",
-  "build": 361,
+  "version": "3.7.0",
+  "build": 370,
   "released_at": "2026-12-29",
   "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
   "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
   "force_update": false,
   "notes": [
-    "Trending Destinations now fetch live °C weather directly from your device whenever the cloud IP is throttled",
-    "Batched Open-Meteo request fetches all 6 cities' real temperatures in one fast call",
-    "Shortened server cache when weather is missing so cloud temps self-heal within 60 seconds"
+    "Added real Android & Web Push Notifications permission prompt (POST_NOTIFICATIONS + NotificationChannel)",
+    "New live notification alerts for incoming buddy messages, trip requests & booking updates",
+    "Added Push Notifications On/Off row inside Profile & Settings (tap anytime to enable or send test alert)",
+    "Share on WhatsApp now includes a clickable trip deep-link straight to the exact plan plus Android APK download link"
   ]
 }

@@ -2329,6 +2329,17 @@ window.openGlobalSettings = async function () {
                 <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
             </button>
 
+            <button type="button" class="tn-prof-list-row" onclick="enableTripoNextNotifications(true)">
+                <div class="tn-prof-list-text">
+                    <div class="tn-prof-row-title">Push Notifications</div>
+                    <div class="tn-prof-row-sub">Buddy messages, trip requests &amp; live alerts</div>
+                </div>
+                <span class="tn-prof-list-right">
+                    <span id="tn-prof-notif-status" class="tn-prof-right-meta ${isTripoNextNotifEnabled() ? 'notif-on' : 'notif-off'}">${isTripoNextNotifEnabled() ? 'On' : 'Off'}</span>
+                    <i class="fa-solid fa-chevron-right tn-prof-chevron"></i>
+                </span>
+            </button>
+
             <button type="button" class="tn-prof-list-row tn-prof-list-last" onclick="if(window.checkForTripoNextUpdate) window.checkForTripoNextUpdate(true)">
                 <div class="tn-prof-list-text">
                     <div class="tn-prof-row-title">App Updates</div>
@@ -6746,11 +6757,38 @@ window.exportItineraryPDF = async function (explicitSource) {
     }
 };
 
-// 3. Share on WhatsApp
+// 3. Share Planned Trip on WhatsApp (Clickable Deep-Link + Android App Download Link)
 window.shareOnWhatsApp = function (dest, days) {
-    const text = `Hey! Check out my upcoming ${days}-day trip to ${dest} planned via TripoNext. Let's travel!`;
+    const cleanDest = String(dest || document.getElementById('destination-input')?.value || '').trim();
+    const numDays = parseInt(days || window._selectedNumDays || 3, 10) || 3;
+    const origin = (document.getElementById('origin-input')?.value || (window.tnGetUserStorage && window.tnGetUserStorage('triponext_user_origin', '')) || '').trim();
+    const budget = (document.getElementById('budget-input')?.value || '').trim();
+    const travelers = (document.getElementById('people-input')?.value || '').trim();
+
+    const params = new URLSearchParams();
+    if (cleanDest) params.set('dest', cleanDest);
+    if (origin) params.set('origin', origin);
+    params.set('days', String(numDays));
+    if (budget) params.set('budget', budget);
+    if (travelers) params.set('travelers', travelers);
+    params.set('auto', '1');
+
+    const tripLink = `https://triponext-backend.onrender.com/index.html?${params.toString()}`;
+    const apkLink = 'https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk';
+    const routeText = origin ? `${origin} → ${cleanDest}` : cleanDest;
+
+    const text = [
+        `Check out my ${numDays}-day trip plan on TripoNext: ${routeText}`,
+        ``,
+        `Open this exact trip plan:`,
+        tripLink,
+        ``,
+        `Don't have the TripoNext app yet? Download Android APK:`,
+        apkLink
+    ].join('\n');
+
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener');
 };
 
 // ========================================================
@@ -8599,12 +8637,18 @@ window.saveLoginLocationCity = function (city) {
     const modal = document.getElementById('tn-login-loc-modal');
     if (modal) modal.style.display = 'none';
     if (window.showAppToast) showAppToast(`Location set to ${clean}`, 'success');
+    if (typeof window.openNotificationPromptModal === 'function' && !isTripoNextNotifEnabled() && localStorage.getItem('tn_notif_prompt_done') !== '1') {
+        setTimeout(() => window.openNotificationPromptModal(), 350);
+    }
 };
 
 window.skipLoginLocationPrompt = function () {
     sessionStorage.setItem('tn_login_loc_prompted', '1');
     const modal = document.getElementById('tn-login-loc-modal');
     if (modal) modal.style.display = 'none';
+    if (typeof window.openNotificationPromptModal === 'function' && !isTripoNextNotifEnabled() && localStorage.getItem('tn_notif_prompt_done') !== '1') {
+        setTimeout(() => window.openNotificationPromptModal(), 350);
+    }
 };
 
 window.detectLoginLocationGps = function () {
@@ -8684,4 +8728,176 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 550);
     }
+});
+
+// ========================================================
+// v3.7.0 — REAL ANDROID & WEB NOTIFICATION PERMISSION + LIVE ALERTS
+// ========================================================
+function isTripoNextNotifEnabled() {
+    try {
+        if (window.TripoNextNative && typeof window.TripoNextNative.areNotificationsEnabled === 'function') {
+            return Boolean(window.TripoNextNative.areNotificationsEnabled());
+        }
+        if (typeof Notification !== 'undefined') {
+            return Notification.permission === 'granted';
+        }
+    } catch (e) {}
+    return false;
+}
+
+function updateProfileNotifStatusUi() {
+    const el = document.getElementById('tn-prof-notif-status');
+    if (!el) return;
+    const on = isTripoNextNotifEnabled();
+    el.textContent = on ? 'On' : 'Off';
+    el.classList.toggle('notif-on', on);
+    el.classList.toggle('notif-off', !on);
+}
+
+window.triggerSystemNotification = function (title, body, uniqueKey) {
+    try {
+        const nid = Math.abs(String(uniqueKey || Date.now()).split('').reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0)) % 999999;
+        if (window.TripoNextNative && typeof window.TripoNextNative.showLocalNotification === 'function') {
+            return Boolean(window.TripoNextNative.showLocalNotification(String(title || 'TripoNext'), String(body || ''), nid));
+        }
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            new Notification(String(title || 'TripoNext'), { body: String(body || ''), icon: '/icons/icon-192.png' });
+            return true;
+        }
+    } catch (e) {}
+    return false;
+};
+
+window.__onTripoNextNotifPermission = function (granted) {
+    localStorage.setItem('tn_notif_prompt_done', '1');
+    const modal = document.getElementById('tn-notif-prompt-modal');
+    if (modal) modal.style.display = 'none';
+    updateProfileNotifStatusUi();
+    if (granted) {
+        if (window.showAppToast) showAppToast('Notifications turned on!', 'success');
+        window.triggerSystemNotification('TripoNext Notifications On', 'You will now receive buddy messages, trip requests & booking alerts here.', 'welcome-notif-on');
+    } else {
+        if (window.showAppToast) showAppToast('Notifications disabled. Turn them on anytime in Profile or App Settings.', 'info');
+    }
+};
+
+window.enableTripoNextNotifications = async function (fromSettings) {
+    if (window.TripoNextNative && typeof window.TripoNextNative.requestNotificationPermission === 'function') {
+        if (fromSettings && isTripoNextNotifEnabled()) {
+            window.triggerSystemNotification('TripoNext Alerts Active', 'Your notifications are already turned on!', 'test-' + Date.now());
+            if (window.showAppToast) showAppToast('Notifications are already On! Sent a test alert.', 'success');
+            return;
+        }
+        window.TripoNextNative.requestNotificationPermission();
+        return;
+    }
+    if (typeof Notification !== 'undefined') {
+        if (Notification.permission === 'granted') {
+            localStorage.setItem('tn_notif_prompt_done', '1');
+            updateProfileNotifStatusUi();
+            if (fromSettings) {
+                window.triggerSystemNotification('TripoNext Alerts Active', 'Your notifications are already turned on!', 'test-' + Date.now());
+                if (window.showAppToast) showAppToast('Notifications are already On! Sent a test alert.', 'success');
+            }
+            return;
+        }
+        try {
+            const res = await Notification.requestPermission();
+            window.__onTripoNextNotifPermission(res === 'granted');
+        } catch (e) {
+            window.__onTripoNextNotifPermission(false);
+        }
+    } else if (window.showAppToast) {
+        showAppToast('Notifications are not supported in this browser.', 'info');
+    }
+};
+
+window.dismissNotificationPrompt = function () {
+    localStorage.setItem('tn_notif_prompt_done', '1');
+    const modal = document.getElementById('tn-notif-prompt-modal');
+    if (modal) modal.style.display = 'none';
+};
+
+window.openNotificationPromptModal = function () {
+    if (isTripoNextNotifEnabled()) return;
+    let modal = document.getElementById('tn-notif-prompt-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'tn-notif-prompt-modal';
+        modal.className = 'modal-overlay';
+        modal.style.zIndex = '10093';
+        document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+        <div class="tn-loc-sheet-dialog" role="dialog" aria-label="Turn on notifications">
+            <div class="tn-loc-sheet-icon notif"><i class="fa-solid fa-bell"></i></div>
+            <h3 style="margin:0 0 6px; font-size:1.22rem;">Turn On Notifications</h3>
+            <p style="margin:0 0 1.15rem; font-size:0.84rem; color:var(--text-muted); line-height:1.48;">
+                Stay updated on new buddy messages, trip join requests, booking updates, and important alerts — never miss anything.
+            </p>
+            <button type="button" class="tn-loc-primary-btn" onclick="enableTripoNextNotifications(false)">
+                <i class="fa-solid fa-bell"></i> Turn On Notifications
+            </button>
+            <button type="button" class="tn-loc-skip-btn" onclick="dismissNotificationPrompt()" style="margin-top:0.75rem;">Not Now</button>
+        </div>
+    `;
+    modal.style.display = 'flex';
+};
+
+// Live background poller for new server notifications while app is open
+let _tnNotifPollerStarted = false;
+async function pollNewServerNotifications() {
+    const token = localStorage.getItem('token');
+    if (!token || !navigator.onLine) return;
+    try {
+        const res = await fetch('/api/notifications', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+        const seen = window.tnGetUserStorage ? window.tnGetUserStorage('tn_seen_srv_notifs', null) : null;
+        const unread = list.filter(n => !n.is_read);
+        if (!Array.isArray(seen)) {
+            // Seed existing notifications silently on first run (no spam!)
+            if (window.tnSetUserStorage) window.tnSetUserStorage('tn_seen_srv_notifs', list.map(n => String(n.id)));
+            return;
+        }
+        const seenSet = new Set(seen.map(String));
+        let added = false;
+        for (const n of unread) {
+            const sid = String(n.id);
+            if (!seenSet.has(sid)) {
+                seenSet.add(sid);
+                added = true;
+                if (isTripoNextNotifEnabled()) {
+                    window.triggerSystemNotification(n.title || 'TripoNext Alert', n.message || '', sid);
+                }
+            }
+        }
+        if (added) {
+            if (window.tnSetUserStorage) window.tnSetUserStorage('tn_seen_srv_notifs', Array.from(seenSet).slice(-100));
+            if (typeof loadNotifications === 'function') loadNotifications();
+        }
+    } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    if (!_tnNotifPollerStarted) {
+        _tnNotifPollerStarted = true;
+        setTimeout(pollNewServerNotifications, 3500);
+        setInterval(pollNewServerNotifications, 25000);
+    }
+
+    const isHome = /\/(index\.html)?$/i.test(window.location.pathname || '/');
+    if (!isHome) return;
+    if (isTripoNextNotifEnabled() || localStorage.getItem('tn_notif_prompt_done') === '1') return;
+
+    // Show notification prompt cleanly after location prompt is not blocking (or 2.4s later)
+    setTimeout(() => {
+        const anyModal = document.querySelector('#tn-login-loc-modal[style*="display: flex"], #settings-hub-modal[style*="display: flex"], .modal-overlay[style*="display: flex"]');
+        if (!anyModal && !isTripoNextNotifEnabled() && localStorage.getItem('tn_notif_prompt_done') !== '1') {
+            window.openNotificationPromptModal();
+        }
+    }, 2400);
 });

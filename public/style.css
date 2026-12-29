@@ -7870,3 +7870,18 @@ body.tn-chat-open .tn-fab-post-trip {
     font-size: 0.72rem;
     color: #5C6178;
 }
+
+/* v3.7.0 — Notifications Permission Prompt & Profile Status */
+.tn-loc-sheet-icon.notif {
+    background: rgba(22, 163, 74, 0.14);
+    color: #16a34a;
+}
+
+.tn-prof-right-meta.notif-on {
+    color: #16a34a !important;
+    font-weight: 800;
+}
+
+.tn-prof-right-meta.notif-off {
+    color: #6B7280 !important;
+}
