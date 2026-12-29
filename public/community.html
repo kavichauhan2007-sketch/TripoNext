@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Community - TripoNext</title>
     <script src="api-config.js?v=7"></script>
-    <script src="app-updater.js?v=360" defer></script>
+    <script src="app-updater.js?v=361" defer></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
@@ -538,6 +538,36 @@
             }
         }
 
+        function wmoLabelClient(code) {
+            if (code === 0) return 'Clear';
+            if ([1,2,3].includes(code)) return 'Partly Cloudy';
+            if ([45,48].includes(code)) return 'Misty';
+            if ([51,53,55,61,63,65,80,81,82].includes(code)) return 'Rain';
+            if ([71,73,75,77,85,86].includes(code)) return 'Snow';
+            if ([95,96,99].includes(code)) return 'Storm';
+            return 'Fair';
+        }
+
+        function renderTrendingRowsHtml(dests) {
+            return (dests || []).map(d => {
+                const tempStr = d.temp_c != null ? `${d.temp_c}°C · ${escPhoto(d.weather || '')}` : escPhoto(d.weather || 'Live');
+                const trendIcon = d.trend === 'up'
+                    ? '<i class="fa-solid fa-arrow-trend-up text-success"></i>'
+                    : '<i class="fa-solid fa-minus" style="opacity:0.5;"></i>';
+                return `
+                    <li class="tn-trend-row" onclick="window.location.href='index.html?dest=${encodeURIComponent(d.name)}'" title="Plan trip to ${escPhoto(d.name)}">
+                        <div class="tn-trend-left">
+                            <span class="tn-trend-rank">#${d.rank}</span>
+                            <div class="tn-trend-info">
+                                <div class="tn-trend-name">${escPhoto(d.name)} <small>${escPhoto(d.country)}</small></div>
+                                <div class="tn-trend-sub">${tempStr}${d.community_count > 0 ? ` · ${d.community_count} posts` : ''}</div>
+                            </div>
+                        </div>
+                        ${trendIcon}
+                    </li>`;
+            }).join('') || '<li style="padding:0.75rem; color:var(--text-muted);">No data yet.</li>';
+        }
+
         let _trendReqSeq = 0;
 
         async function loadLiveTrending(forceSpin) {
@@ -556,23 +586,34 @@
                 const data = await res.json();
                 if (mySeq !== _trendReqSeq) return; // ignore stale response after rapid country switch
                 if (meta) meta.textContent = data.month_label || 'Live';
-                list.innerHTML = (data.destinations || []).map(d => {
-                    const tempStr = d.temp_c != null ? `${d.temp_c}°C · ${escPhoto(d.weather || '')}` : escPhoto(d.weather || '');
-                    const trendIcon = d.trend === 'up'
-                        ? '<i class="fa-solid fa-arrow-trend-up text-success"></i>'
-                        : '<i class="fa-solid fa-minus" style="opacity:0.5;"></i>';
-                    return `
-                        <li class="tn-trend-row" onclick="window.location.href='index.html?dest=${encodeURIComponent(d.name)}'" title="Plan trip to ${escPhoto(d.name)}">
-                            <div class="tn-trend-left">
-                                <span class="tn-trend-rank">#${d.rank}</span>
-                                <div class="tn-trend-info">
-                                    <div class="tn-trend-name">${escPhoto(d.name)} <small>${escPhoto(d.country)}</small></div>
-                                    <div class="tn-trend-sub">${tempStr}${d.community_count > 0 ? ` · ${d.community_count} posts` : ''}</div>
-                                </div>
-                            </div>
-                            ${trendIcon}
-                        </li>`;
-                }).join('') || '<li style="padding:0.75rem; color:var(--text-muted);">No data yet.</li>';
+                const dests = Array.isArray(data.destinations) ? data.destinations : [];
+                list.innerHTML = renderTrendingRowsHtml(dests);
+
+                // Client-side direct live Open-Meteo fallback if Render shared IP was throttled
+                const missing = dests.filter(d => d.temp_c == null && Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lon)));
+                if (missing.length > 0 && navigator.onLine) {
+                    const lats = missing.map(d => Number(d.lat).toFixed(4)).join(',');
+                    const lons = missing.map(d => Number(d.lon).toFixed(4)).join(',');
+                    try {
+                        const wr = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current_weather=true`);
+                        if (wr.ok && mySeq === _trendReqSeq) {
+                            const wd = await wr.json();
+                            const arr = Array.isArray(wd) ? wd : [wd];
+                            let updated = false;
+                            missing.forEach((d, idx) => {
+                                const cw = arr[idx] && arr[idx].current_weather;
+                                if (cw && Number.isFinite(Number(cw.temperature))) {
+                                    d.temp_c = Math.round(Number(cw.temperature));
+                                    d.weather = wmoLabelClient(Number(cw.weathercode));
+                                    updated = true;
+                                }
+                            });
+                            if (updated && mySeq === _trendReqSeq) {
+                                list.innerHTML = renderTrendingRowsHtml(dests);
+                            }
+                        }
+                    } catch (e) {}
+                }
             } catch (e) {
                 if (mySeq !== _trendReqSeq) return;
                 list.innerHTML = '<li style="padding:0.75rem; color:var(--text-muted); font-size:0.82rem;">Could not reach live trends right now.</li>';

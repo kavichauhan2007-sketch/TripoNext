@@ -2795,7 +2795,7 @@ app.get('/api/trending-destinations', async (req, res) => {
     const monthLabel = now.toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const cacheKey = `${key}_${now.getFullYear()}_${monthNum}`;
     const cached = _trendingCache.get(cacheKey);
-    if (cached && (Date.now() - cached.ts < 10 * 60 * 1000)) {
+    if (cached && (Date.now() - cached.ts < (cached.ttlMs || 10 * 60 * 1000))) {
         return res.json(cached.data);
     }
 
@@ -2817,7 +2817,7 @@ app.get('/api/trending-destinations', async (req, res) => {
         let weather = 'Live';
         try {
             const ctl = new AbortController();
-            const tid = setTimeout(() => ctl.abort(), 3000);
+            const tid = setTimeout(() => ctl.abort(), 4500);
             const wr = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${item.lat}&longitude=${item.lon}&current_weather=true`, { signal: ctl.signal });
             clearTimeout(tid);
             if (wr.ok) {
@@ -2840,6 +2840,8 @@ app.get('/api/trending-destinations', async (req, res) => {
         return {
             name: item.name,
             country: item.country,
+            lat: item.lat,
+            lon: item.lon,
             temp_c,
             weather,
             community_count,
@@ -2854,6 +2856,8 @@ app.get('/api/trending-destinations', async (req, res) => {
         rank: i + 1,
         name: x.name,
         country: x.country,
+        lat: x.lat,
+        lon: x.lon,
         temp_c: x.temp_c,
         weather: x.weather,
         community_count: x.community_count,
@@ -2869,7 +2873,8 @@ app.get('/api/trending-destinations', async (req, res) => {
         countries: Object.entries(TRENDING_CATALOG).map(([k, v]) => ({ key: k, label: v.label })),
         destinations
     };
-    _trendingCache.set(cacheKey, { ts: Date.now(), data: payload });
+    const hasLiveWeather = destinations.some(d => d.temp_c != null);
+    _trendingCache.set(cacheKey, { ts: Date.now(), ttlMs: hasLiveWeather ? 10 * 60 * 1000 : 60 * 1000, data: payload });
     res.json(payload);
 });
 

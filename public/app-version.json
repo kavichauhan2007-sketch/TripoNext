@@ -1,17 +1,13 @@
 {
-  "version": "3.6.0",
-  "build": 360,
+  "version": "3.6.1",
+  "build": 361,
   "released_at": "2026-12-29",
   "apk_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest/download/TripoNext-latest.apk",
   "release_page_url": "https://github.com/kavichauhan2007-sketch/TripoNext/releases/latest",
   "force_update": false,
   "notes": [
-    "Fixed Android microphone with native Speech Recognizer & runtime RECORD_AUDIO permission",
-    "Added Zepto/Blinkit-style starting location prompt right after login (city saved privately)",
-    "Restored Download My Data & Delete Account inside Privacy Controls and Log Out at bottom of Profile",
-    "Upgraded Budget Calculator with realistic distance slabs, destination tiers, rooms, buffer & live breakdown",
-    "Moments now enforce 1 toggleable Like/Unlike per user, double-tap heart animation & real Comments",
-    "Trending Destinations now fetch live country-wise weather, seasonal shifts & anonymous community counts",
-    "Day-by-Day & Trip Planner now ground plans in live Photon coords, Open-Meteo weather & Wikipedia landmarks"
+    "Trending Destinations now fetch live °C weather directly from your device whenever the cloud IP is throttled",
+    "Batched Open-Meteo request fetches all 6 cities' real temperatures in one fast call",
+    "Shortened server cache when weather is missing so cloud temps self-heal within 60 seconds"
   ]
 }
